@@ -1,0 +1,731 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Evermoot | Interactive Investor Presentation</title><style>
+*{box-sizing:border-box}html,body{margin:0;background:#08090b;color:#fff;font:15px system-ui,sans-serif;height:100%;overflow:hidden}button{font:inherit;color:inherit;background:#15171a;border:1px solid #34363a;border-radius:8px;padding:9px 13px;cursor:pointer}button:hover,button:focus-visible{border-color:#f0c94e;color:#f0c94e}button:disabled{opacity:.35;cursor:default}header,footer{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#101114;z-index:5}header{border-bottom:1px solid #292929}header strong{color:#f0c94e;letter-spacing:.06em}header small{color:#aaa}header .spacer,footer .spacer{flex:1}main{height:100dvh;display:flex;flex-direction:column}.stage{flex:1;min-height:0;display:grid;place-items:center;padding:12px;position:relative;overflow:hidden}.slide{display:none;width:min(100%,calc((100dvh - 130px)*16/9));aspect-ratio:16/9;background:black;box-shadow:0 12px 50px #0009;overflow:hidden}.slide.active{display:block;animation:appear .35s ease-out}.slide svg{display:block;width:100%;height:100%}.slide svg text{user-select:text}.slide.active svg text{animation:reveal .55s ease-out both}.slide.active svg text:nth-of-type(3n){animation-delay:.08s}.slide.active svg text:nth-of-type(3n+1){animation-delay:.15s}@keyframes appear{from{opacity:.15;transform:translateY(5px)}to{opacity:1;transform:none}}@keyframes reveal{from{opacity:0}to{opacity:1}}footer{border-top:1px solid #292929}#progress{height:3px;background:#292929}#bar{height:100%;background:#f0c94e;transition:width .25s}#counter{font-variant-numeric:tabular-nums;color:#f0c94e}#menu{position:absolute;z-index:8;top:58px;left:12px;width:min(320px,90vw);max-height:75dvh;overflow:auto;background:#111316;border:1px solid #444;padding:8px;border-radius:10px;box-shadow:0 12px 40px #000b}#menu button{display:block;width:100%;text-align:left;margin:4px 0}#menu button.current{color:#f0c94e;border-color:#f0c94e}#help{color:#999;font-size:12px}.present header,.present footer,.present #progress{display:none}.present .stage{padding:0}.present .slide{width:min(100vw,177.7778dvh);box-shadow:none}.present #exit{display:block}#exit{display:none;position:fixed;right:12px;bottom:12px;z-index:10;opacity:.55}@media(max-width:650px){header,footer{padding:8px;gap:6px}header small,#help,#print{display:none}button{padding:8px}.slide{width:100%}.stage{padding:4px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}@media print{@page{size:13.333in 7.5in;margin:0}html,body,main,.stage{height:auto;overflow:visible;display:block;padding:0;background:#000}header,footer,#progress,#menu,#exit{display:none!important}.slide,.slide.active{display:block;width:13.333in;height:7.5in;aspect-ratio:auto;box-shadow:none;break-after:page;animation:none}.slide:last-child{break-after:auto}.slide svg text{animation:none!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style><style>main{height:100vh;height:100dvh}.slide{width:100%;max-width:calc((100vh - 130px)*16/9);max-width:calc((100dvh - 130px)*16/9)}.present .slide{max-width:none}@media(max-width:650px){.slide{max-width:none}}@media print{.slide{max-width:none}}</style></head><body><main><header><button id="toggle" aria-expanded="false" aria-controls="menu">Slides</button><strong>evermoot</strong><small>Investor presentation · working draft</small><span class="spacer"></span><button id="print">Print / PDF</button><button id="full">Present</button></header><nav id="menu" hidden aria-label="Slide navigation"></nav><div class="stage" id="stage"><section class="slide active" id="slide-1" aria-label="01 / Introduction"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="100%" height="100%" viewBox="0 0 960.00949 540" role="img" aria-label="Introduction" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="s1_clip_1">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 .028H959.981V539.999H0Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s1_mask_3">
+<g transform="matrix(.24041651,0,0,.24001315,43.2,30.217007)">
+<image id="s1_image_4" width="509" height="152" xlink:href="assets/image-01.png"/>
+</g>
+</mask>
+</defs>
+<g>
+<g clip-path="url(#s1_clip_1)">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H959.981V.028H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H960.009V0H0V540Z" fill-rule="evenodd"/>
+<g transform="matrix(.6716843,0,0,.6716717,478.8,104.37198)">
+<image id="s1_image_2" width="716" height="469" xlink:href="assets/image-02.jpg"/>
+</g>
+<g mask="url(#s1_mask_3)">
+<g transform="matrix(.24041651,0,0,.24001315,43.2,30.217007)">
+<image id="s1_image_5" width="509" height="152" xlink:href="assets/image-03.jpg"/>
+</g>
+</g>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="13.011" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-493.767" x="791.972 799.1801 806.38827 809.9923 813.5964 817.20046 820.8045 830.1724 838.10916 847.47708 857.54757 866.94149 876.3094 885.6773 893.588 897.1921 907.28866">01 / INTRODUCTION</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="72" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-316.828" x="43.172 83.20401 119.20401 159.23603 183.21202 243.18802 283.22004 323.25205">evermoot</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="24.009" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-260.419" x="44.646 60.635995 73.985 87.33401 100.683017 107.33351 112.66351 124.668018 131.31851 144.66751 152.6625 164.667 178.016 183.34601 189.9965 203.3455 215.35 222.0245 235.3495 243.3445 256.6935 263.344 276.693 290.042">Agentic architecture and</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="24.009" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-231.619" x="44.646 57.970998 71.32 83.3245 96.6495 101.9795 115.3045 128.6535 148.653 161.978 175.327 182.0015 188.652 193.982 207.331 213.98149 221.97649 235.32549 247.32999 253.98049 261.9755 275.3245 287.32899 293.97947 307.32847 315.32347 328.64845 335.32295 341.97343 355.32243">development infrastructure for</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="24.009" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-202.819" x="44.646 60.635995 67.28648 75.28148 88.630489 101.97949 108.62999 113.95999 125.96449 139.31349 145.96399 157.96849 163.2985 183.29799 196.64699 201.97699 215.30199 221.97649 227.30649 240.65549 254.00449 260.65498 274.00398 287.35298 307.35249 320.70149">AI-native simulation games</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="24.009" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-174.019" x="44.646 57.970998 71.32 84.66901 91.3195 96.649509 109.99851 116.67301 129.99802 137.99301 151.34201 163.34651 169.99701 175.32701 187.33152 200.68051 207.33101 220.68001 232.68451 246.0095 259.35853 267.35353 272.6835 286.0325 299.3815 311.386 324.735">and interactive experiences</tspan></text>
+</g>
+</g>
+</svg></section><section class="slide" id="slide-2" aria-label="02 / Problem"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="100%" height="100%" viewBox="0 0 960.00949 540" role="img" aria-label="Problem" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="s2_clip_1">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 .028H959.981V539.999H0Z" clip-rule="evenodd"/>
+</clipPath>
+<clipPath id="s2_clip_4">
+<path transform="matrix(1,0,0,-1,0,540)" d="M40.025 358.271H323.319V365.359H40.025Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s2_mask_5">
+<g transform="matrix(.25246523,0,0,.25207145,40.025,174.614)">
+<image id="s2_image_6" width="1122" height="28" xlink:href="assets/image-04.png"/>
+</g>
+</mask>
+<clipPath id="s2_clip_8">
+<path transform="matrix(1,0,0,-1,0,540)" d="M40.025 209.282H323.319V216.37H40.025Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s2_mask_9">
+<g transform="matrix(.25246523,0,0,.25207145,40.025,323.603)">
+<use xlink:href="#s2_image_6" x="0" y="0" width="1122" height="28"/>
+</g>
+</mask>
+</defs>
+<g>
+<g clip-path="url(#s2_clip_1)">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H959.981V.028H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H960.009V0H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<g transform="matrix(.5741513,0,0,.5738278,0,-.0289917)">
+<image id="s2_image_2" width="1672" height="941" xlink:href="assets/image-05.jpg"/>
+</g>
+<g transform="matrix(.24287038,0,0,.24173613,43.2,28.74301)">
+<image id="s2_image_3" width="486" height="72" xlink:href="assets/image-06.jpg"/>
+</g>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="15.987" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-493.54" x="811.871 820.7438 829.6166 834.029 838.4574 842.8698 853.51718 865.0118 877.41769 888.065 896.9378 907.55319">02 / PROBLEM</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="35.008" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-415.587" x="43.002 66.31733 85.78178 101.32533 110.07733 123.69544 143.1599 154.81757 170.36112 180.05834 189.79056 199.48778 216.99178 232.53533 251.99977 267.5433">The Intelligence</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="35.008" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-368.135" x="43.002 70.20322 87.707218">Gap</tspan></text>
+<g opacity=".35">
+<g clip-path="url(#s2_clip_4)">
+<g mask="url(#s2_mask_5)">
+<g transform="matrix(.25246523,0,0,.25207145,40.025,174.614)">
+<image id="s2_image_7" width="1122" height="28" xlink:href="assets/image-07.png"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M181.672 363.26H43.172V364.025H320.145V363.26H181.672Z" fill="#f0c94e" fill-rule="evenodd"/>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-326.211" x="43.002 54.989999 59.975999 74.97 87.966 98.94601 110.59201 121.572017 126.57601 140.56201 153.54001 158.544 170.53202 182.53803 194.52603 206.53205 219.51004 224.51404 236.50205 249.49805 262.47605">SIMULATION EXPERIENCE</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-296.391" x="43.002 54.329328 62.850339 72.306789 81.79726 87.46092 91.2367 100.72717 110.183628 114.89484 118.670619 128.12706 131.90283 136.61405 146.1045 155.56096 164.08197 172.58597 176.36174 185.81819 189.59397 193.36974 197.14551 201.85672 205.63249 215.12296 223.62696 228.33817 234.00183 243.4923 257.67698 267.13343 270.9092">Experiential possibilities remain</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-273.345" x="43.002 51.505998 60.962446 70.45291 78.95691 83.66812 89.33179 98.82226 102.59804 112.08851 121.54496 131.0014 135.71262 145.20308 153.70708 158.41829 167.90876 173.57242 183.02887 188.69254 198.183 207.63945 212.35066 221.80712 231.29758 236.96125 246.4177">constrained by pre-authored</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-250.299" x="43.002 51.505998 60.962446 70.45291 75.16412 84.620578 94.07703 98.78824 103.49945 108.21066 116.73167 125.25267 130.91634 134.69211 144.18257 148.89379 158.35024 167.80669 172.5179 182.00836 191.46482 200.92127 210.41173 218.91573 222.6915 232.14795 237.81162">content, scripted behaviors</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-227.254" x="43.002 52.458448 61.914896 71.371349 76.082569 85.57304 91.2367 100.69315 110.183628 119.640079 124.35129 128.12706 137.58351 147.03997 156.49642 161.20763 170.69809 180.15454 184.86576 193.38677 202.84322 217.0279 226.48435 235.00536">and predefined outcomes.</tspan></text>
+<g opacity=".35">
+<g clip-path="url(#s2_clip_8)">
+<g mask="url(#s2_mask_9)">
+<g transform="matrix(.25246523,0,0,.25207145,40.025,323.603)">
+<use xlink:href="#s2_image_7" x="0" y="0" width="1122" height="28"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M181.672 214.271H43.172V215.036H320.145V214.271H181.672Z" fill="#f0c94e" fill-rule="evenodd"/>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-177.222" x="43.002 55.98 68.976 79.956 84.942 95.922008 100.908008 113.90401 118.89001 131.886 142.54199 147.54599 152.53199 165.52799 176.50798 188.49599 199.47599 210.45598 215.44199 229.42798 241.43399 254.41199 267.408">ARTIFICIAL INTELLIGENCE</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-147.345" x="43.002 54.329328 62.850339 66.626117 75.13011 79.841327 83.6171 93.073558 102.53001 106.32279 117.684139 122.395359 127.10657 135.62758 140.33879 146.00246 155.45891 164.94937 174.40583 178.1816 187.67206 196.17606 200.88727 205.59848 215.08895 219.80016 233.96782 243.45829 247.23406 256.72453 261.43574 270.89219 274.66798">Existing AI struggles to maintain</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-124.299" x="43.002 51.505998 60.962446 70.45291 75.16412 84.620578 93.14158 97.8528 107.30925 116.7657 120.54148 125.2527 134.70915 144.1656 153.65607 163.11252 168.77619 177.2972 182.0084 191.46486 200.95532 210.41178 214.18755 223.67801 233.13446">contextual understanding,</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-101.254" x="43.002 51.505998 60.962446 70.45291 78.95691 82.73269 91.23669 95.94791 105.43838 114.89483 119.60605 124.31726 133.77371 143.26418 152.72063 162.17708 170.69809 174.47386 183.96433 189.62799 194.3392 203.79566 213.28612 222.74257 227.45378 236.91024 246.4007 252.06436 260.56837 264.34416 272.84815 277.59339 287.04985 296.5063">consistent behavior and persistent</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-78.208" x="43.002 51.505998 60.962446 70.45291 82.749698 86.525478 96.015949 105.4724 114.92885 124.41932 129.13054 141.42733 145.2031 149.9143 159.40477 163.18054 172.671 177.38222 186.83867 195.34267 204.83313 208.6089 217.12992 220.90569 230.39615">knowledge within evolving</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-55.162" x="43.002 52.458448 61.914896 70.4359 74.21168 79.87534 89.365818 98.822269 113.006938 122.46339 131.91983 136.63105 145.15206">environments.</tspan></text>
+</g>
+</g>
+</svg></section><section class="slide" id="slide-3" aria-label="03 / Opportunity"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="100%" height="100%" viewBox="0 0 960.00949 540" role="img" aria-label="Opportunity" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="s3_clip_1">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 .028H959.981V539.999H0Z" clip-rule="evenodd"/>
+</clipPath>
+<clipPath id="s3_clip_4">
+<path transform="matrix(1,0,0,-1,0,540)" d="M40.025 351.099H514.318V358.47H40.025Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s3_mask_5">
+<g transform="matrix(.24013418,0,0,.2368387,40.025,181.502)">
+<image id="s3_image_6" width="1975" height="31" xlink:href="assets/image-08.png"/>
+</g>
+</mask>
+<clipPath id="s3_clip_8">
+<path transform="matrix(1,0,0,-1,0,540)" d="M40.025 230.145H514.318V237.516H40.025Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s3_mask_9">
+<g transform="matrix(.24013418,0,0,.2368387,40.025,302.456)">
+<use xlink:href="#s3_image_6" x="0" y="0" width="1975" height="31"/>
+</g>
+</mask>
+</defs>
+<g>
+<g clip-path="url(#s3_clip_1)">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H959.981V.028H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H960.009V0H0V540Z" fill-rule="evenodd"/>
+<g transform="matrix(.6857007,0,0,.6852436,0,-.0289917)">
+<image id="s3_image_2" width="1400" height="788" xlink:href="assets/image-09.jpg"/>
+</g>
+<g transform="matrix(.24292799,0,0,.242125,43.2,28.771986)">
+<image id="s3_image_3" width="486" height="72" xlink:href="assets/image-10.jpg"/>
+</g>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="15.987" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-498.813" x="775.531 784.4038 793.2766 797.689 802.11746 806.52987 818.9357 829.58309 840.1984 852.6043 863.82717 873.56326 885.08987 896.61648 901.0289 910.76498">03 / OPPORTUNITY</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="38.013" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-431.433" x="43.172 70.617389 89.623889 106.463649 127.59888 140.2572 150.7868 167.66457 175.0771 202.5605 217.34757 226.85082 256.42494 277.56016 294.43794 315.57316 330.3602 339.17924 364.5339 385.66914 402.5469 412.05018 439.53358 458.54008 477.54658">Agentic AI Opens The Door</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="38.013" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-385.824" x="43.172 55.83033 74.83683 84.34008 111.78547 128.66324 156.10863 165.61188 195.18599 216.32123 237.45645 256.46296 273.3027 285.96104 307.09626 328.23149 338.76109 351.4194 361.949 378.82679">to New Opportunities</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="22.989" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-321.194" x="43.172 58.50566 73.839328 89.17299 104.50665 121.10471 127.49565 142.82932 159.42737 173.45066 179.8416 196.43967 210.09513 216.48607 234.37152 249.70519 265.03886 282.9473 299.54536 313.56864 330.1667 346.76475 353.15568 367.17897">EXPERIENTIAL OPPORTUNITY</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="22.989" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-286.611" x="43.172 58.50566 71.287548 84.06943 96.85131 103.24225 108.34581 119.8633 126.23125 139.01314 146.66847 158.16298 170.96787 176.07143 182.46237 195.24427 206.73877 213.12972 225.9116 233.56694 246.34883 252.73978 265.52168 278.30357 291.08546 303.86735 308.9709 321.75279 333.24729 339.6382 352.4201 363.9146 376.6965 389.4784 408.62825 413.73179 425.2263 431.61723 443.1347 448.23826 467.3881 480.16999 485.27354 498.05543 504.44636 509.5499 522.3318 535.11367 546.63119">Agentic architecture enables dynamic simulations,</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="22.989" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-259.03" x="43.172 55.953889 68.73577 81.517658 94.29954 100.66749 105.77105 117.26555 130.07044 136.43839 149.22028 162.00217 181.15201 193.9569 206.73879 211.84235 224.62424 236.14174 242.50969 255.29158 268.07347 280.87834 287.24629 300.02818 319.178 331.9599 339.61524 352.39714 365.17903 377.9609 384.35185 390.74278 403.52467 416.30656 423.96189 431.61723 444.3991 450.79005 455.8936 467.3881 480.16999 491.68748">adaptive gameplay and emergent narratives.</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="22.989" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-198.085" x="43.172 59.77006 75.12671 90.46037 105.79404 119.81733 137.72576 153.05942 172.20926 187.54293 204.14099 218.16428 224.55522 242.44068 257.79734 273.13099 291.01643 307.61448 321.63777 338.2358 354.83387 361.2248 375.29408">DEVELOPMENT OPPORTUNITY</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="22.989" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-163.502" x="43.172 58.50566 71.287548 84.06943 96.85131 103.24225 110.89758 123.67947 131.33481 136.43837 147.93288 160.71477 173.49666 179.8876 192.6695 205.45139 216.94589 229.72779 234.83135 247.61324 260.3951 279.54496 292.32685 305.10874 311.49967 317.8906 330.6725 343.45439 356.23628 362.6272 374.1217 380.51264 393.29454 406.07643 411.17997 423.96186 430.3298 443.13468 455.91658 468.69847 476.3538 489.13569 495.5266 500.63017 513.41207 526.1939">Agent-driven development and studio operations</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="22.989" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-135.921" x="43.172 55.953889 67.44839 80.23027 93.01215 105.79404 118.57592 124.96686 136.46137 144.1167 156.89859 169.68048 176.07143 181.17499 192.69249 205.47438 211.86533 223.35984 236.14173 248.92362 261.7055 273.223 278.32655 284.71748 296.21199 302.6029 315.3848 328.1667 340.94859 347.3395 358.857 371.6389 384.42079 389.52433 395.91526 408.69715 413.8007 420.19163 432.9735 438.95066 445.34159 450.44514 461.96263 467.06617 479.84806 492.62995 504.14744 513.94076">expand creative capacity and capital efficiency.</tspan></text>
+<g opacity=".35">
+<g clip-path="url(#s3_clip_4)">
+<g mask="url(#s3_mask_5)">
+<g transform="matrix(.24013418,0,0,.2368387,40.025,181.502)">
+<image id="s3_image_7" width="1975" height="31" xlink:href="assets/image-11.png"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M277.172 356.088H43.172V357.137H511.143V356.088H277.172Z" fill="#f0c94e" fill-rule="evenodd"/>
+<g opacity=".35">
+<g clip-path="url(#s3_clip_8)">
+<g mask="url(#s3_mask_9)">
+<g transform="matrix(.24013418,0,0,.2368387,40.025,302.456)">
+<use xlink:href="#s3_image_7" x="0" y="0" width="1975" height="31"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M277.172 235.134H43.172V236.183H511.143V235.134H277.172Z" fill="#f0c94e" fill-rule="evenodd"/>
+</g>
+</g>
+</svg></section><section class="slide" id="slide-4" aria-label="04 / Market"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="100%" height="100%" viewBox="0 0 960.00949 540" role="img" aria-label="Market" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="s4_clip_1">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 .028H959.981V539.999H0Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s4_mask_3">
+<g transform="matrix(.23994956,0,0,.23906626,33.109,10.062984)">
+<image id="s4_image_4" width="555" height="166" xlink:href="assets/image-12.png"/>
+</g>
+</mask>
+<clipPath id="s4_clip_6">
+<path transform="matrix(1,0,0,-1,0,540)" d="M19.899 253.871H939.883V262.688H19.899Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s4_mask_7">
+<g transform="matrix(.17996009,0,0,.17932652,19.899,277.28504)">
+<image id="s4_image_8" width="5112" height="49" xlink:href="assets/image-13.png"/>
+</g>
+</mask>
+<clipPath id="s4_clip_10">
+<path transform="matrix(1,0,0,-1,0,540)" d="M240.18 57.713H247.323V244.007H240.18Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s4_mask_11">
+<g transform="matrix(.25410716,0,0,.2558585,240.18,295.96504)">
+<image id="s4_image_12" width="28" height="728" xlink:href="assets/image-14.png"/>
+</g>
+</mask>
+<clipPath id="s4_clip_14">
+<path transform="matrix(1,0,0,-1,0,540)" d="M474.18 57.713H481.323V244.007H474.18Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s4_mask_15">
+<g transform="matrix(.25410716,0,0,.2558585,474.18,295.96504)">
+<use xlink:href="#s4_image_12" x="0" y="0" width="28" height="728"/>
+</g>
+</mask>
+<clipPath id="s4_clip_16">
+<path transform="matrix(1,0,0,-1,0,540)" d="M708.18 57.713H715.323V244.007H708.18Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s4_mask_17">
+<g transform="matrix(.25410716,0,0,.2558585,708.18,295.96504)">
+<use xlink:href="#s4_image_12" x="0" y="0" width="28" height="728"/>
+</g>
+</mask>
+<clipPath id="s4_clip_18">
+<path transform="matrix(1,0,0,-1,0,540)" d="M19.899 37.871H939.883V46.688H19.899Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s4_mask_19">
+<g transform="matrix(.17996009,0,0,.17932652,19.899,493.285)">
+<use xlink:href="#s4_image_8" x="0" y="0" width="5112" height="49"/>
+</g>
+</mask>
+</defs>
+<g>
+<g clip-path="url(#s4_clip_1)">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H959.981V.028H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H960.009V0H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<g transform="matrix(.5744949,0,0,.5738278,0,-.0289917)">
+<image id="s4_image_2" width="1671" height="941" xlink:href="assets/image-15.jpg"/>
+</g>
+<g mask="url(#s4_mask_3)">
+<g transform="matrix(.23994956,0,0,.23906626,33.109,10.062984)">
+<image id="s4_image_5" width="555" height="166" xlink:href="assets/image-16.jpg"/>
+</g>
+</g>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-512.306" x="830.466 838.97006 847.4911 851.7431 856.45437 860.70639 876.7959 889.0927 901.3895 914.62179 925.9831">04 / MARKET</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="39.005" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-454.564" x="33.08 59.057336 80.74412 98.02333 107.77458 135.93619 155.39969 187.89086 220.38202 237.66124 254.27738 271.55659 282.36097 301.86347 312.66786 322.4191 346.21217 365.67567 393.83729 411.1165 427.6936 437.44486 456.94737 469.93605 479.6483 501.33509 512.13949 544.6306 566.3174 577.12179 596.62429 609.6129 620.4173 639.9198">The Commercial Power of Simulation</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="22.989" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-426.047" x="35.263 50.619657 56.366907 69.14879 78.9421 90.4366 101.95409 112.1612 124.943088 130.69034 140.89746 152.39197 171.54181 190.69165 200.89878 210.6921 220.89922 227.26717 238.78467 245.17562 250.92287 270.0727 281.5672 291.77433 304.5562 314.76335 322.41868 328.16593 335.82127 347.33876 357.13209 362.87934 371.82206 378.21299 397.36283 410.1447 416.53565 428.05314 435.70848 442.0994 453.5939 466.39878 472.14604 483.64054 496.42243 509.2043 514.95156 525.1587 544.30856 554.5157 564.72286 576.21737 586.4245 599.20639 606.8617 612.60897 624.10348 635.621 654.7708 664.95498 677.7368 684.1278 695.6453">A proven commercial market for simulation and emergent gameplay</tspan></text>
+<g opacity=".35">
+<g clip-path="url(#s4_clip_6)">
+<g mask="url(#s4_mask_7)">
+<g transform="matrix(.17996009,0,0,.17932652,19.899,277.28504)">
+<image id="s4_image_9" width="5112" height="49" xlink:href="assets/image-17.jpg"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M479.877 258.86H23.046V261.354H936.709V258.86H479.877Z" fill="#f0c94e" fill-rule="evenodd"/>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="22.989" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-223.37" x="43.172 59.77006 66.161 85.310848 107.08143 118.598918 128.78305 135.174">RimWorld</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Serif, Times New Roman, serif" font-style="italic"><tspan y="-200.551" x="43.2 54.52733 63.048337 67.75955 76.280559 84.78455 92.336109 96.588108 105.10911 109.82033 122.11711 130.63813 135.34934 143.85334 148.56455 153.27576 161.79677">Colony Simulation</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="43.002" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-155.622" x="43.172 64.630008 105.18089">4M+</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Serif, Times New Roman, serif"><tspan y="-132.86" x="43.172 54.49933 62.050886 70.57189 79.07589 84.75656 89.46777 97.00232 105.52332 109.77532 117.32687 125.84788 134.35189 139.0631 146.61466 153.23078 157.48278 164.09889 172.6199 177.33112">Reported copies sold</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="43.002" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-87.959" x="43.172 64.630008 86.131008 107.632 129.133">$198M</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Serif, Times New Roman, serif"><tspan y="-64.46" x="43.172 53.563894 60.180006 64.89122 69.60243 82.834659 90.38621 95.09743 102.64898 111.15298 115.42198 124.87843 129.58965 137.1412 144.69277 157.92499 162.194 170.698 176.36167 184.88268 191.4988">Estimated Steam gross</tspan></text>
+<g opacity=".35">
+<g clip-path="url(#s4_clip_10)">
+<g mask="url(#s4_mask_11)">
+<g transform="matrix(.25410716,0,0,.2558585,240.18,295.96504)">
+<image id="s4_image_13" width="28" height="728" xlink:href="assets/image-18.png"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M243.751 62.702H243.326V242.674H244.148V62.702H243.751Z" fill="#f0c94e" fill-rule="evenodd"/>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="22.989" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-223.37" x="277.172 293.77006 303.97715 316.75904 325.72474 337.21925 350.00114 360.20823 370.00154 375.74879 393.63423 400.02516 412.80705 424.32453 433.26725 439.0145 447.9572 456.9229">Crusader Kings III</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Serif, Times New Roman, serif" font-style="italic"><tspan y="-200.551" x="277.2 289.4968 296.1129 304.6169 313.1379 321.6419 325.91093 334.41493 339.12614 345.74226 354.26325 358.97447 366.509 375.03">Grand Strategy</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="43.002" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-155.622" x="277.172 298.63 339.18089">4M+</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Serif, Times New Roman, serif"><tspan y="-132.86" x="277.172 288.49934 296.05088 304.57188 313.07588 318.75654 323.46775 331.0023 339.5233 343.7753 351.32685 359.84785 368.35185 373.06306 380.6146 387.2307 391.48274 398.09886 406.61985 411.33106">Reported copies sold</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="43.002" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-87.959" x="277.172 298.63 320.131 341.63203 363.13304">$245M</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Serif, Times New Roman, serif"><tspan y="-64.46" x="277.172 287.56388 294.18 298.8912 303.60243 316.83464 324.38618 329.09739 336.64894 345.15293 349.42195 358.8784 363.5896 371.14115 378.6927 391.9249 396.1939 404.6979 410.36158 418.88258 425.4987">Estimated Steam gross</tspan></text>
+<g opacity=".35">
+<g clip-path="url(#s4_clip_14)">
+<g mask="url(#s4_mask_15)">
+<g transform="matrix(.25410716,0,0,.2558585,474.18,295.96504)">
+<use xlink:href="#s4_image_13" x="0" y="0" width="28" height="728"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M477.751 62.702H477.326V242.674H478.148V62.702H477.751Z" fill="#f0c94e" fill-rule="evenodd"/>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="22.989" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-223.37" x="511.172 527.7701 544.36819 555.8857 566.09286 573.74819 579.4954 593.5647 605.0592 615.26638 622.9217 632.715 642.9222 651.8649">Dwarf Fortress</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Serif, Times New Roman, serif" font-style="italic"><tspan y="-200.551" x="511.2 523.81997 532.341 538.9571 543.66836 552.17239 556.4244 564.94546 569.6567 581.9535 590.47457 595.1858 603.6898 608.40109 613.1123 621.63339">World Simulation</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="43.002" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-155.622" x="511.172 532.62997 573.18087">1M+</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Serif, Times New Roman, serif"><tspan y="-132.86" x="511.172 522.4993 530.0509 538.57199 547.076 552.75668 557.4679 565.00247 573.5235 577.7755 585.3271 593.84817 602.3522 607.0634 614.615 621.2311 625.4831 632.0992 640.62026 645.3315">Reported copies sold</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="43.002" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-87.959" x="511.172 532.62997 554.1309 575.6319">$35M</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Serif, Times New Roman, serif"><tspan y="-64.46" x="511.172 521.5639 528.18 532.89126 537.6025 550.8347 558.3863 563.09756 570.6491 579.15316 583.4222 592.8786 597.58987 605.1414 612.693 625.92526 630.1943 638.6983 644.36196 652.883 659.4991">Estimated Steam gross</tspan></text>
+<g opacity=".35">
+<g clip-path="url(#s4_clip_16)">
+<g mask="url(#s4_mask_17)">
+<g transform="matrix(.25410716,0,0,.2558585,708.18,295.96504)">
+<use xlink:href="#s4_image_13" x="0" y="0" width="28" height="728"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M711.751 62.702H711.326V242.674H712.148V62.702H711.751Z" fill="#f0c94e" fill-rule="evenodd"/>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="22.989" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-223.37" x="745.172 757.95388 765.6092 777.1267 787.31088 800.0927 810.29989 826.89797 832.2544 846.7605 858.255 864.646 871.037 881.24417">Stardew Valley</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Serif, Times New Roman, serif" font-style="italic"><tspan y="-200.551" x="745.2 754.65646 759.3677 764.0789 771.6305 775.8825 784.40359 789.1148 801.4116 809.91567 814.6269 823.14797 827.8592 832.57046 841.07449">Life Simulation</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="43.002" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-155.622" x="745.172 766.62997 788.1309 828.6818">50M+</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Serif, Times New Roman, serif"><tspan y="-132.86" x="745.172 756.4993 764.0509 772.57199 781.076 786.75668 791.4679 799.00247 807.5235 811.7755 819.3271 827.84817 836.3522 841.0634 848.615 855.2311 859.4831 866.0992 874.62026 879.3315">Reported copies sold</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="43.002" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-87.959" x="745.172 766.62997 788.1309 809.6319 831.1329">$528M</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Serif, Times New Roman, serif"><tspan y="-64.46" x="745.172 755.5639 762.18 766.89126 771.6025 784.8347 792.3863 797.09756 804.6491 813.15316 817.4222 826.8786 831.58987 839.1414 846.693 859.92526 864.1943 872.6983 878.36196 886.883 893.4991">Estimated Steam gross</tspan></text>
+<g opacity=".35">
+<g clip-path="url(#s4_clip_18)">
+<g mask="url(#s4_mask_19)">
+<g transform="matrix(.17996009,0,0,.17932652,19.899,493.285)">
+<use xlink:href="#s4_image_9" x="0" y="0" width="5112" height="49"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M479.877 42.86H23.046V45.354H936.709V42.86H479.877Z" fill="#f0c94e" fill-rule="evenodd"/>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Serif, Times New Roman, serif" font-style="italic"><tspan y="-18.113" x="202.309 213.13539 219.77819 226.40598 233.04877 237.20238 244.69988 252.18238 258.82518 264.37333 269.36668 274.6299 281.2727 288.7702 296.25273 302.0858 306.2394 312.8822 320.3797 324.11347 329.94654 337.42906 341.58268 348.22547 354.05854 357.80729 368.63368 372.7873 376.94093 383.5837 389.38679 393.5704 401.05293 408.5504 415.1932 420.99629 424.74504 432.22755 439.72505 447.22254 450.9563 455.10993 459.26356 463.41719 470.8997 476.73277 480.88639 486.71946 494.21696 498.37059 502.5242 509.167 515.80978 519.5435 523.69717 527.85079 532.0044 538.64718 542.8008 546.9544 557.7808 564.4236 568.15737 575.65487 579.8085 586.45126 593.9337 604.76016 608.5089 615.9914 621.28469 628.76718 634.6002 640.4333 644.16708 649.4603 656.1031 662.73086 669.3736 676.8711 684.3536 690.99636 694.7451 701.37289 707.20596 711.35958 715.5132 726.3546 733.8371 737.9907 744.6335 750.46658">Developer-reported sales milestones and illustrative lifetime Steam gross revenue estimates.</tspan></text>
+</g>
+</g>
+</svg></section><section class="slide" id="slide-5" aria-label="05 / Founder"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="100%" height="100%" viewBox="0 0 960.00949 540" role="img" aria-label="Founder" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="s5_clip_1">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 .028H959.981V539.999H0Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s5_mask_2">
+<g transform="matrix(.23994956,0,0,.23838553,34.554,9.326012)">
+<image id="s5_image_3" width="555" height="166" xlink:href="assets/image-19.png"/>
+</g>
+</mask>
+<clipPath id="s5_clip_6">
+<path transform="matrix(1,0,0,-1,0,540)" d="M32.825 341.263H926.872V348.407H32.825Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s5_mask_7">
+<g transform="matrix(.16044849,0,0,.15811111,32.825,191.56499)">
+<image id="s5_image_8" width="5572" height="45" xlink:href="assets/image-20.png"/>
+</g>
+</mask>
+<clipPath id="s5_clip_10">
+<path transform="matrix(1,0,0,-1,0,540)" d="M324.425 41.839H331.568V332.533H324.425Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s5_mask_11">
+<g transform="matrix(.25410716,0,0,.2558671,324.425,207.439)">
+<image id="s5_image_12" width="28" height="1136" xlink:href="assets/image-21.png"/>
+</g>
+</mask>
+<clipPath id="s5_clip_14">
+<path transform="matrix(1,0,0,-1,0,540)" d="M628.271 41.839H635.414V332.533H628.271Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s5_mask_15">
+<g transform="matrix(.25410716,0,0,.2558671,628.271,207.439)">
+<use xlink:href="#s5_image_12" x="0" y="0" width="28" height="1136"/>
+</g>
+</mask>
+<clipPath id="s5_clip_16">
+<path transform="matrix(1,0,0,-1,0,540)" d="M32.825 27.326H926.872V34.47H32.825Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s5_mask_17">
+<g transform="matrix(.16044849,0,0,.15811111,32.825,505.502)">
+<use xlink:href="#s5_image_8" x="0" y="0" width="5572" height="45"/>
+</g>
+</mask>
+</defs>
+<g>
+<g clip-path="url(#s5_clip_1)">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H959.981V.028H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H960.009V0H0V540Z" fill-rule="evenodd"/>
+<g mask="url(#s5_mask_2)">
+<g transform="matrix(.23994956,0,0,.23838553,34.554,9.326012)">
+<image id="s5_image_4" width="555" height="166" xlink:href="assets/image-22.jpg"/>
+</g>
+</g>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.991" font-family="NotoSans"><tspan y="-508.904" x="844.413 851.27188 858.1307 861.24838 865.697 868.8147 875.038 884.403 893.1565 902.26968 911.0231 917.6781">05 / FOUNDER</tspan></text>
+<g transform="matrix(.24104388,0,0,.24040954,36,56.863)">
+<image id="s5_image_5" width="433" height="503" xlink:href="assets/image-23.jpg"/>
+</g>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="33.987" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-441.553" x="161.972 186.47664 199.69759 209.11199 227.97478 237.38918 256.25196 276.984 297.71607 316.57887">Kris Jones</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="20.013" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-415.162" x="161.972 174.17993 186.40789 198.63584 210.86379 223.09174 234.21897 242.00403 247.54763 262.01704 267.56065 282.03007 295.37873">Founder &amp; CEO</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-381.685" x="161.972 176.7098 187.25035 203.03272 213.57328 218.83406 229.37462 239.91518 249.3732 259.91377 264.12998 274.67054 285.2111 295.75166 301.01246 306.25425 311.515 316.7758 327.31636 336.77436 347.3149 357.85548 362.0717 371.5677 382.10826 386.30549 391.56626 402.1068 408.43116 413.67295 417.88917 427.38517 432.62696 437.88774 448.42829 458.96885 469.5094 474.77018 485.31074 495.8513 501.11207 507.4364 517.977 528.5176 534.80398 545.34457 555.88516 566.4257 576.9663 583.29067 588.55148 602.2447 606.44198 611.70278 622.24337 627.50418 638.04476 648.5853 659.1259 665.45028 669.6475 679.1435 684.4043 689.6651 703.35836 713.8989 719.14077 729.68136 740.2219 749.7179 760.2585 770.7991 781.33969 790.79769 796.0585 806.59909 811.85989 817.12069 827.66128 838.20187 853.9842 864.5248 873.9828">Game developer, technical artist and entrepreneur with nearly two decades of games </tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-357.08" x="161.972 166.16924 176.7098 187.25035 197.79091 207.28691 212.5287 218.85305 228.34905 233.59084 244.1314 253.6274 264.16798 274.70854 280.99488 285.2111 295.75166 306.2922 315.7882 326.32878">industry experience.</tspan></text>
+<g opacity=".35">
+<g clip-path="url(#s5_clip_6)">
+<g mask="url(#s5_mask_7)">
+<g transform="matrix(.16044849,0,0,.15811111,32.825,191.56499)">
+<image id="s5_image_9" width="5572" height="45" xlink:href="assets/image-24.jpg"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M479.849 346.252H35.972V347.074H923.698V346.252H479.849Z" fill="#66552c" fill-rule="evenodd"/>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-314.901" x="36 49.232229 61.529016 75.713687 87.075038 91.786258 104.08304 115.44439 126.80573 138.16707 148.55896 161.80818 173.16953 187.33719 198.69853 210.99532">GAME DEVELOPMENT</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-292.876" x="36 48.296789 53.008005 64.36935 76.66613 89.89835 102.19514 114.508937 126.80572 137.19762 141.90883 155.14105">&amp; PRODUCTION</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-314.901" x="339.846 352.1428 365.375 379.55967 393.74433 405.10569 417.40248 429.69926 434.41047 446.70726 456.81 461.5212 472.88258 484.24394 495.6053 506.96665 519.2634 523.9747 535.336 547.6328 559.9296">COMMERCIAL EXPERIENCE</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-292.876" x="339.846 352.1428 356.854 368.21537 378.60725 390.90403 401.94224 412.36814 423.7295 436.9617">&amp; STRATEGY</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-314.901" x="643.691 655.0183 659.72958 673.91427 686.21109 696.63699 707.6752 718.0671 722.7783 736.0275 748.32437 753.0356 765.3324 776.6937 788.05508 792.7663 806.0155">SIMULATION DESIGN</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-292.876" x="643.691 655.0183 666.37966 677.74099 689.1023 701.3991 711.825 716.53628 727.8976">EXPERTISE</tspan></text>
+<g opacity=".35">
+<g clip-path="url(#s5_clip_10)">
+<g mask="url(#s5_mask_11)">
+<g transform="matrix(.25410716,0,0,.2558671,324.425,207.439)">
+<image id="s5_image_13" width="28" height="1136" xlink:href="assets/image-25.png"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M327.997 46.828H327.572V331.2H328.394V46.828H327.997Z" fill="#66552c" fill-rule="evenodd"/>
+<g opacity=".35">
+<g clip-path="url(#s5_clip_14)">
+<g mask="url(#s5_mask_15)">
+<g transform="matrix(.25410716,0,0,.2558671,628.271,207.439)">
+<use xlink:href="#s5_image_13" x="0" y="0" width="28" height="1136"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M631.843 46.828H631.417V331.2H632.239V46.828H631.843Z" fill="#66552c" fill-rule="evenodd"/>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="32.003" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-241.455" x="36 53.79367 71.58734">40+</tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-219.033" x="36 47.651117 55.988336 68.47917 76.81639 81 85.99333 94.33055 97.65944 105.99666 114.33388 121.831378 130.1686">Game releases</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="32.003" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-241.455" x="167.046 184.83968 202.63335 220.42702 247.08551">100M+</tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-219.033" x="167.046 177.87239 186.20961 197.036 205.37322 208.7021 217.03932 225.37654 233.71376">Downloads</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-176.513" x="36 47.327329 53.008 63.39989 73.79178 78.50299 88.894878 93.606098 103.99798 114.42388 124.815769 135.20766 145.59955 155.09001">Studio Founder</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="15.987" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-150.236" x="36 46.615369 55.488157 63.481657 71.443187 80.31597 84.74437 89.156787 102.44198 111.314769 120.18755 128.18106 137.05385 145.04735 149.45977 161.86568 170.73847 184.02367 192.89646">Pocket Monkey Games</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="15.987" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-127.191" x="36 45.720098 54.60887 63.481657 72.35445 81.227237 90.10002 95.42369 99.836109 112.24202 121.11481 134.40001 143.2728 147.7012 162.45722 171.33 176.65367 184.6152">Thunder Game Works</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="15.987" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-104.173" x="36 46.615369 54.608869 63.481657 68.77335 77.64614 81.179279 90.06805 98.02957 102.441989 106.870388 115.74317 120.15559 129.04436 134.33606 143.20885 151.20235 155.61476 159.14789 167.14139">Everplay Interactive</tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.003" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-74.58" x="36 46.90834 54.694009 66.38651 74.17218 78.06501 85.85068 93.66435 100.665859 103.77452 111.588199 119.37386 123.26669 127.929698 131.58449 138.58599 146.39966 153.40116 161.21483 169.0005 172.10918 179.12468 186.91036 190.04703 193.92586 201.73954 206.40253 210.28136 214.1742 218.83719 222.71602 232.08403 239.08553 246.10103 249.99387 257.77955 269.47206 276.47355 280.3664 285.0294">Game design · Technical art · Systems · </tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.003" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-57.77" x="36 45.34 50.003 57.788667 65.60234 73.38801 80.40351 84.28234 87.39101 95.20468">Production</tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.003" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-39.628" x="36 47.6645 55.478178 63.263845 66.37251 69.48118 77.29485 81.17368 85.836688 89.729518 99.06951 109.20769 113.08652 117.74952 121.64235 131.78052 139.5662 147.37987 154.38137 162.19504 165.30371">Mobile · PC · Console</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-257.868" x="339.846 351.17335 355.88456 365.37504 374.83149 380.49516 387.11128 397.50315 407.92906 412.64027 422.0967 426.21266 438.50944 445.12556 450.7892">Electronic Arts</tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-236.324" x="339.846 343.99964 353.7164 357.87004 361.18394 364.51283 372.0103 380.34754 388.68476 396.18226 399.49617 407.83338 416.1706 420.32423 428.66145 436.99867 445.33589 449.4895 457.82673 466.16395 474.50117 477.81507 481.14396 488.64146 496.97868 500.29258 508.6298 516.96707 521.12069 525.2743 533.6115 538.60488 546.9421 555.2793 563.6165 571.95376 576.10739 586.09408 595.241">IP licensing and publishing through EA </tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-216.907" x="339.846 352.30686 360.64408 368.9813 372.2952 375.62409 383.9613 388.11494 396.45216 404.78938 413.1266 417.2802 428.1066 436.44383 439.75773 443.0866 446.4005 449.7294 458.06663 466.40385 474.74107">Mobile and Chillingo.</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-182.268" x="339.846 351.17335 361.59925 371.99113 381.44758 388.0637 397.52015 407.01063 411.72184">Supercell</tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-160.724" x="339.846 350.6724 359.0096 366.5071 369.821 378.15824 386.49546 390.64909 398.9863 407.32353 415.66075 419.81437 427.29689 431.4505 436.44386 444.78108 448.9347 457.2719 465.60914 468.93803 476.42054 480.60417 488.94139 497.2786 504.7761 508.09 515.5875 523.92477 528.9181 536.4156 540.5692 548.90646 557.24368 562.237 565.5509 573.8881 582.22537 586.37899 589.7079 593.8615 601.344">Design and strategic advisory during its </tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-141.307" x="339.846 348.99296 357.33018 364.82768 373.1649 381.5021 389.83934 398.17655 405.65907 410.6524 414.80604 423.14326 428.1366 440.62745 448.96467 457.30189 460.61579 463.94468 472.2819 476.43553 480.58915 485.5825 493.9197 502.25694 509.73945 513.06838 517.222 520.5509 528.8881 537.22537">Facebook-to-mobile transition.</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-106.668" x="339.846 344.55723 359.67735 369.1338 379.5597 389.95158 394.66279 399.374 410.73536 416.39903 426.7909 437.18278 441.89399 452.28587">Imangi Studios</tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-85.124" x="339.846 349.8177 354.81105 363.14826 368.1416 373.13496 381.47218 384.78608 393.1233 401.4605 408.94303 417.28025 421.43388 429.7711 438.1083 446.44554 451.43888 459.7761 463.92973 467.2586 475.59584 483.93305 492.27027 495.58418 499.7378 507.2353 515.5725 523.9097 532.24697 540.58419 545.5775 549.73117 553.88479 558.0384 566.3756 571.36898">Pre-release operational support for </tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-65.707" x="339.846 347.3285 355.6657 368.15657 376.49378 379.82267 388.15989 392.3135 403.15489 411.4921 419.8293">Temple Run.</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-257.868" x="643.691 655.9878 665.4442 671.10787 681.49978 691.92568 702.31759 707.0288 716.4852 721.1965 726.8601 736.0274 745.4838 752.0999 758.716 768.1724 774.7885 779.49978 788.9902">Re-Logic (Terraria)</tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-236.296" x="643.691 652.0282 655.3421 662.8396 671.1768 679.51406 686.9965 695.33377 700.3271 704.4807 708.63436 716.97158 721.1252 731.9516 740.2888 745.28219 753.6194 761.9566 770.2938 773.6077 781.1052 785.25888 789.4125 797.7497 806.0869 814.42416 822.76138 831.0986 839.4358 847.773 856.1102 864.44747">Licensor to Re-Logic, 2015–2019.</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-207.468" x="643.691 655.9878 666.3797 675.8361 685.29257 694.78298 700.4466 709.903 719.39346 725.05709 729.7683 743.00057 752.49099 767.6111 777.1015">Rocketcat Games</tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-185.924" x="643.691 652.0282 655.3421 662.8396 671.1768 679.51406 686.9965 695.33377 700.3271 704.4807 708.63436 716.97158 721.1252 731.9516 740.2888 747.7863 755.2838 763.62106 767.77468 775.27218 783.6094 787.763 791.9166 803.56777 811.90499 824.3958 832.73306 840.2155 844.36917 848.52279 856.86 865.1972 873.5344 881.87167">Licensor to Rocketcat Games, 2019–</tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-166.507" x="643.691 652.0282 660.3654 668.70266 677.03988 681.1935 685.3471 692.8296 701.1668 704.4807 707.80966 716.14688 724.4841 732.8213 737.81466 746.15188 750.3055 753.6344 761.9716 770.30886 774.46249 777.7914 786.1286 793.6261 796.94 805.2772 813.61447 816.94338 825.2806 833.6178 837.5315 845.01406 853.35128 858.3446 866.6818 870.0257 880.0124 888.3496 896.6868 909.1777 916.6752">2025; collaboration including Tarn Adams </tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-147.09" x="643.691 648.6843 659.51077 670.33718 678.6744 683.6677 687.82138 691.975 701.12197 709.45919 714.4525 718.60617 723.5995 731.9367 739.4192 746.9167 751.91006">(Dwarf Fortress).</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-126.822" x="643.691 655.9878 662.6039 672.9958 682.4522 691.9086 702.33456 711.79098 718.40707 723.1183 735.4151 740.12637 750.51828 760.91018 770.4006 775.1118 779.82308 784.5343">Crusader Kings III</tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-105.279" x="643.691 653.66268 661.9999 666.9932 675.33047 683.66769 692.0049 699.48739 703.641 708.63436 716.97158 724.46908 732.8063 741.1435 749.4807 752.80966 756.96328 760.2922 768.6294 776.9666 781.12026 789.45748 796.93997 801.09359 809.4308 817.768 826.1052 830.25888 838.59609 842.7497 846.9033 851.05697 859.39419 867.7314 871.885 884.37588 892.7131 900.2106 904.3642">Paradox recognition as one of the most </tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-85.861" x="643.691 647.0049 655.3421 659.4957 662.82467 671.16189 679.4991 687.8363 691.9899 695.30386 703.64108 706.95498 711.1086 723.5994 731.93667 740.27389 748.6111 756.9483 761.94168 769.42416 773.57778 778.5711 786.9083 795.24557 803.58279 811.92 816.9133">influential modders (2022).</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-72.085" x="643.691 655.9878 660.69906 675.81918 691.61959 702.0115 708.62759 713.3388">RimWorld</tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-52.696" x="643.691 654.5174 659.51077 667.84799 676.1852 680.3388 688.676 693.6694 697.823 706.1602 714.49746 722.83468 726.9883 734.4858 742.823 746.1369 749.4658 757.80307 766.14028 774.4775 779.4708 787.80807 791.9617 800.2989 805.29226 809.44589 817.7831 826.1203 830.3039 842.7648 851.102 854.4159 858.5695 861.89846 870.23568 873.5646 881.9018 886.0554 890.20907 898.54629 906.8835">Creator and collaborator on multiple top-</tspan></text>
+<text fill="#d0d0d0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-33.279" x="643.691 648.6843 657.02157 665.35879 672.85629 681.1935 689.5307 693.7143 706.1752 714.5124 722.8496 730.3321">ranked mods.</tspan></text>
+<g opacity=".35">
+<g clip-path="url(#s5_clip_16)">
+<g mask="url(#s5_mask_17)">
+<g transform="matrix(.16044849,0,0,.15811111,32.825,505.502)">
+<use xlink:href="#s5_image_9" x="0" y="0" width="5572" height="45"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M479.849 32.315H35.972V33.137H923.698V32.315H479.849Z" fill="#66552c" fill-rule="evenodd"/>
+<text fill="#0000ff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.003" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-11.31" x="432.255 441.595 449.38069 454.04368 457.93653 461.81538 469.62907 472.73774 475.8464 483.63209 487.52494 496.86494 501.52793 509.3416 513.22048 516.3571 519.46578">Portfolio Profile</tspan></text>
+<path transform="matrix(1,0,0,-1,432.255,528.69)" stroke-width=".794" stroke-linecap="butt" stroke-miterlimit="10" stroke-linejoin="miter" fill="none" stroke="#0000ff" d="M0-1.587H95.102"/>
+</g>
+</g>
+<a href="https://evermoot.com/kris-jones" target="_blank" rel="noopener"><rect x="431.85101318359375" y="518.5419921875" width="96.02301025390625" height="12.0469970703125" fill="transparent"/></a></svg></section><section class="slide" id="slide-6" aria-label="06 / Solution"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="100%" height="100%" viewBox="0 0 960.00949 540" role="img" aria-label="Solution" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="s6_clip_1">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 .028H959.981V539.999H0Z" clip-rule="evenodd"/>
+</clipPath>
+</defs>
+<g clip-path="url(#s6_clip_1)">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H959.981V.028H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H960.009V0H0V540Z" fill-rule="evenodd"/>
+<g transform="matrix(.24292799,0,0,.242125,43.2,28.771986)">
+<image id="s6_image_2" width="486" height="72" xlink:href="assets/image-26.jpg"/>
+</g>
+<g transform="matrix(.54385527,0,0,.48583634,25.2,68.37103)">
+<image id="s6_image_3" width="1672" height="941" xlink:href="assets/image-27.jpg"/>
+</g>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-498.926" x="815.726 824.06326 832.40048 836.5541 840.7077 844.8613 854.848 866.51419 874.8514 885.6778 894.82479 898.9784 910.64456">06 / SOLUTION</tspan></text>
+<text fill="#39230e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="43.994" font-family="NotoSerif" font-weight="bold"><tspan y="-360.198" x="136.8 169.92749 211.80979">AMP</tspan></text>
+<text fill="#654015" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="22.989" font-family="NotoSerif" font-weight="bold"><tspan y="-324.879" x="136.8 153.65094 166.52478 179.6745 195.00817 204.31871 212.41085 224.52605 230.50319 247.8139 259.83717 271.95237 287.28605 295.37818 304.7117 317.8384 329.9536 339.26417 354.59785 366.6211">Agentic Architecture</tspan></text>
+<text fill="#30200f" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-278.702" x="136.8 149.42967 159.97023 170.51079 181.05135 185.24858 195.78914 205.28514 209.50138 222.13105 227.39183 232.63362 237.89441 248.43497 253.69576 264.23634 270.56068 280.01869 290.55924 301.0998 310.5958 315.8376 322.16194 332.70249 337.96327 348.5038 353.7646 364.30516 373.76316 384.3037 394.84428 410.62663 414.84284 424.30085">Enables AI to orchestrate dynamic </tspan></text>
+<text fill="#30200f" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-254.778" x="136.8 146.25803 150.47425 166.2566 176.79717 180.9944 191.53496 196.79575 201.01197 211.55252 222.09308 227.35387 237.89443 247.35245 257.893 268.43357 274.7579 278.95515 289.4957 300.03627 309.53227 320.0728 329.53083 334.7916 345.33216 350.59294 355.8537 362.14006 372.6806 383.22117 388.48194 392.69816 408.4805 419.02107">simulation experiences at runtime </tspan></text>
+<text fill="#30200f" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-230.854" x="136.8 142.0418 152.58235 158.9067 169.44725 179.98781 190.52837 201.06893 206.32971 215.78774 226.3283 236.86885 242.12964 252.6702 262.1662 267.408 277.94856 288.4891 292.70533 297.9661 308.50666 319.0472 329.58778 340.12834 346.41468 355.91069 361.17146 371.712 382.25257 392.79313 396.99037 407.5309 418.07148 423.33226">through contextual understanding, </tspan></text>
+<text fill="#30200f" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-206.929" x="136.8 147.32158 157.86214 168.4027 178.94326 188.43926 192.65549 203.17707 209.5014 220.04196 224.25818 229.51897 245.30133 255.84189 266.38246 276.923 281.12025 285.33647 295.877 306.41758 311.67835 322.2189 332.75947 343.30003 348.5608 358.0188 368.55937 379.0999 388.55793 399.09849 403.3147">behavioral modeling and causal </tspan></text>
+<text fill="#30200f" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-183.005" x="136.8 143.08637 153.62693 164.16748 173.66349 184.20404 194.7446 198.94182 209.48238 220.02294 225.28372 230.54451 244.23773 254.77829 258.9945 263.19175 273.7323 278.99308 283.2093 293.74986 304.2904 310.57676 321.1173 325.33354 335.87409 346.41465 351.6754 356.9362 363.22254 373.7631 389.54545">reasoning, while learning from </tspan></text>
+<text fill="#30200f" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-159.08" x="136.8 140.99724 151.5378 156.79859 167.33914 173.66349 184.20404 193.66207 198.92285 203.13907 213.67963 224.2012 233.6972 238.958 249.49855 260.03913 270.57969 275.84046 286.381 296.92158 302.16337 311.65937 322.19993 337.98228 348.52284 357.98085">interactions and outcomes.</tspan></text>
+<text fill="#39230e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="43.994" font-family="NotoSerif" font-weight="bold"><tspan y="-360.198" x="514.8 548.63137 581.75888 599.40048 641.2827">GAIMS</tspan></text>
+<text fill="#654015" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="22.989" font-family="NotoSerif" font-weight="bold"><tspan y="-324.879" x="514.8 531.65097 544.5248 557.6745 573.0082 582.3187 590.4108 602.526 608.5031 617.7217 633.05538 642.41189 653.97537 667.7457 678.96438 688.2749 700.29818 715.63186 727.7701 737.0806 752.4143 764.43759">Agentic Infrastructure</tspan></text>
+<text fill="#30200f" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-278.702" x="514.8 527.4297 537.9703 548.51089 559.05148 563.2487 573.7893 583.2853 588.5271 593.7879 604.3285 614.8691 620.1299 630.6705 641.21109 650.70706 661.2476 665.4449 675.9855 686.52609 702.3084 712.849 723.3896 728.6504 733.9112 744.4518 754.9924 765.53298">Enables the development and </tspan></text>
+<text fill="#30200f" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-254.778" x="514.8 525.3216 535.8622 546.4028 552.7271 563.2677 568.5285 572.74478 583.28536 593.8259 603.28396 608.54476 619.0853 624.3461 628.5624 641.1921 656.9744 669.6041 675.92849 686.46908 697.00967 710.7029 721.24349 727.5678 738.1084 748.649 753.8908 764.4314 774.972 790.7733 801.3139 810.7719">operations of AMP-powered games </tspan></text>
+<text fill="#30200f" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-230.854" x="514.8 520.0418 530.5824 536.90676 547.4473 557.9879 568.5285 579.0691 584.3299 593.7879 604.3285 614.8691 624.36508 628.5623 639.1029 643.31918 647.5354 656.9934 667.534 678.0746 682.29086 694.92056 700.18136 705.44216 715.9827 726.5233 737.0639 747.6045 752.8463 762.3423 767.6031">through specialized AI agents, </tspan></text>
+<text fill="#30200f" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-206.929" x="514.8 524.258 534.7986 545.3392 551.6635 562.2041 566.40139 576.94198 587.48257 592.74337 603.28396 613.8245 619.0853 632.77859 643.31918 649.6435 659.1015 664.3623 668.57858 679.11917 692.8124 702.2704 707.5312 718.0718 728.61239 739.15298 744.41378 753.87179 764.41238 774.95297 781.2773 791.8179 802.35848">coordinated workflows and shared </tspan></text>
+<text fill="#30200f" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-183.005" x="514.8 518.99728 529.53787 534.79867 545.33926 549.5555 553.75277 557.969 568.5096 579.0502 589.59078 599.04879 609.58938">intelligence.</tspan></text>
+</g>
+</svg></section><section class="slide" id="slide-7" aria-label="07 / AMP"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="100%" height="100%" viewBox="0 0 960.00949 540" role="img" aria-label="AMP" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="s7_clip_1">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 .028H959.981V539.999H0Z" clip-rule="evenodd"/>
+</clipPath>
+</defs>
+<g clip-path="url(#s7_clip_1)">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H959.981V.028H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H960.009V0H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<g transform="matrix(.57483896,0,0,.5738278,0,-.0289917)">
+<image id="s7_image_2" width="1670" height="941" xlink:href="assets/image-28.jpg"/>
+</g>
+<g transform="matrix(.24438684,0,0,.24330555,30.954,17.97199)">
+<image id="s7_image_3" width="486" height="72" xlink:href="assets/image-29.jpg"/>
+</g>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="15.987" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-505.672" x="853.2 862.0728 870.9456 875.35806 879.78646 883.3196 893.9669 907.25216">07 / AMP</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="90" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-368.277" x="28.772 93.752 178.62201">AMP</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.49" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-312.973" x="30.246 40.9149 50.639345 56.463514 66.18795 75.91239 80.774608 89.51961 99.24405 113.81322 123.53766 127.42044 137.14488 151.71405 161.43849 171.16294 176.00766 185.7321 191.55628">Three complementary</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.49" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-291.969" x="30.246 38.991 47.736 56.481 61.32573 71.05017 85.61934 94.36434 99.226558 108.951 114.77517 124.49961 133.24462 137.1274 146.85184 150.73462 160.45906">systems providing</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.49" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-270.964" x="30.246 38.991 48.715444 58.439886 63.302106 73.02654 81.78903 86.63376 96.3582 106.08264 109.96542 114.82764 124.55208 134.27652 144.00096 153.7254 159.54958 168.29457 173.1393 182.86374 192.58818 202.31262 206.21289 215.93733 225.66178">contextual understanding,</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.49" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-249.959" x="30.246 39.97044 49.69488 59.419324 69.14376 77.88876 81.78903 91.51347 97.32016 107.0446 110.92738 115.7896 130.35877 140.0832 149.80765 159.53209 163.43236 167.31514 177.03958 186.76403 191.62624 201.35068 211.07512">behavioral modeling and</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.49" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-228.954" x="30.246 38.991 48.715444 58.439886 67.18488 76.909328 80.79211 85.65432 91.47849 101.202938 110.927379 119.67238 129.39682 139.12126 143.00405 152.72849 162.45293 167.31514 172.17736 181.9018">causal reasoning for</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.49" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-207.95" x="30.246 41.89434 51.618783 61.343225 71.067668 75.92988 79.81266 88.55766 92.47542 104.12376 108.98597">Agentic AI.</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="36" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-289.247" x="340.129 366.121 392.113">ARK</tspan></text>
+<text fill="#9ddef0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.509" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-268.611" x="318.501 326.17753 335.13154 342.80805 351.11756 358.13804 361.33753 369.67005 372.86955 381.17906 388.85557 396.53208 402.9311 406.13059 413.18559 420.64344 423.84294 431.51945 434.71894">AGENTIC REALITY KIT</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-229.861" x="318.047 326.34767 329.81044 333.97328 340.92384 347.1618 350.62458 357.57514 361.73799 368.68855 374.9265 378.38929 387.4025 394.35307 398.5159 401.2661 408.21669 411.69197 417.92994 421.3927 428.34327 431.80604 438.7566">Structures world state,</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-213.874" x="325.672 331.90998 338.82304 345.07353 347.82374 354.7743 357.5495 361.01228 365.1751 372.12568 374.90089 381.85145 385.3142 388.08943 395.03999 401.95304 408.20353 415.11659 417.89179 424.84236 431.08033">social relationships,</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-197.887" x="321.846 325.30879 332.25935 342.63517 349.58573 356.5363 360.69914 367.6497 370.3999 373.87519 380.82575 387.06373 394.01429 400.92735 404.40263 410.6406 414.10337 417.57865 424.4917 431.44227">temporal events, and</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-181.899" x="313.88 320.79307 327.74363 330.51884 337.4694 343.70738 347.17015 349.94535 356.18333 363.13389 366.59666 373.5472 380.49778 387.44834 390.9111 397.14909 404.09965 411.0502 413.8254 420.77598 427.01396 430.4767 433.25193 439.4899">objective and subjective</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-165.912" x="348.576 354.81398 361.72703 368.67759 377.6908 380.466 387.41658 394.36714 401.3177 408.26826">knowledge.</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="36" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-289.247" x="514.772 548.72 574.712 600.704 626.696 646.712 670.688">MYNDSET</tspan></text>
+<text fill="#9ddef0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.509" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-268.611" x="544.195 553.782 561.27438 564.4739 572.7834 580.4599 588.7924 597.1019 604.77847 610.7631 613.96267 622.29519 629.1315 635.3118 642.98837 650.66488 658.3414">MY NEURAL DATASET</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-229.861" x="551.48 561.85586 568.8064 575.75698 582.7075 585.4827 591.7207 595.1835 602.13406 609.0846 613.2224 619.4729 626.386 633.33657 640.2871 643.0623 645.8375 649.3003 654.62576">Models personality,</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-213.874" x="539.575 545.813 552.7261 555.5013 562.45187 569.4024 575.6404 579.10317 582.5784 592.97927 599.89236 603.3676 606.1428 612.3808 619.33139 622.7941 625.56936 632.4824 639.433 645.67098 649.14627 656.0968 663.04739">values, motivations and</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-197.887" x="533.679 540.5921 547.54269 553.78067 556.55587 562.7938 565.56906 572.5196 579.47018 582.9329 589.8835 596.83407 599.60928 602.35946 608.6099 611.3601 618.31069 624.54867 628.0239 631.4867 634.2619 641.21249 648.163 652.30087 659.2514 662.0266 668.9772">decision policies, learning</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-181.899" x="536.117 539.5798 543.7176 550.66818 561.069 564.53176 571.4823 578.43289 584.67086 591.6214 595.78427 602.0222 608.9728 615.92337 619.3861 626.3367 633.28726 640.2003 647.1509 653.38888 656.16409 663.1146 667.27749">from observed behaviors</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-165.912" x="564.888 571.8011 578.75167 585.7022 589.165 596.11557 603.0661 609.3041 612.0793 618.31729 621.09249 628.043 634.9936 641.23159">and decisions.</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="36" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-289.247" x="791.688 813.648 841.62">POE</tspan></text>
+<text fill="#9ddef0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.509" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-268.611" x="739.446 747.1225 755.432 763.1085 771.44107 774.64059 782.9501 789.9706 793.1701 800.8466 808.52316 811.72268 820.6767 829.0092 836.0297 844.36227 853.3163 862.90328 870.5798 873.7793 881.4558 889.7883 898.7424 901.9419 910.2514">PREDICTIVE OUTCOME ENGINE</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-229.861" x="766.261 774.56167 780.7996 787.7502 790.5254 797.47598 804.4265 807.8893 814.83987 821.0778 824.5406 831.49118 837.7291 844.6797 851.63027 855.093 862.0436 868.99417 872.4569 875.2321 881.4701 888.42068">Evaluates hypothetical</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-213.874" x="773.206 779.444 785.68197 792.6325 799.5456 806.49618 810.659 813.4342 820.38479 826.62277 830.0855 833.5483 837.02359 843.9741 848.11196 855.0625 861.3005 868.25106 874.489 877.9518">scenarios, forecasts</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-197.887" x="754.101 760.339 767.2521 774.20266 780.4406 787.3912 794.34176 801.2923 808.24288 815.1934 821.4314 828.38198 834.61996 838.0827 845.03329 851.9838 858.9344 862.39718 865.17239 872.1229 875.5857 882.53628 886.6991 897.07498">consequences and informs</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-181.899" x="767.622 773.86 777.32278 781.4856 788.3987 791.87399 798.8245 805.7376 808.5128 814.7508 818.2261 825.17666 827.9268 834.8774 841.82797 848.7785 851.5537 858.5043 865.41738 868.89266 875.8432 882.79379">strategic planning and</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-165.912" x="743.017 749.9301 756.8807 763.83126 770.7818 774.24459 777.0198 783.25778 790.2083 793.6711 800.62167 807.5722 811.73507 815.87289 822.8234 826.2862 829.0614 835.2994 842.24996 845.7252 852.6383 856.80117 863.7517 870.7023 874.8401 881.79067 888.0286 894.2791 897.0293 903.97988 910.9304">adaptive narrative progression.</tspan></text>
+</g>
+</svg></section><section class="slide" id="slide-8" aria-label="08 / AMP in Action"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="100%" height="100%" viewBox="0 0 960.00949 540" role="img" aria-label="AMP in Action" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="s8_clip_1">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 .028H959.981V539.999H0Z" clip-rule="evenodd"/>
+</clipPath>
+</defs>
+<g clip-path="url(#s8_clip_1)">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H959.981V.028H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H960.009V0H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<g transform="matrix(.58251276,0,0,.5818664,0,-.0289917)">
+<image id="s8_image_2" width="1648" height="928" xlink:href="assets/image-30.jpg"/>
+</g>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="15.987" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-512.391" x="786.246 795.1188 803.9916 808.404 812.8324 816.36557 827.0129 840.2981 850.64169 855.0541 859.4825 870.9771 874.54226 885.1576 896.6842 906.4203 910.8327 923.2386">08 / AMP IN ACTION</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="51.987" font-family="NotoSerif" font-weight="bold"><tspan y="-457.767" x="293.499 332.5932 382.03285 415.14854 428.66517 446.9646 481.63993 495.10456 533.21109 560.6082 581.61099 599.9104 631.72647">AMP in Action</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif" font-style="italic"><tspan y="-436.62" x="244.318 249.55979 253.776 257.99223 268.53279 277.99079 283.25157 289.5759 300.11647 305.35826 309.57447 319.03248 329.57304 334.8338 347.4635 356.9595 367.50007 383.2824 393.82298 398.03919 408.57975 418.03776 423.29853 433.83909 439.09986 444.34165 456.99034 467.53089 478.07145 491.76469 502.30525 507.54704 522.30386 532.8444 548.6268 559.16738 568.62539 573.88619 578.1024 583.3632 587.9213 600.551 616.3334 628.9631 635.2874 647.9171 658.4577 672.15097 682.6915 689.01589 699.55648 710.09707">Illustrative Examples of Known Games if AMP-Powered.</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="29.991" font-family="NotoSerif" font-weight="bold"><tspan y="-209.764" x="126.992 146.996 157.55284 175.72739 186.28423 196.81108 207.36792 223.23316 241.19777 253.31415 263.87098 282.25547">Civilization</tspan></text>
+<text fill="#8ddce9" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="13.011" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-195.307" x="126.992 135.61829 143.555 152.92292 161.315 169.2257 177.878 187.97454 191.57859 200.9465 204.55055 213.20287 216.80692 227.61907 236.98699 244.89768 253.3288 261.23948 264.8435 274.94007">STRATEGIC SIMULATION</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="21.005" font-family="NotoSerif" font-weight="bold"><tspan y="-163.446" x="126.992 142.38866 154.13045 166.1243 180.13463 188.64165 196.01439 207.08403 212.52433 228.63516 236.0079 249.55612 256.9499 269.82597 290.5369 303.0979 314.16755">Agentic Diplomacy</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.509" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-150.265" x="126.964 135.2735 137.82849 143.583 149.982 152.5485 155.74799 158.30298 164.70198 171.10099 177.49999 183.89899 187.73149 193.50902 196.70851 199.885 206.284 210.128 219.715 226.114 228.6805 235.0795 238.27899 244.678 247.85448 253.632 256.8315 260.664 267.06303 270.2625 276.66154 283.06056 285.61555 292.01457 297.76905 300.96855 304.16804 310.56706 316.96607 323.36509 329.7641 332.9636 335.5301 341.9291 345.1056 351.5046 354.7041 361.10313 363.66963 366.2246 368.7796 375.17863 381.57765 387.35514 393.75416 399.50865 402.70814 409.10716 415.50617 421.90519">Rival leaders formulate strategies, negotiate alliances and </tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.509" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-136.46" x="126.964 133.363 139.76201 142.93849 145.50499 151.25949 153.81449 160.21349 166.61249 169.81198 176.21099 179.41048 185.16498 191.56398 197.96298 203.74051 210.13951 216.53852 222.93752 229.33652 235.73552 241.49002 247.88903 253.64353 256.84303 263.24205 269.64106 275.39555 281.79457 288.19358 291.39308 297.79209 304.1911 307.3906 310.5901 316.9891 323.38813 325.9431 329.7871 332.9866 339.38563 345.78465 349.61714 355.3716 361.77064 368.16966 374.56867 377.13517 379.69017 382.88966 385.44465 391.84367 397.59815 400.79765 403.99714 410.39616 412.95115 418.72865 421.90513 428.33866 432.17115 434.72615 440.48063 446.87965 449.44615">anticipate consequences based on their personalities, historical </tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.509" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-122.655" x="126.964 130.7965 137.1955 139.75049 146.14949 149.34899 151.90398 158.30298 164.70198 170.4795 176.87851 179.4335 185.8325 191.587 194.7865 201.1855 207.5845 213.9835 217.183 223.582 229.981 236.38 242.779 249.17801 251.733 254.2995 257.499 260.054 265.80848 272.2075 274.76249 277.96199 283.73948 286.29447 290.12696 295.88145 302.28047 311.89048 317.64497 320.84446 327.24348 333.6425 339.39698 345.796 351.55049">relationships and geopolitical circumstances.</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="9.496" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-97.569" x="79.058 85.88562 92.74173 99.56935 105.884189 111.667247 114.29764 120.61247 126.92731 129.5577 135.87255 141.67459 148.50222 154.64612 160.42919 166.74404 174.11293 180.25685 182.88724 185.51763 188.6798 191.31018 193.92157 200.77768 207.09253 213.94864 220.77626 228.67694 231.30733 238.13495 240.76534 247.62145 250.23284 256.56666 262.34974 269.71864 277.6193 284.44694 291.30305 297.44697 300.05839 302.68879 305.85096 308.48136 311.11177 317.4266 325.3083 331.62315 338.47926 345.84815 352.163 359.0191 364.8022 367.4326 374.26023 381.62913 388.48524 394.2683 400.0514 402.6818 409.5379 415.32099">ADAPTIVE STRATEGY  ·  DYNAMIC DIPLOMACY  ·  EMERGENT CONFLICTS</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="29.991" font-family="NotoSerif" font-weight="bold"><tspan y="-209.764" x="586.602 607.8056 618.33248 647.90359 678.1045 696.459 712.1443 722.67117">RimWorld</tspan></text>
+<text fill="#8ddce9" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="13.011" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-195.307" x="586.602 595.9699 606.0404 613.9771 624.0476 633.4155 641.8467 645.45077 654.1031 657.70718 668.5193 677.8872 685.7979 694.229 702.1397 705.7438 715.84036">COLONY SIMULATION</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="21.005" font-family="NotoSerif" font-weight="bold"><tspan y="-163.446" x="586.602 601.99868 613.7405 625.7343 639.7446 648.25167 655.6244 666.69406 672.13436 684.4433 692.9503 705.82638 716.79098 728.9529 737.4599 749.45376 756.8475 764.2412 771.61398 785.62429">Agentic Storytelling</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.509" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-150.265" x="586.573 594.2495 600.6485 603.82498 606.3915 612.79049 615.99 622.389 624.944 627.49899 630.0655 636.4645 642.86349 649.26248 652.462 655.6384 661.41598 664.6155 671.01449 674.847 680.6015 683.801 690.2 692.755 695.32156 701.7205 705.55307 708.75259 715.15158 718.9841 724.7386 731.1721 737.5711 743.3256 746.52517 750.35769 756.75668 759.9562 766.35519 772.1097 775.3092 781.7082 788.1072 791.3067 797.7057 800.2607 806.65969 809.2262 815.6252 822.0242 825.2237 830.9782 833.5332 836.7327 843.1317 849.5307 852.7302 855.2852 861.6842 868.0832 873.8377 877.03726 883.4362 889.8352 895.61276 902.0117 908.4107">An intelligent storyteller orchestrates unfolding situations based </tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.509" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-136.46" x="586.573 592.972 599.371 602.5474 608.32498 614.72396 617.27896 623.6779 630.0769 632.6319 638.3864 641.58596 644.78549 651.18447 657.58346 661.4275 667.182 673.581 679.98 686.37899 688.93399 691.5005 694.67697 697.24349 703.64248 709.397 712.5965 715.796 721.55056 727.9495 733.70407 736.25906 742.658 745.22457 748.4241 752.2566 758.6556 761.2106 767.60958 770.8091 773.3756 779.7746 786.1736 791.9281 798.3271 800.8821 807.28109 813.0356 816.2351 819.43466 825.8336 832.2326 837.9871 840.55368 844.38619 850.78518 857.18417 866.7941 873.1931 879.5921 882.7916 889.1906 891.7456">on colonist personalities, social relationships, environmental </tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.509" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-122.655" x="586.573 592.3275 598.7265 605.1255 611.5245 614.07949 617.279 619.834 626.233 632.63198 638.3865 641.586 647.985 654.384 660.78298 663.9825 670.3815 672.948 679.347 685.1015 691.5005 695.333 698.53256 704.9315 711.3305 717.085 719.65158 725.40609 727.96109 734.36007 740.75906 746.51358">conditions and player decisions.</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="9.496" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-97.569" x="535.578 541.8928 549.2617 556.08938 558.7197 565.57589 571.188 573.81838 580.646 586.9608 593.81698 600.6446 608.5452 611.1756 618.00326 624.3371 626.9485 629.57888 632.741 635.3714 637.6409 644.4971 651.3247 658.18087 664.49569 670.2787 672.90908 679.2239 685.5387 688.16909 695.0252 701.85287 708.709 714.492 720.275 726.58987 733.446 740.8149 747.1297 753.4445 756.0749 758.70529 761.84848 764.4788 767.1092 773.424 781.32467 787.63949 794.4671 801.836 808.1508 815.00698 820.79 823.42037 830.2765 837.1041 843.96029 850.7879 856.9318 862.71487 865.3452 871.66006 877.97488">SOCIAL DYNAMICS  ·  ADAPTIVE CHALLENGES  ·  EMERGENT NARRATIVES</tspan></text>
+</g>
+</svg></section><section class="slide" id="slide-9" aria-label="09 / GAIMS"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="100%" height="100%" viewBox="0 0 960.00949 540" role="img" aria-label="GAIMS" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="s9_clip_1">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 .028H959.981V539.999H0Z" clip-rule="evenodd"/>
+</clipPath>
+<clipPath id="s9_clip_4">
+<path transform="matrix(1,0,0,-1,0,540)" d="M166.025 515.509H813.118V522.653H166.025Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s9_mask_5">
+<g transform="matrix(.25728233,0,0,.25410716,166.025,17.319998)">
+<image id="s9_image_6" width="2515" height="28" xlink:href="assets/image-31.png"/>
+</g>
+</mask>
+</defs>
+<g>
+<g clip-path="url(#s9_clip_1)">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H959.981V.028H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H960.009V0H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<g transform="matrix(.58251276,0,0,.5818664,0,-.0289917)">
+<image id="s9_image_2" width="1648" height="928" xlink:href="assets/image-32.jpg"/>
+</g>
+<g transform="matrix(.5826186,0,0,.5853954,25.909,7.170986)">
+<image id="s9_image_3" width="215" height="43" xlink:href="assets/image-33.jpg"/>
+</g>
+<g opacity=".35">
+<g clip-path="url(#s9_clip_4)">
+<g mask="url(#s9_mask_5)">
+<g transform="matrix(.25728233,0,0,.25410716,166.025,17.319998)">
+<image id="s9_image_7" width="2515" height="28" xlink:href="assets/image-34.png"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M489.572 520.498H169.172V521.32H809.943V520.498H489.572Z" fill="#f0c94e" fill-rule="evenodd"/>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.003" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-514.97" x="845.688 853.47366 861.2593 865.1521 869.0449 872.92379 883.8601 893.2001 897.0789 908.7714">09 / GAIMS</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="42.009" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-474.605" x="408.671 441.31199 471.6425 487.98399 527.59848">GAIMS</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-451.02" x="255.912 270.6498 281.19038 291.73094 302.27149 308.55784 319.0984 324.35917 328.57539 338.0334 348.57395 352.79017 365.41987 375.96043 386.50099 397.04154 402.3023 407.56309 412.82386 423.3644 428.62519 434.91154 445.4521 454.9481 460.20887 466.4952 477.03578 486.53178 491.79255 502.3331 508.61946 519.16006 524.42086 540.2032 550.7438 561.28439 571.82498 582.36557 592.9061 608.70748 619.24807 629.78866 635.03048 640.29129 652.92098 662.41696 671.87496 677.13577 687.67636">Generative Agent Infrastructure Management System</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.003" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-431.461" x="225.836 235.17601 242.96169 250.77536 258.56105 262.4539 265.56257 272.57807 276.4569 279.56559 287.37928 291.25813 295.9211 303.7348 310.7363 314.62916 319.29216 327.07783 334.09333 337.98619 345.77186 350.43486 358.22053 362.11338 366.00624 373.7919 378.4549 382.34776 390.13343 397.9471 404.9486 412.7623 415.87098 423.65666 431.47035 434.579 442.3647 450.17839 454.05723 457.95008 465.73576 473.54945 481.3351 485.9981 493.8118 497.69065 500.79933 508.613 516.3987 520.2915 528.07717 535.8908 543.67648 547.5693 554.5708 561.5863 569.39999 572.5086 575.61727 583.4029 591.21658 594.33926 603.6792 615.3717 624.7117 629.3747 637.18838 644.974 655.1122 662.8978 667.56088 675.3745 683.16018 687.053 694.8386 702.6523 714.3168 722.13046 729.13198">Agentic infrastructure for developing, operating and scaling AMP-powered games.</tspan></text>
+<text fill="#e0e0e0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="9.014" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-100.8" x="424.091 426.5879 428.57096 430.58106 435.5748 440.0818 442.57868 445.58033 450.5921 453.089 455.07206 459.57905 464.59083 467.0877 469.07078 474.08256 476.57945 481.59123 484.59288 487.08976 492.0835 496.59049 501.60227 504.09916 508.60615 513.5999 518.6117 523.1187 528.1125 533.12429">Illustrative interface concept</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-68.74" x="97.654 110.632 121.61201 131.62001 142.6 148.576 153.58002 167.56601 174.56801 184.576 195.556 205.564 215.57199 221.566 228.568 238.57599 244.55199 249.556 260.536">Agent Orchestration</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.003" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-50.712" x="112.054 121.394 129.17967 136.99335 143.99485 147.10352 154.91719 158.02587 161.13454 168.15004 175.93572 183.74939 187.62822 195.4419 203.22757 211.04125 218.82692 222.71976 229.72126 233.61409 241.39977 249.21344">Specialized agents and</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.003" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-33.902" x="113.244 120.24551 128.05918 135.84485 140.50785 148.29352 151.43019 159.21587 167.00154 170.89438 178.70806 186.49373 190.38657 200.49674 208.31041 212.9734 219.9749 223.86774 226.97641 234.76209 244.90026 251.91576">coordinated workflows.</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-68.74" x="362.324 375.302 385.31 395.318 405.326 410.31199 421.292 432.272 448.256 458.264 469.226 475.22 480.206 485.21 496.19 502.166 509.168 519.176 529.184 535.17807 542.18008 553.16006 563.168 569.16207 580.124 587.14407">Development Infrastructure</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.003" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-50.712" x="417.798 421.67686 429.49055 433.3694 441.18309 448.96876 453.63175 461.44544 465.32429 473.13798 480.92366 484.8165 488.69535 496.50904 504.2947 507.40339 514.4189 518.2977 526.1114 533.89706">Integrated tools and</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.003" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-33.902" x="415.474 423.25968 427.92268 435.70835 443.52204 451.3077 458.3232 462.21607 465.32475 473.1104 480.9241 484.80296 492.61665 495.7253 503.511 511.32469 514.43338 517.542 525.32766 533.1413 540.1428">production pipelines.</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-68.74" x="694.545 707.52297 717.53097 723.52499 733.53298 738.519 743.523 754.503 760.479 767.481 777.489 787.497 793.491 800.49307 811.473 821.481 827.47506 838.437 845.45706">Data Infrastructure</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.003" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-50.712" x="694.658 703.998 711.7836 716.44668 723.46218 726.5708 733.5863 737.46517 745.2788 753.06448 756.9573 760.8361 767.8516 775.63729 783.4509 793.5891 796.69778 804.4834 812.29708 820.0827 827.89639 831.7752 839.58889 847.3745">Persistent knowledge and</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.003" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-33.902" x="711.071 718.8566 723.51968 731.3053 739.11898 743.782 746.8906 754.6763 758.5691 766.35476 771.01779 778.03329 781.9261 789.71176 797.4974 801.3902 809.20388 816.2054 824.01907 827.8979 834.9134">proprietary datasets.</tspan></text>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M25.92032 507.6H151.20188V532.8H25.92032Z"/>
+<g transform="matrix(.061112208,0,0,.061112208,25.921086,10.541473)">
+<image id="s9_image_8" width="2050" height="303" xlink:href="assets/image-35.png"/>
+</g>
+</g>
+</svg></section><section class="slide" id="slide-10" aria-label="10 / Ecosystem"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="100%" height="100%" viewBox="0 0 960.00949 540" role="img" aria-label="Ecosystem" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="s10_clip_1">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 .028H959.981V539.999H0Z" clip-rule="evenodd"/>
+</clipPath>
+</defs>
+<g clip-path="url(#s10_clip_1)">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H959.981V.028H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H960.009V0H0V540Z" fill-rule="evenodd"/>
+<g transform="matrix(.5741513,0,0,.5738278,0,-.0289917)">
+<image id="s10_image_2" width="1672" height="941" xlink:href="assets/image-36.jpg"/>
+</g>
+<g transform="matrix(.24357273,0,0,.24427159,26.22,12.784008)">
+<image id="s10_image_3" width="550" height="81" xlink:href="assets/image-37.jpg"/>
+</g>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="14.995" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-511.313" x="814.479 822.8162 831.15347 835.30709 839.4607 843.6143 853.601 864.4274 876.09359 886.08029 896.06698 906.05368 915.2006 925.1873">10 / ECOSYSTEM</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="38.013" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-463.124" x="176.23 205.7661 226.90134 243.74109 253.24434 278.59904 295.43879 314.44529 329.23234 348.23884 363.02589 375.6842 392.52397 424.18879 433.69203">One Ecosystem. </tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="38.013" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-463.124" x="443.537 468.89167 490.0269 511.1621 521.6917 538.5695 553.35659 568.1436 577.64688 603.0015 622.00808 643.1433 660.0211 676.8609 687.3905 704.2683 725.40359 742.2814 759.12118 773.9082">Endless Experiences.</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-341.915" x="397.587 404.9559 418.64915 431.27885 443.90855 456.53825 469.16795 476.55583 491.2936 503.9233 517.6166 531.3098">INTELLIGENCE</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.991" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-323.49" x="405.156 413.78953 422.44703 431.10453 434.41404 438.40705 441.74055 451.70506 459.71504 468.37254 477.00605 485.01603 493.002 500.32853 503.63804 507.63105 510.96455 518.95059 528.2676">ARK · MYNDSET · POE</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-291.146" x="421.88 430.86824 437.8188 444.76936 448.23213 455.18269 461.42066 464.89595 468.3587 471.82148 478.77204 485.7226 492.67317 499.62373 505.8617 508.6369 515.58749">Context, behavior</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-276.151" x="409.72 416.63307 423.58363 430.53419 433.99696 440.24745 447.1605 454.11106 460.34904 467.2996 470.0748 473.53758 477.7004 484.65098 491.60154 497.8395 504.79008 511.74064 514.49087 521.4414 528.39199">and causal reasoning.</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-187.54" x="279.836 287.2049 300.89814 311.4387 318.8076 333.54539 348.30216">INSIGHT</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.991" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-168.548" x="243.836 251.822 259.808 267.818 275.804 284.4615 287.771 295.78099 304.4145 311.741 315.0745 323.708 330.81867 334.15217 341.45469 349.46467 358.09819 366.75569 375.41319 378.74668 387.3802">EXPERIENTIAL LEARNING</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-137.339" x="251.32 258.23307 265.18363 272.1342 276.29704 283.2476 285.9978 292.94837 299.89894 303.3617 306.83699 310.97483 317.92539 328.3262 331.78898 338.73954 345.6901 352.64067 359.59123 365.8292 368.6044 375.51747 379.6803 385.91828">Learning from behaviors,</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-122.343" x="251.66 258.57307 265.52363 271.7616 274.5368 280.77479 283.55 290.50056 297.4511 303.6891 307.15187 314.10243 321.05299 328.00355 331.4663 338.41688 345.36744 348.8302 355.06819 362.01875 372.41957 379.37013 385.6081">decisions and outcomes.</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="18.992" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-187.54" x="550.998 558.3669 572.0601 584.6898 597.3195 611.01278 624.706 638.39926 651.02896 658.4168 673.1546">INTERACTION</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.991" font-family="Liberation Sans, Arial, sans-serif" font-weight="bold"><tspan y="-168.548" x="548.929 558.24606 566.90359 576.8681 584.8781 592.86416 596.1737 600.1667 603.5002 611.4862 619.4962 627.48226 635.49227 644.1258 647.4593 655.4453 664.10287 672.7604 680.7464">GAMES · EXPERIENCES</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-137.339" x="557.178 566.1662 572.4167 579.3298 586.28036 596.68118 599.45639 605.69436 609.1571 616.10769 623.0582 630.0088 633.47158 640.4221 647.3727 654.32327 661.2738 664.7366 667.5118 673.74978">Dynamic and adaptive</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-122.343" x="553.38 556.1302 563.08078 566.5435 573.4941 577.6569 584.6075 590.84548 594.3082 597.08346 603.3214 610.272 613.73477 620.6853 626.9233 633.87387 640.8244 644.98727 647.76248 654.67556 661.6261 667.8641 674.81466 681.0526">interactive experiences.</tspan></text>
+<text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="22.989" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-38.721" x="353.197 367.22029 385.1057 408.1177 423.45137 440.0494 455.38307 471.9811 477.72837 493.08503 508.8325 514.5797 532.46517 549.06326 558.006 579.70767">POWERED BY GAIMS</tspan></text>
+</g>
+</svg></section><section class="slide" id="slide-11" aria-label="11 / Competitive Advantage"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="100%" height="100%" viewBox="0 0 960.00949 540" role="img" aria-label="Competitive Advantage" preserveAspectRatio="xMidYMid meet">
+<defs>
+<clipPath id="s11_clip_1">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 .028H959.981V539.999H0Z" clip-rule="evenodd"/>
+</clipPath>
+<clipPath id="s11_clip_3">
+<path transform="matrix(1,0,0,-1,0,540)" d="M269.461 347.074H380.607V353.963H269.461Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s11_mask_4">
+<g transform="matrix(.24529359,0,0,.24500002,269.461,186.00899)">
+<image id="s11_image_5" width="453" height="28" xlink:href="assets/image-38.png"/>
+</g>
+</mask>
+<clipPath id="s11_clip_7">
+<path transform="matrix(1,0,0,-1,0,540)" d="M588.104 347.074H699.25V353.963H588.104Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s11_mask_8">
+<g transform="matrix(.24529359,0,0,.24500002,588.104,186.00899)">
+<use xlink:href="#s11_image_5" x="0" y="0" width="453" height="28"/>
+</g>
+</mask>
+<clipPath id="s11_clip_9">
+<path transform="matrix(1,0,0,-1,0,540)" d="M424.431 154.46H535.577V161.349H424.431Z" clip-rule="evenodd"/>
+</clipPath>
+<mask id="s11_mask_10">
+<g transform="matrix(.24529359,0,0,.24500002,424.431,378.62303)">
+<use xlink:href="#s11_image_5" x="0" y="0" width="453" height="28"/>
+</g>
+</mask>
+</defs>
+<g>
+<g clip-path="url(#s11_clip_1)">
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H959.981V.028H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,540)" d="M0 540H960.009V0H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
+<g transform="matrix(.5741513,0,0,.5738278,0,-.0289917)">
+<image id="s11_image_2" width="1672" height="941" xlink:href="assets/image-39.jpg"/>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M809.688 510.973H687.373V531.298H932.003V510.973H809.688Z" fill="#0b1013" fill-rule="evenodd"/>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="10.998" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-516.728" x="767.622 772.92306 779.0599 782.1063 785.1528 788.1992 796.1838 804.76229 813.9346 821.29226 828.6499 835.3587 838.4382 845.16897 848.2154 855.57308 862.8977 865.36129 872.71896 880.6705 887.21426 894.5719 902.52346 908.45138 915.809 924.3875">11 / COMPETITIVE ADVANTAGE</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="36.992" font-family="NotoSerif" font-weight="bold"><tspan y="-463.521" x="201.345 230.42072 255.05739 274.36723 283.98515 319.20155 341.84065 363.96186 378.9436 390.1522">Our Moat: </tspan></text>
+<text fill="#f4c879" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="36.992" font-family="NotoSerif" font-weight="bold"><tspan y="-463.521" x="399.827 423.9458 448.61949 469.70494 479.32286 516.16696 538.28817 551.3093 564.3305 585.45297 609.42379 619.0417 647.45156 669.57278 688.88259 712.8904 733.9758">The Walled Garden</tspan></text>
+<text fill="#f4d39a" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="NotoSerif" font-weight="bold"><tspan y="-375.789" x="274.167 285.0181 293.91328 304.35618 315.34333 324.2385 330.2253 339.9369 346.82514 357.01295 365.9251">Proprietary</tspan></text>
+<text fill="#f4d39a" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="NotoSerif" font-weight="bold"><tspan y="-355.38" x="304.838 317.90016 328.08796 334.9762">Data</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="10.205" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-340.98" x="266.627 273.9746 279.6486 281.9141 287.6085 293.28248 298.95646 301.78324 307.4572 313.1312 318.80519 324.47917 329.58168 331.84718 337.52116 340.9194 346.59339 348.8589 351.68568 356.78819 359.05369 364.72767 370.40165 376.07563 378.34114">Unique behavioral signals</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="10.205" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-328.734" x="283.38 289.59486 291.86036 295.2586 300.3611 303.1879 306.58616 312.26014 317.9341 321.33238 324.15916 329.26167 332.08845 334.35395 340.02793 345.13044 347.39595 353.06993 358.7439 361.57069">First-party insights</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="10.205" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-316.488" x="274.082 281.4296 283.6951 286.3586 289.1854 294.85939 298.25764 303.9316 309.6056 312.43238 314.69789 320.37187 323.19865 328.87263 334.5466 337.37339 343.04737 348.72135 351.54814 357.24253 362.31443 368.00883 370.8356">Differentiated datasets</tspan></text>
+<g opacity=".35">
+<g clip-path="url(#s11_clip_3)">
+<g mask="url(#s11_mask_4)">
+<g transform="matrix(.24529359,0,0,.24500002,269.461,186.00899)">
+<image id="s11_image_6" width="453" height="28" xlink:href="assets/image-40.png"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M325.02 352.063H272.608V352.63H377.433V352.063H325.02Z" fill="#b28d55" fill-rule="evenodd"/>
+<text fill="#f4d39a" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="NotoSerif" font-weight="bold"><tspan y="-375.789" x="607.096 618.45736 627.35256 637.0981 647.2859 654.17416 660.16098 670.4678">Creative</tspan></text>
+<text fill="#f4d39a" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="NotoSerif" font-weight="bold"><tspan y="-355.38" x="595.587 606.6932 617.68038 628.66757 637.56277 647.3083 655.6082 663.90817 669.89498 680.3379">Expression</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="10.205" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-340.98" x="585.836 593.1836 598.85757 607.35836 613.03237 618.7063 622.10458 627.77859 630.04409 633.4423 639.11636 644.2188 647.0456 652.7196 658.39358 661.22036 666.3228 669.72109 675.395 681.069 683.89578 686.16128 691.26376 693.52926 696.356">Human-directed creativity</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="10.205" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-328.734" x="592.639 599.4355 607.9159 613.58987 616.9881 622.6621 628.33609 634.0304 636.8572 639.68399 645.3579 650.4604 656.1344 661.80838 665.2066 667.4721 673.1461 678.82009 683.92257 689.59658">Emergent experiences</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="10.205" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-316.488" x="604.29 611.6376 613.9031 619.00558 621.83236 624.09786 629.77188 634.8743 637.7011 639.9666 645.0691 650.74307 653.5698 660.9378 666.6118 670.0101 672.2756 677.9496">Distinctive worlds</tspan></text>
+<g opacity=".35">
+<g clip-path="url(#s11_clip_7)">
+<g mask="url(#s11_mask_8)">
+<g transform="matrix(.24529359,0,0,.24500002,588.104,186.00899)">
+<use xlink:href="#s11_image_6" x="0" y="0" width="453" height="28"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M643.663 352.063H591.25V352.63H696.076V352.063H643.663Z" fill="#b28d55" fill-rule="evenodd"/>
+<text fill="#f4d39a" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="NotoSerif" font-weight="bold"><tspan y="-183.203" x="419.641 431.00236 441.44526 458.21516 469.2023 479.6282 490.98954 502.35087 513.42306 519.40988 530.77127">Compounding</tspan></text>
+<text fill="#f4d39a" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.008" font-family="NotoSerif" font-weight="bold"><tspan y="-162.794" x="435.713 447.07438 457.26219 468.24934 478.43714 489.47535 495.46217 501.44898 507.4358 514.32406">Capability</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="10.205" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-148.394" x="431.518 438.8656 444.53959 450.23399 455.3365 461.01048 466.68446 468.94996 474.62394 477.4507 479.71623 485.3902 488.21699 493.89097 496.15647 498.42198 500.68748 506.36146 512.0354 517.70938 522.8118">Reusable intelligence</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="10.205" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-136.148" x="433.02 439.81654 443.19438 448.86836 454.56275 460.23674 465.33924 468.16603 470.43153 476.1055 481.77949 484.60627 490.28025 492.91313 495.7399 498.0054 503.1079 505.3734 511.0474 516.7214 521.82388">Production efficiency</tspan></text>
+<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="10.205" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-123.902" x="423.298 430.6456 436.31959 442.01399 444.84077 447.10627 452.78025 458.45423 464.1282 469.8022 474.9047 477.73149 479.99699 488.49775 494.17173 497.56999 503.24397 508.34648 514.02047 522.50088 528.1952 533.86917">Continuous improvement</tspan></text>
+<g opacity=".35">
+<g clip-path="url(#s11_clip_9)">
+<g mask="url(#s11_mask_10)">
+<g transform="matrix(.24529359,0,0,.24500002,424.431,378.62303)">
+<use xlink:href="#s11_image_6" x="0" y="0" width="453" height="28"/>
+</g>
+</g>
+</g>
+</g>
+<path transform="matrix(1,0,0,-1,0,540)" d="M479.991 159.449H427.578V160.016H532.403V159.449H479.991Z" fill="#b28d55" fill-rule="evenodd"/>
+</g>
+</g>
+</svg></section></div><div id="progress"><div id="bar"></div></div><footer><button id="prev" aria-label="Previous slide">←</button><span id="counter" aria-live="polite">01 / 11</span><button id="next" aria-label="Next slide">→</button><span id="label">Introduction</span><span class="spacer"></span><span id="help">← → navigate · F present · Esc exit</span></footer></main><button id="exit">Exit presentation</button><noscript><style>html,body,main,.stage{height:auto;overflow:visible;display:block}.slide{display:block!important;width:100%;max-width:none;margin:12px auto}.slide svg text{animation:none!important}header,footer,#progress{display:none}</style><p style="padding:12px">Scroll to view all slides. Open in a browser for interactive controls.</p></noscript><script>const names=["Introduction", "Problem", "Opportunity", "Market", "Founder", "Solution", "AMP", "AMP in Action", "GAIMS", "Ecosystem", "Competitive Advantage"];const slides=[...document.querySelectorAll('.slide')],$=id=>document.getElementById(id);let index=0;function show(i){index=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>{s.classList.toggle('active',j===index);s.setAttribute('aria-hidden',j!==index)});$('counter').textContent=String(index+1).padStart(2,'0')+' / '+slides.length;$('label').textContent=names[index];$('bar').style.width=(index+1)/slides.length*100+'%';$('prev').disabled=index===0;$('next').disabled=index===slides.length-1;[...$('menu').children].forEach((b,j)=>b.classList.toggle('current',j===index));try{history.replaceState(null,'','#slide-'+(index+1))}catch(e){}}function menu(open){$('menu').hidden=!open;$('toggle').setAttribute('aria-expanded',open)}names.forEach((n,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+'  '+n;b.onclick=()=>{show(i);menu(false)};$('menu').append(b)});$('toggle').onclick=()=>menu($('menu').hidden);$('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);$('print').onclick=()=>window.print();async function present(){menu(false);document.body.classList.add('present');try{await document.documentElement.requestFullscreen?.()}catch{}}async function exit(){document.body.classList.remove('present');if(document.fullscreenElement)await document.exitFullscreen()}$('full').onclick=present;$('exit').onclick=exit;document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('present')});document.addEventListener('keydown',e=>{if(e.target.matches('button')&&[' ','Enter'].includes(e.key))return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(index+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(index-1)}else if(e.key==='Home')show(0);else if(e.key==='End')show(slides.length-1);else if(e.key.toLowerCase()==='f')present();else if(e.key==='Escape'){menu(false);exit()}});let start=null;$('stage').addEventListener('touchstart',e=>{start=e.changedTouches[0].clientX},{passive:true});$('stage').addEventListener('touchend',e=>{if(start===null)return;let dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>45)show(index+(dx<0?1:-1));start=null},{passive:true});show((Number(location.hash.match(/slide-(\d+)/)?.[1])||1)-1);</script></body></html>
