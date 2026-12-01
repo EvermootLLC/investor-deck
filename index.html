@@ -12,6 +12,13 @@
 #slide-1.active .ribbon-ink{stroke-dasharray:1 2;animation:ribbonDraw 1.1s .24s linear both}
 @keyframes ribbonDraw{from{stroke-dashoffset:1.01;opacity:0}1%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
 @media print,(prefers-reduced-motion:reduce){#slide-1.active .ribbon-ink{animation:none!important;stroke-dasharray:none}}
+#slide-1.active .wind-crown{transform-origin:230px 181px;animation:crownSway 7.4s ease-in-out infinite alternate}
+@keyframes crownSway{0%{transform:skewX(-.45deg)}55%{transform:skewX(.32deg)}100%{transform:skewX(.74deg)}}
+.fall-light path{opacity:.32;stroke-width:1.3;stroke-dasharray:4 9 2 13}
+#slide-1.active .fall-light path{animation:fallStream 1.45s linear infinite}
+#slide-1.active .fall-light path+path{animation-duration:1.08s;animation-delay:-.6s}
+@keyframes fallStream{to{stroke-dashoffset:-28}}
+@media print,(prefers-reduced-motion:reduce){#slide-1 .cover-ambient{display:none}}
 </style></head><body><main><header><button id="toggle" aria-expanded="false" aria-controls="menu">Slides</button><small>Investor presentation · v2.1</small><span class="spacer"></span><button id="print">Print / PDF</button><button id="full">Present</button></header><nav id="menu" hidden aria-label="Slide navigation"></nav><div class="stage" id="stage"><section class="slide active" id="slide-1" aria-label="01 / Introduction"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="100%" height="100%" viewBox="0 0 960.00949 540" role="img" aria-label="Introduction" preserveAspectRatio="xMidYMid meet">
 <defs>
 <clipPath id="s1_clip_1">
@@ -22,7 +29,7 @@
 <image id="s1_image_4" width="509" height="152" xlink:href="assets/image-01.png"/>
 </g>
 </mask>
-<linearGradient id="cover-shade"><stop stop-color="#030405" stop-opacity=".94"/><stop offset=".34" stop-color="#030405" stop-opacity=".86"/><stop offset=".58" stop-color="#030405" stop-opacity=".29"/><stop offset="1" stop-color="#030405" stop-opacity=".12"/></linearGradient>
+<radialGradient id="wind-edge"><stop offset=".62" stop-color="white"/><stop offset="1" stop-color="black"/></radialGradient><mask id="wind-leaves" maskUnits="userSpaceOnUse" x="0" y="0" width="490" height="210"><ellipse cx="220" cy="85" rx="210" ry="78" fill="url(#wind-edge)"/><ellipse cx="357" cy="110" rx="102" ry="65" fill="url(#wind-edge)"/></mask><linearGradient id="cover-shade"><stop stop-color="#030405" stop-opacity=".94"/><stop offset=".34" stop-color="#030405" stop-opacity=".86"/><stop offset=".58" stop-color="#030405" stop-opacity=".29"/><stop offset="1" stop-color="#030405" stop-opacity=".12"/></linearGradient>
 <filter id="ribbon-soft" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
 <path id="ribbon-route" pathLength="1" d="M1664 397 C1589 512 1451 492 1446 385 C1440 278 1556 236 1629 310 C1672 352 1715 451 1777 469 C1855 495 1925 445 1924 373 C1925 276 1817 238 1750 303 Q1720 331 1698 369"/>
 </defs>
@@ -30,7 +37,7 @@
 <g clip-path="url(#s1_clip_1)">
 <path transform="matrix(1,0,0,-1,0,540)" d="M0 540H959.981V.028H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
 <path transform="matrix(1,0,0,-1,0,540)" d="M0 540H960.009V0H0V540Z" fill-rule="evenodd"/>
-<g class="cover-art"><svg x="0" y="0" width="405" height="540" viewBox="0 0 112 469" preserveAspectRatio="none"><image width="716" height="469" xlink:href="assets/image-02.jpg"/></svg><svg x="404.8" y="0" width="555.3" height="540" viewBox="112 0 604 469" preserveAspectRatio="none"><image width="716" height="469" xlink:href="assets/image-02.jpg"/></svg></g><rect width="960" height="540" fill="url(#cover-shade)"/>
+<g class="cover-art"><svg x="0" y="0" width="405" height="540" viewBox="0 0 112 469" preserveAspectRatio="none"><image width="716" height="469" xlink:href="assets/image-02.jpg"/><g mask="url(#wind-leaves)" class="cover-ambient"><g class="wind-crown"><image width="716" height="469" xlink:href="assets/image-02.jpg"/></g></g><g class="cover-ambient fall-light" fill="none" stroke="#ffe6a6" stroke-linecap="round"><path d="M98 322q3 18 0 38t-2 23 M104 324q3 16 1 37"/><path d="M315 371q2 13 0 29 M321 373q2 15 -1 32"/></g></svg><svg x="404.8" y="0" width="555.3" height="540" viewBox="112 0 604 469" preserveAspectRatio="none"><image width="716" height="469" xlink:href="assets/image-02.jpg"/><g mask="url(#wind-leaves)" class="cover-ambient"><g class="wind-crown"><image width="716" height="469" xlink:href="assets/image-02.jpg"/></g></g><g class="cover-ambient fall-light" fill="none" stroke="#ffe6a6" stroke-linecap="round"><path d="M98 322q3 18 0 38t-2 23 M104 324q3 16 1 37"/><path d="M315 371q2 13 0 29 M321 373q2 15 -1 32"/></g></svg></g><rect width="960" height="540" fill="url(#cover-shade)"/>
 <g mask="url(#s1_mask_3)">
 <g transform="matrix(.24041651,0,0,.24001315,43.2,30.217007)">
 
