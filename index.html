@@ -213,6 +213,44 @@
 <g transform="matrix(.5744949,0,0,.5738278,0,-.0289917)">
 <image id="s4_image_2" width="1671" height="941" xlink:href="assets/image-15.jpg"/>
 </g>
+<style>
+.s4-mining { display:none }
+@media screen and (prefers-reduced-motion:no-preference) {
+  #slide-4.active .s4-mining { display:inline }
+  .s4-swing { transform-origin:288px 162px; animation:s4-strike 3.2s steps(1,end) infinite }
+  .s4-sparks { transform-origin:520px 192px; animation:s4-impact 3.2s steps(1,end) infinite }
+  @keyframes s4-strike {
+    0%,100% { transform:rotate(-12deg) }
+    19% { transform:rotate(-24deg) }
+    33% { transform:rotate(-37deg) }
+    49% { transform:rotate(-27deg) }
+    53% { transform:rotate(-11deg) }
+    57%,66% { transform:rotate(7deg) }
+    73% { transform:rotate(2deg) }
+    84% { transform:rotate(-6deg) }
+  }
+  @keyframes s4-impact {
+    0%,56.99%,72%,100% { opacity:0 }
+    57% { opacity:1;transform:scale(.48) }
+    60% { opacity:1;transform:scale(.87) }
+    64% { opacity:.85;transform:scale(1.13) }
+    68% { opacity:.45;transform:translateY(3px) scale(1.26) }
+  }
+}
+</style>
+<g class="s4-mining" aria-hidden="true" pointer-events="none" transform="translate(135 125) scale(.5)">
+  <defs>
+    <clipPath id="s4-arm-tool"><path d="M270 165Q277 149 289 152L309 159 330 165 351 164 359 152 370 147 379 150 427 88 427 81 433 71Q397 39 341 21L345 17Q398 17 452 51L460 45 471 48 485 63 481 71Q516 116 525 166L520 167Q494 125 453 101L448 110 441 109 399 164Q409 175 399 183L396 197 386 208 370 215 358 229 349 231 338 249 325 247 317 238 322 229Q279 234 269 216Z"/></clipPath>
+    <filter id="s4-soft-edge" x="-5%" y="-8%" width="110%" height="116%"><feGaussianBlur stdDeviation="3"/></filter>
+    <mask id="s4-cave-patch"><path filter="url(#s4-soft-edge)" fill="white" d="M326 0H635V220L599 253 504 267 406 278 318 267 294 240 268 229 266 167 296 147 323 152 331 111Z"/></mask>
+  </defs>
+  <image href="assets/slide-04-mine.webp" width="660" height="310" mask="url(#s4-cave-patch)"/>
+  <g class="s4-swing"><g clip-path="url(#s4-arm-tool)"><use href="#s4_image_2" transform="translate(-270 -250.058) scale(1.1489898 1.1476556)"/></g></g>
+  <g class="s4-sparks" fill="#ffd778">
+    <path fill="#fff4bc" d="m520 192 -15 -4 11 -2 -5 -13 10 10 8 -15 -4 16 13 -2 -12 7 5 5 -10 -3Z"/>
+    <path d="m500 175 -12 -15 5 3 10 13z m23 -10 2 -22 3 -7 -1 20z m12 6 13 -15 5 -2 -13 16z m14 10 19 -8 -5 5 -16 6z m-44 8 -22 -4 5 -2 16 3z m-5 -26 -6 -11 5 3 3 8z m42 -9 4 -8 2 -1 -2 7z"/>
+  </g>
+</g>
 <image x="26" y="10" width="157" height="37" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJ0AAAAlCAIAAADX3XyZAAAAd0lEQVR4nO3RwQnAMAADsbj7D51vFyiFQ5rA+M62bYeXwCHP3wP4hK5Nujbp2qRrk65Nujbp2qRrk65Nujbp2qRrk65Nujbp2qRrk65Nujbp2qRrk65Nujbp2qRrk65Nujbp2qRrk65Nujbp2qRrk65Nujbp2nQBP20AUjDObQMAAAAASUVORK5CYII="/>
 <g mask="url(#s4_mask_3)">
 <g transform="matrix(.23994956,0,0,.23906626,33.109,10.062984)">
