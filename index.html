@@ -619,6 +619,20 @@
 <use xlink:href="#s11_image_5" x="0" y="0" width="453" height="28"/>
 </g>
 </mask>
+<style>
+@keyframes s11-breeze { 0%,100% {transform:rotate(-.85deg)} 55% {transform:rotate(1.15deg)} }
+@keyframes s11-water { 0%,100% {transform:translateX(-1.4px) scaleX(.92);opacity:.12} 50% {transform:translateX(2.3px) scaleX(1.08);opacity:.35} }
+@keyframes s11-fire { 0%,100% {opacity:.58} 38% {opacity:.96} 66% {opacity:.7} 80% {opacity:.86} }
+.s11-crown {transform-origin:480px 259px;animation:s11-breeze 8s ease-in-out infinite}
+.s11-wave {transform-box:fill-box;transform-origin:center;animation:s11-water 5s ease-in-out infinite}
+.s11-firelight {animation:s11-fire 4.8s ease-in-out infinite}
+.s11-other {animation-delay:-2.2s;animation-duration:5.6s}
+@media (prefers-reduced-motion:reduce),print { .s11-crown,.s11-wave,.s11-firelight {animation:none} .s11-wave {opacity:.2} }
+</style>
+<clipPath id="s11-crown-cut"><path d="M414 150 Q471 120 527 136 L551 150 Q549 204 579 238 L572 250 L504 253 Q480 239 454 250 L395 248 L395 234 Q415 202 411 170Z"/></clipPath>
+<radialGradient id="s11-warm-light"><stop stop-color="#ffab36" stop-opacity=".95"/><stop offset=".43" stop-color="#ff781b" stop-opacity=".59"/><stop offset="1" stop-color="#f25b0e" stop-opacity="0"/></radialGradient>
+<g id="s11-iron-cup"><path d="M-1.3 1h2.6v7h-2.6z" fill="#422e23"/><path d="m-2.5 0 5 0-1.1 3.3h-2.8z" fill="#67432b" stroke="#32251b" stroke-width=".5"/><path d="M-2.5 .2h5" stroke="#edb35d" stroke-width=".7"/></g>
+<g id="s11-lamp-light"><ellipse cy="-1" rx="9" ry="12" fill="url(#s11-warm-light)"/><path d="M-1.9 0C-3-2.4-.7-4.2-.7-7.1C2-5.1.6-3.3 2-3.8Q3-1.4 1.6 0Z" fill="#ff941f"/><path d="M-.9 0Q-1.5-1.5 .2-3.6Q1.7-1.1 .8 0Z" fill="#ffe5a1"/></g>
 </defs>
 <g>
 <g clip-path="url(#s11_clip_1)">
@@ -626,6 +640,15 @@
 <path transform="matrix(1,0,0,-1,0,540)" d="M0 540H960.009V0H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
 <g transform="matrix(.5741513,0,0,.5738278,0,-.0289917)">
 <image filter="url(#s11-deck-palette)" id="s11_image_2" width="1672" height="941" xlink:href="assets/image-39.jpg"/>
+</g>
+<g aria-hidden="true" pointer-events="none">
+<g clip-path="url(#s11-crown-cut)"><g class="s11-crown"><use xlink:href="#s11_image_2" transform="matrix(.5741513,0,0,.5738278,0,-.0289917)"/></g></g>
+<g fill="none" stroke="#e0c295" stroke-width=".8" stroke-linecap="round">
+<path class="s11-wave" d="M212 464q7 2 15 2m3 1 6 1 M310 487q9 1.4 20 1 M815 383q6 1 14 0"/>
+<path class="s11-wave s11-other" d="M301 466q7 2 19 2 M623 483q8 0 17-2 M824 406q10 1 22-1"/>
+</g>
+<g transform="translate(435.5 473)"><use xlink:href="#s11-iron-cup"/><g class="s11-firelight"><use xlink:href="#s11-lamp-light"/></g></g>
+<g transform="translate(523 473)"><use xlink:href="#s11-iron-cup"/><g class="s11-firelight s11-other"><use xlink:href="#s11-lamp-light"/></g></g>
 </g>
 <image filter="url(#s11-deck-palette)" x="27" y="9" width="125" height="25" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH0AAAAZCAIAAACTh7Y+AAABMklEQVR4nO2ZzbLCIAyFz3FxNy58/6c9d1GEFEPHivaPfKMdJAnBUyZg5d/9gYLSG5BAACSNVSpu5A0QYOxz/NCq3yLTZoqwzlPPlNImzj4lRTUmjfU5EYLJyDQ2Z1MQQAjk5KYUwOxjp5vz3krb+falq/gFWxK670Po3olTbd5hcN2bm1MDeR8/kX5k3deK3h9YGFl3BwJckLVpWb3kQ/dOLlff6S4vmmvd7Epi0702AAB6re8iRInvyp8P9cfV/dqMrHvsqyemo777t8+vr1vCqR6WF/Nxg+bk0Zy+32VDay8SfCZIg89kqJKu1IcsMf56//AmHoDlmbeti3HmaaHxlOadq0SLOtPJ5c6Rvyf21fE4ru7xuylYIOr7N4jnYhsQ++puxP8eZyXq+6kI3ffhHx9ZVYd1CMOgAAAAAElFTkSuQmCC"/>
 <path transform="matrix(1,0,0,-1,0,540)" d="M809.688 510.973H687.373V531.298H932.003V510.973H809.688Z" fill="#080e14" fill-rule="evenodd"/>
