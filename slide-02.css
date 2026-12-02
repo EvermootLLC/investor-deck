@@ -22,12 +22,4 @@
 @keyframes kingdomText{from{opacity:0}to{opacity:1}}
 }
 @media(prefers-reduced-motion:reduce),print{.s2-control{display:none}}
-@media screen and (max-width:650px) and (orientation:portrait){
-.stage:has(#slide-2.active){display:block;overflow:auto}
-#slide-2.active{width:100%;height:100%;overflow-y:auto;aspect-ratio:auto}
-#slide-2 .problem-scene{position:relative;width:100%;height:auto;aspect-ratio:16/9}
-.s2-shade{display:none}.s2-section{font-size:11px;top:9px}
-.s2-copy{position:relative;top:auto;left:auto;width:auto;padding:16px 20px 4px;font-size:16px}
-.s2-copy h1{font-size:31px;margin-bottom:18px}.s2-copy h2{font-size:20px}.s2-copy p{margin:5px 0 16px}
-.s2-control{position:relative;left:20px;bottom:auto;margin-bottom:12px;font-size:13px}
-}
+@media screen{#slide-2{aspect-ratio:16/9;height:auto;align-self:center}}
