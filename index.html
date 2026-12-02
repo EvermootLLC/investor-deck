@@ -741,7 +741,7 @@
     return {
       output: element.querySelector('.market-count'),
       target: Number(label.match(/\d+/)[0]),
-      revenue: label.startsWith('</html>)
+      revenue: label.startsWith('$')
     };
   });
   let frame;
@@ -761,7 +761,7 @@
       const fraction = 1 - (1 - progress) ** 2;
       for (const {output, target, revenue} of metrics) {
         const value = revenue ? Math.floor(target * fraction) : Math.floor(target * fraction * 10) / 10;
-        const label = revenue ? '</html> + value + 'M' : value + 'M+';
+        const label = revenue ? '$' + value + 'M' : value + 'M+';
         if (output.textContent !== label) output.textContent = label;
       }
       frame = requestAnimationFrame(tick);
