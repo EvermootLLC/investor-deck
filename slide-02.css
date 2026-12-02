@@ -1,0 +1,33 @@
+#slide-2{position:relative;container-type:inline-size;background:#101112}
+.problem-scene,.s2-land,.s2-art,.s2-shade{position:absolute;inset:0;width:100%;height:100%}
+.s2-shade{background:linear-gradient(90deg,#090b0df5 0%,#090b0ded 27%,#090b0dbd 40%,transparent 61%)}
+.s2-section{position:absolute;right:3%;top:4%;color:white;font:1.35cqw Arial,sans-serif;text-shadow:0 1px 4px #111}
+.s2-copy{position:absolute;left:4.2%;width:41%;top:12%;color:white;font:1.64cqw/1.42 Arial,sans-serif}
+.s2-copy h1{font: bold 4.1cqw/1.06 Georgia,serif;color:#f0c94e;margin:0 0 2.8cqw}
+.s2-copy h2{font: bold 2.03cqw/1.2 Georgia,serif;color:#f2ddb1;margin:0 0 .55cqw}
+.s2-copy p{margin:0 0 2.1cqw}
+.s2-control{position:absolute;bottom:3%;left:4.2%;font-size:max(10px,1cqw);padding:.4em .8em;background:#121518;opacity:.85}
+.s2-bound,.s2-break{opacity:0}.s2-spire{opacity:.32}
+@media screen and (prefers-reduced-motion:no-preference){
+#slide-2.running .s2-bound{animation:kingdomBoundary 5s both}
+#slide-2.running .s2-grow{animation:kingdomExpand 2.9s 3s both}
+#slide-2.running .s2-break{animation:kingdomLoss 1.8s 6.8s both}
+#slide-2.running .s2-spire{animation:kingdomFade 2.7s 7s both}
+#slide-2.running .s2-trad{animation:kingdomText 1s .25s both}
+#slide-2.running .s2-llm{animation:kingdomText 1.5s 6.2s both}
+@keyframes kingdomBoundary{0%,100%{opacity:0}35%,60%{opacity:1}}
+@keyframes kingdomExpand{from{clip-path:inset(0 0 45% 0);opacity:0}to{clip-path:inset(0);opacity:1}}
+@keyframes kingdomLoss{from{opacity:1}to{opacity:0}}
+@keyframes kingdomFade{from{opacity:1}to{opacity:.32}}
+@keyframes kingdomText{from{opacity:0}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce),print{.s2-control{display:none}}
+@media screen and (max-width:650px) and (orientation:portrait){
+.stage:has(#slide-2.active){display:block;overflow:auto}
+#slide-2.active{width:100%;height:100%;overflow-y:auto;aspect-ratio:auto}
+#slide-2 .problem-scene{position:relative;width:100%;height:auto;aspect-ratio:16/9}
+.s2-shade{display:none}.s2-section{font-size:11px;top:9px}
+.s2-copy{position:relative;top:auto;left:auto;width:auto;padding:16px 20px 4px;font-size:16px}
+.s2-copy h1{font-size:31px;margin-bottom:18px}.s2-copy h2{font-size:20px}.s2-copy p{margin:5px 0 16px}
+.s2-control{position:relative;left:20px;bottom:auto;margin-bottom:12px;font-size:13px}
+}
