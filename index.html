@@ -420,12 +420,21 @@
 <clipPath id="s7_clip_1">
 <path transform="matrix(1,0,0,-1,0,540)" d="M0 .028H959.981V539.999H0Z" clip-rule="evenodd"/>
 </clipPath>
+<!-- Blend into the unchanged artwork beside the AMP introduction. -->
+<linearGradient id="s7-panel-blend"><stop stop-color="black"/><stop offset="1" stop-color="white"/></linearGradient>
+<mask id="s7-panel-area" maskUnits="userSpaceOnUse" x="230" y="285" width="731" height="255"><rect x="230" y="285" width="39" height="255" fill="url(#s7-panel-blend)"/><rect x="269" y="285" width="692" height="255" fill="white"/></mask>
+<g id="s7-panel-art" transform="matrix(.57483896,0,0,.5738278,0,-.0289917)"><use xlink:href="#s7_image_2"/></g>
 </defs>
 <g clip-path="url(#s7_clip_1)">
 <path transform="matrix(1,0,0,-1,0,540)" d="M0 540H959.981V.028H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
 <path transform="matrix(1,0,0,-1,0,540)" d="M0 540H960.009V0H0V540Z" fill="#ffffff" fill-rule="evenodd"/>
 <g transform="matrix(.57483896,0,0,.5738278,0,-.0289917)">
 <image id="s7_image_2" width="1670" height="941" xlink:href="assets/image-28.jpg"/>
+</g>
+<g mask="url(#s7-panel-area)" aria-hidden="true">
+  <svg y="285" width="960" height="151" viewBox="0 285 960 97" preserveAspectRatio="none"><use xlink:href="#s7-panel-art"/></svg>
+  <svg y="436" width="960" height="30" viewBox="0 382 960 30" preserveAspectRatio="none"><use xlink:href="#s7-panel-art"/></svg>
+  <svg y="466" width="960" height="74" viewBox="0 412 960 128" preserveAspectRatio="none"><use xlink:href="#s7-panel-art"/></svg>
 </g>
 <g transform="matrix(.24438684,0,0,.24330555,30.954,17.97199)">
 
@@ -440,25 +449,22 @@
 <text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="17.49" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-207.95" x="30.246 41.89434 51.618783 61.343225 71.067668 75.92988 79.81266 88.55766 92.47542 104.12376 108.98597">Agentic AI.</tspan></text>
 <text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="36" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-289.247" x="340.129 366.121 392.113">ARK</tspan></text>
 <text fill="#9ddef0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.509" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-268.611" x="318.501 326.17753 335.13154 342.80805 351.11756 358.13804 361.33753 369.67005 372.86955 381.17906 388.85557 396.53208 402.9311 406.13059 413.18559 420.64344 423.84294 431.51945 434.71894">AGENTIC REALITY KIT</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-229.861" x="318.047 326.34767 329.81044 333.97328 340.92384 347.1618 350.62458 357.57514 361.73799 368.68855 374.9265 378.38929 387.4025 394.35307 398.5159 401.2661 408.21669 411.69197 417.92994 421.3927 428.34327 431.80604 438.7566">Structures world state,</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-213.874" x="325.672 331.90998 338.82304 345.07353 347.82374 354.7743 357.5495 361.01228 365.1751 372.12568 374.90089 381.85145 385.3142 388.08943 395.03999 401.95304 408.20353 415.11659 417.89179 424.84236 431.08033">social relationships,</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-197.887" x="321.846 325.30879 332.25935 342.63517 349.58573 356.5363 360.69914 367.6497 370.3999 373.87519 380.82575 387.06373 394.01429 400.92735 404.40263 410.6406 414.10337 417.57865 424.4917 431.44227">temporal events, and</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-181.899" x="313.88 320.79307 327.74363 330.51884 337.4694 343.70738 347.17015 349.94535 356.18333 363.13389 366.59666 373.5472 380.49778 387.44834 390.9111 397.14909 404.09965 411.0502 413.8254 420.77598 427.01396 430.4767 433.25193 439.4899">objective and subjective</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-165.912" x="348.576 354.81398 361.72703 368.67759 377.6908 380.466 387.41658 394.36714 401.3177 408.26826">knowledge.</tspan></text>
+<g font-family="Liberation Sans, Arial, sans-serif">
+  <text x="292" y="308" fill="#f0c94e" font-size="17" font-weight="bold">Context</text>
+  <text fill="white" font-size="16"><tspan x="292" y="333">Structures world state,</tspan> <tspan x="292" y="353">social relationships,</tspan> <tspan x="292" y="373">temporal events, and</tspan> <tspan x="292" y="393">objective and subjective</tspan> <tspan x="292" y="413">knowledge.</tspan></text>
+</g>
 <text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="36" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-289.247" x="514.772 548.72 574.712 600.704 626.696 646.712 670.688">MYNDSET</tspan></text>
 <text fill="#9ddef0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.509" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-268.611" x="544.195 553.782 561.27438 564.4739 572.7834 580.4599 588.7924 597.1019 604.77847 610.7631 613.96267 622.29519 629.1315 635.3118 642.98837 650.66488 658.3414">MY NEURAL DATASET</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-229.861" x="551.48 561.85586 568.8064 575.75698 582.7075 585.4827 591.7207 595.1835 602.13406 609.0846 613.2224 619.4729 626.386 633.33657 640.2871 643.0623 645.8375 649.3003 654.62576">Models personality,</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-213.874" x="539.575 545.813 552.7261 555.5013 562.45187 569.4024 575.6404 579.10317 582.5784 592.97927 599.89236 603.3676 606.1428 612.3808 619.33139 622.7941 625.56936 632.4824 639.433 645.67098 649.14627 656.0968 663.04739">values, motivations and</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-197.887" x="533.679 540.5921 547.54269 553.78067 556.55587 562.7938 565.56906 572.5196 579.47018 582.9329 589.8835 596.83407 599.60928 602.35946 608.6099 611.3601 618.31069 624.54867 628.0239 631.4867 634.2619 641.21249 648.163 652.30087 659.2514 662.0266 668.9772">decision policies, learning</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-181.899" x="536.117 539.5798 543.7176 550.66818 561.069 564.53176 571.4823 578.43289 584.67086 591.6214 595.78427 602.0222 608.9728 615.92337 619.3861 626.3367 633.28726 640.2003 647.1509 653.38888 656.16409 663.1146 667.27749">from observed behaviors</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-165.912" x="564.888 571.8011 578.75167 585.7022 589.165 596.11557 603.0661 609.3041 612.0793 618.31729 621.09249 628.043 634.9936 641.23159">and decisions.</tspan></text>
+<g font-family="Liberation Sans, Arial, sans-serif">
+  <text x="516" y="308" fill="#f0c94e" font-size="17" font-weight="bold">Behavior</text>
+  <text fill="white" font-size="16"><tspan x="516" y="333">Models personality,</tspan> <tspan x="516" y="353">values, motivations and</tspan> <tspan x="516" y="373">decision policies,</tspan> <tspan x="516" y="393">learning from observed</tspan> <tspan x="516" y="413">behaviors and decisions.</tspan></text>
+</g>
 <text fill="#f0c94e" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="36" font-family="Liberation Serif, Times New Roman, serif" font-weight="bold"><tspan y="-289.247" x="791.688 813.648 841.62">POE</tspan></text>
 <text fill="#9ddef0" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="11.509" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-268.611" x="739.446 747.1225 755.432 763.1085 771.44107 774.64059 782.9501 789.9706 793.1701 800.8466 808.52316 811.72268 820.6767 829.0092 836.0297 844.36227 853.3163 862.90328 870.5798 873.7793 881.4558 889.7883 898.7424 901.9419 910.2514">PREDICTIVE OUTCOME ENGINE</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-229.861" x="766.261 774.56167 780.7996 787.7502 790.5254 797.47598 804.4265 807.8893 814.83987 821.0778 824.5406 831.49118 837.7291 844.6797 851.63027 855.093 862.0436 868.99417 872.4569 875.2321 881.4701 888.42068">Evaluates hypothetical</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-213.874" x="773.206 779.444 785.68197 792.6325 799.5456 806.49618 810.659 813.4342 820.38479 826.62277 830.0855 833.5483 837.02359 843.9741 848.11196 855.0625 861.3005 868.25106 874.489 877.9518">scenarios, forecasts</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-197.887" x="754.101 760.339 767.2521 774.20266 780.4406 787.3912 794.34176 801.2923 808.24288 815.1934 821.4314 828.38198 834.61996 838.0827 845.03329 851.9838 858.9344 862.39718 865.17239 872.1229 875.5857 882.53628 886.6991 897.07498">consequences and informs</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-181.899" x="767.622 773.86 777.32278 781.4856 788.3987 791.87399 798.8245 805.7376 808.5128 814.7508 818.2261 825.17666 827.9268 834.8774 841.82797 848.7785 851.5537 858.5043 865.41738 868.89266 875.8432 882.79379">strategic planning and</tspan></text>
-<text fill="#ffffff" xml:space="preserve" transform="matrix(1 0 -0 1 0 540)" font-size="12.501" font-family="Liberation Sans, Arial, sans-serif"><tspan y="-165.912" x="743.017 749.9301 756.8807 763.83126 770.7818 774.24459 777.0198 783.25778 790.2083 793.6711 800.62167 807.5722 811.73507 815.87289 822.8234 826.2862 829.0614 835.2994 842.24996 845.7252 852.6383 856.80117 863.7517 870.7023 874.8401 881.79067 888.0286 894.2791 897.0293 903.97988 910.9304">adaptive narrative progression.</tspan></text>
+<g font-family="Liberation Sans, Arial, sans-serif">
+  <text x="740" y="308" fill="#f0c94e" font-size="17" font-weight="bold">Narrative</text>
+  <text fill="white" font-size="16"><tspan x="740" y="333">Evaluates hypothetical</tspan> <tspan x="740" y="353">scenarios, forecasts</tspan> <tspan x="740" y="373">consequences and</tspan> <tspan x="740" y="393">informs strategic</tspan> <tspan x="740" y="413">planning and adaptive</tspan> <tspan x="740" y="433">narrative progression.</tspan></text>
+</g>
 </g>
 </svg></section><section class="slide" id="slide-8" aria-label="08 / AMP in Action"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="100%" height="100%" viewBox="0 0 960.00949 540" role="img" aria-label="AMP in Action" preserveAspectRatio="xMidYMid meet">
 <defs>
