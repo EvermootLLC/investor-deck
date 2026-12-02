@@ -27,8 +27,8 @@
 
 .s2-copy > div { display: grid; grid-template-rows: auto 1fr auto; }
 #slide-2 .s2-map { width: 100%; height: auto; margin-top: 1.8cqw; }
-.s2-ink { fill: none; stroke: #f0c94e; stroke-width: 3.4; stroke-linecap: round; }
-.s2-shift { transform: translate(-9px,-46px); }
+.s2-ink { fill: none; stroke: #f0c94e; filter: drop-shadow(0 0.8px 0.8px #4c3719); stroke-width: 2.8; stroke-linecap: round; }
+.s2-shift { transform: translate(1px,-43px); }
 .s2-ghost { opacity: 0; }
 @media screen and (prefers-reduced-motion:no-preference) {
   #slide-2.active .s2-ink { animation: s2-draw var(--time) ease-in-out var(--start) both; }
@@ -39,6 +39,6 @@
   #slide-2.active .s2-shift { animation: s2-upstream 1.2s ease-in-out 2.65s both; }
   #slide-2.active .s2-ghost { animation: s2-memory 1.45s ease-out 2.65s both; }
   @keyframes s2-draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
-  @keyframes s2-upstream { from { transform: translate(0,0); } to { transform: translate(-9px,-46px); } }
+  @keyframes s2-upstream { from { transform: translate(0,0); } to { transform: translate(1px,-43px); } }
   @keyframes s2-memory { 0%,40% { opacity: .38; } 100% { opacity: 0; } }
 }
