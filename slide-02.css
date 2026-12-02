@@ -11,16 +11,34 @@
 .s2-section { position: absolute; top: 5%; right: 5%; font: 1.35cqw Arial, sans-serif }
 .s2-copy {
   position: absolute;
-  inset: 16% 6% auto;
+  inset: 9% 6% auto;
   display: grid;
   grid-template-columns: repeat(2,minmax(0,1fr));
   column-gap: 5cqw;
 }
-.s2-copy h1 { grid-column: 1/-1; margin: 0 0 5cqw; font: bold 5.6cqw/1.05 Georgia,serif; color: #f0c94e }
+.s2-copy h1 { grid-column: 1/-1; margin: 0 0 2.6cqw; font: bold 5.6cqw/1.05 Georgia,serif; color: #f0c94e }
 .s2-copy h2 { margin: 0 0 1.3cqw; font: bold 2.78cqw/1.15 Georgia,serif; color: #f4e6c9 }
-.s2-copy p { margin: 0; font: 2.05cqw/1.42 Arial,sans-serif }
+.s2-copy p { margin: 0; font: 1.96cqw/1.36 Arial,sans-serif }
 .s2-copy > div { border-top: 1px solid #826f45; padding-top: 1.8cqw }
 @media screen and (prefers-reduced-motion:no-preference) {
   #slide-2.active .s2-copy { animation: problem-fade .65s ease-out both }
   @keyframes problem-fade { from {opacity:0} to {opacity:1} }
+}
+
+.s2-copy > div { display: grid; grid-template-rows: auto 1fr auto; }
+#slide-2 .s2-map { width: 100%; height: auto; margin-top: 1.8cqw; }
+.s2-ink { fill: none; stroke: #f0c94e; stroke-width: 3.4; stroke-linecap: round; }
+.s2-shift { transform: translate(-9px,-46px); }
+.s2-ghost { opacity: 0; }
+@media screen and (prefers-reduced-motion:no-preference) {
+  #slide-2.active .s2-ink { animation: s2-draw var(--time) ease-in-out var(--start) both; }
+  .s2-start { --start: .65s; --time: .85s; }
+  .s2-across { --start: 1.48s; --time: 2.45s; }
+  .s2-fork { --start: 1.8s; --time: 1.65s; }
+  .s2-new { --start: .65s; --time: 3.3s; }
+  #slide-2.active .s2-shift { animation: s2-upstream 1.2s ease-in-out 2.65s both; }
+  #slide-2.active .s2-ghost { animation: s2-memory 1.45s ease-out 2.65s both; }
+  @keyframes s2-draw { from { stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+  @keyframes s2-upstream { from { transform: translate(0,0); } to { transform: translate(-9px,-46px); } }
+  @keyframes s2-memory { 0%,40% { opacity: .38; } 100% { opacity: 0; } }
 }
