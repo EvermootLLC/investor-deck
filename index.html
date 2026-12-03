@@ -856,4 +856,23 @@ document.querySelectorAll('#slide-4, #slide-5').forEach(slide => {
   motion.addEventListener('change', sync);
   sync();
 })();
+</script>
+<script>
+(() => {
+  const holdMilliseconds = 2500;
+  for (const map of document.querySelectorAll('#slide-2 .s2-map')) {
+    let timer;
+    map.addEventListener('animationend', event => {
+      if (!['s2-place', 's2-build'].includes(event.animationName)) return;
+      const sequence = map.getAnimations({subtree: true});
+      if (!sequence.length || sequence.some(animation => animation.playState !== 'finished')) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        // Leaving the slide or enabling reduced motion cancels these CSS animations.
+        if (!sequence.every(animation => animation.playState === 'finished')) return;
+        for (const animation of sequence) animation.play();
+      }, holdMilliseconds);
+    });
+  }
+})();
 </script></body></html>
