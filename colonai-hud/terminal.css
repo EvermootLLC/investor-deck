@@ -100,3 +100,4 @@
 
 .market{grid-column:1/-1}#marketFlip{padding:8px;border:1px solid #655638;color:#e4c98e}#marketFlip p{margin:4px 0}#marketFlip span{display:inline-block;margin-right:10px}#marketLog{list-style:none;padding:0;max-height:200px;overflow:auto}#marketLog li{padding:5px 0;border-bottom:1px solid #37392e}
 #marketFlip,#marketLog button,#tradeDialog{background:#131610;color:#e6d8b9;text-align:left}#marketLog button{width:100%;min-height:44px;border:0}#tradeDialog{width:min(370px,92vw);max-height:82dvh;box-sizing:border-box;border:1px solid #796849;padding:16px}#tradeDialog::backdrop{background:#080907c9}#closeTrade{float:right;min-height:40px}#tradeDetails table{width:100%;text-align:left}
+#tradeDetails section label{display:block;margin:7px 0}#tradeDetails input[type=range]{width:100%;min-height:28px;accent-color:#d8b673}#tradeDetails .priceResult{font-variant-numeric:tabular-nums}#tradeDetails .priceResult th,#tradeDetails .priceResult td{padding:3px 0}

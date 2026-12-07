@@ -29,7 +29,9 @@ $('relays').onclick=e=>{
  const button=e.target.closest('[data-recipient]');if(!button)return;
  selectSettler(Number(button.dataset.recipient));$('mapCard').scrollIntoView({block:'center'});
 };
+$('selaReplay').onclick=()=>{if(pinnedFirewood)inspectTrade(pinnedFirewood);};
 function renderMarket(){
+ $('selaReplay').hidden=!pinnedFirewood;
  const e=lastMarketFlip;
  $('marketTreasury').textContent=treasury+' treasury coins';
  $('marketFlip').innerHTML=e?'<strong>Latest Tool budget flip · '+e.time+'</strong><p>'+e.name+' · '+e.item+' · '+e.old+' → '+e.balance+' coins</p><p>'+motions[4].sides[e.from]+' → '+motions[4].sides[e.to]+'</p><p>Council (buy : save) · '+e.before.countA+' : '+(agents.length-e.before.countA)+' → '+e.after.countA+' : '+(agents.length-e.after.countA)+'</p>'+councilScenarios[4].labels.map((label,k)=>'<span>'+label+' '+e.before.result[k]+'% → '+e.after.result[k]+'%</span>').join(' '):'Awaiting a wealth-driven vote change.';
@@ -50,7 +52,24 @@ function inspectTrade(t){
  $('tradeDetails').innerHTML='<h3>'+t.item+'</h3><p>Balance '+t.old+' → '+t.balance+' coins</p>'+
  (r?'<p>Hunger '+Math.round(r.hunger)+'/100 · Need for warmth '+Math.round(r.cold)+'/100</p><p>Preferred reserve '+r.reserve+' coins, based on conscientiousness '+r.conscientiousness+', neuroticism '+r.neuroticism+(r.security?' and the Security value':'')+'.</p><p>Each purchase weighs the need against its price and any shortfall below the reserve. Saving gains priority when reserves are low.</p><table><tr><th>Choice</th><th>Price</th><th>Priority</th></tr>'+r.options.map((o,k)=>'<tr><td>'+o.label+(k===r.choice?' · chosen':'')+'</td><td>'+(o.price??0)+'</td><td>'+(o.blocked||o.score.toFixed(1))+'</td></tr>').join('')+'</table>':'<p>The treasury paid 2 coins for completing this assignment.</p>')+
  '<h3>Tool budget</h3><p>'+sides[t.from]+' → '+sides[t.to]+'</p><p>Council (buy : save) · '+t.before.countA+':'+(agents.length-t.before.countA)+' → '+t.after.countA+':'+(agents.length-t.after.countA)+'</p>'+councilScenarios[4].labels.map((s,k)=>'<p>'+s+' · '+t.before.result[k]+'% → '+t.after.result[k]+'%</p>').join('');
+ if(t.opposite){
+  const controls=document.createElement('section');
+  controls.innerHTML='<h3>Replay purchase</h3>'+['Ration','Firewood'].map((label,k)=>'<label>'+label+' price · <output>'+r.prices[k]+'</output> coins<input aria-label="'+label+' price" type="range" min="0" max="'+(t.old+1)+'" value="'+r.prices[k]+'"></label>').join('')+'<div class="priceResult"></div>';
+  $('tradeDetails').prepend(controls);
+  const inputs=[...controls.querySelectorAll('input')];
+  function replay(){
+   const prices=inputs.map(input=>{input.previousElementSibling.value=input.value;return Number(input.value);});
+   const pick=chooseGoods(r.hunger,r.cold,r.reserve,t.old,prices,r.available);
+   const balance=t.old-(pick.options[pick.choice].price??0),vote=balance>=t.buyAt?0:1;
+   const projection=vote===t.from?t.before:t.opposite;
+   const row=(label,x,y)=>'<tr><th>'+label+'</th><td>'+x+'</td><td>'+y+'</td></tr>';
+   const tally=n=>n+' : '+(agents.length-n);
+   controls.querySelector('.priceResult').innerHTML='<table><tr><th></th><th>Recorded</th><th>Replay</th></tr>'+row('Choice',r.options[r.choice].label,pick.options[pick.choice].label)+row('Balance',t.balance,balance)+row('Tool vote',sides[t.to],sides[vote])+row('Buy : save',tally(t.after.countA),tally(projection.countA))+councilScenarios[4].labels.map((label,k)=>row(label,t.after.result[k]+'%',projection.result[k]+'%')).join('')+'</table>';
+  }
+  controls.oninput=replay;replay();
+ }
  $('tradeDialog').showModal();
+ $('tradeDialog').scrollTop=0;
 }
 function refresh(){
  renderMarket();
