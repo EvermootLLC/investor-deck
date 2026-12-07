@@ -272,7 +272,8 @@ function complete(i){
   }
  }
  const v=a.enterprise;
- if(v && a.goal==='Build '+v.site.name && ++v.progress===3)addRecord('GAIA',v.site.name+' opened for business.');
+ if(v && a.goal==='Build '+v.site.name && ++v.progress===3)v.damaged=false;
+ if(v && a.goal==='Build '+v.site.name && v.progress===3)addRecord('GAIA',v.site.name+' opened for business.');
  if(v && v.progress===3 && a.goal==='Operate '+v.site.name && (v.site.good!==0||stock[3]>=2) && treasury>=3){
   if(v.site.good===0)stock[3]-=2;
   stock[v.site.good]+=4;v.batches++;v.earned+=3;
@@ -295,7 +296,7 @@ function advanceTrade(){
  for(const c of tradePartners){
   if(!c.shipment){
    const due=c.nextDue;
-   c.shipment={due,eta:due-2+(risk?c.delay:0)};delayShipment(c.shipment);
+   c.shipment={depart:minute,due,eta:due-2+(risk?c.delay:0)};delayShipment(c.shipment);
   }
   const d=c.shipment;
   if(minute<d.eta && minute<d.due+5)continue;
@@ -336,7 +337,7 @@ function startEvent(type){
  let note=stamp()+' · '+type.name+' · '+lost+' '+stockNames[type.good].toLowerCase()+' lost.';
  if(type.name==='Storm'){
   const v=ventures.find(v=>v.progress===3);
-  if(v){v.progress=2;note+=' '+v.site.name+' damaged; one construction shift needed to reopen.';}
+  if(v){v.damaged=true;v.progress=2;note+=' '+v.site.name+' damaged; one construction shift needed to reopen.';}
  }
  eventHistory.unshift(note);eventHistory.length=Math.min(6,eventHistory.length);
  addRecord('GAIA',note);nextEvent=activeEvent.end+16;

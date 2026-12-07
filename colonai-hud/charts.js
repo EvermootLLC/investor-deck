@@ -44,6 +44,27 @@ function drawMap(t,blend){
  const canvas=$('map'),s=surface(canvas);if(!s)return;const {ctx:c,w,h}=s;
  if(!land||landW!==canvas.width||landH!==canvas.height){land=document.createElement('canvas');land.width=landW=canvas.width;land.height=landH=canvas.height;terrain(land,w,h);}
  c.drawImage(land,0,0,w,h);
+ const event=activeEvent?.type.name;
+ if(event==='Flooding'||event==='Drought'){
+  const points=Array.from({length:49},(_,i)=>[river(i/48)*w,i*h/48]);
+  stroke(c,points,event==='Flooding'?'#59988c66':'#93805e',w*(event==='Flooding'?.085:.05));
+  stroke(c,points,'#365e56',w*(event==='Flooding'?.052:.018));
+ }
+ if(event==='Storm'){
+  const drift=reduced?0:t*38;
+  for(let j=0;j<28;j++){const x=(j*47+drift)%w,y=(j*29+drift*2)%h;stroke(c,[[x,y],[x-3,y+7]],'#bac8b955');}
+ }
+ if(event==='War'){stroke(c,[[w*.86,h*.32],[w*.90,h*.41]],'#cf8469',4);}
+ for(const v of ventures){
+  const [px,py]=places[v.site.place],x=(px+.045)*w,y=(py+.065)*h;
+  const rw=Math.max(13,w*.046),rh=Math.max(9,h*.05);
+  c.fillStyle='#29271c';c.fillRect(x,y,rw,rh);c.strokeStyle='#ccab6a';c.strokeRect(x,y,rw,rh);
+  if(v.progress>=1)stroke(c,[[x,y],[x+rw/2,y-rh*.4],[x+rw,y]],'#b59a68',2);
+  if(v.progress>=2)stroke(c,[[x,y+rh],[x+rw,y]],'#b59a68',2);
+  if(v.progress===3||v.damaged){c.fillStyle=v.damaged?'#876d55':'#aa956c';c.fillRect(x,y,rw*(v.damaged?.6:1),rh*.7);}
+  if(v.damaged)stroke(c,[[x+rw*.6,y],[x+rw*.8,y+rh]],'#db8e70',2);
+  c.font='bold 10px monospace';c.fillStyle='#f2d598';c.fillText(v.site.name,x,y+rh+10);
+ }
  drawSettlers(c,w,h,t,blend);
 }
 function plot(canvas,series,palette,domain,grid=true){

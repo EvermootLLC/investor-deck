@@ -56,31 +56,58 @@ function inspectTrade(t){
   const controls=document.createElement('section');
   controls.innerHTML='<h3>Replay purchase</h3>'+['Ration','Firewood'].map((label,k)=>'<label>'+label+' price · <output>'+r.prices[k]+'</output> coins<input aria-label="'+label+' price" type="range" min="0" max="'+(t.old+1)+'" value="'+r.prices[k]+'"></label>').join('')+'<div class="priceResult"></div>';
   $('tradeDetails').prepend(controls);
+  const visual=document.createElement('div');
+  visual.className='voteReplay';
+  visual.innerHTML='<div class="ballotRows"><small>Buy tools</small><small>Save coin</small>'+Array.from({length:24},(_,i)=>'<i data-seat="'+i+'"></i>').join('')+'</div><div class="forecastBars">'+councilScenarios[4].labels.map((v,i)=>'<div>'+v+'<span><em style="width:'+t.before.result[i]+'%"></em><b></b></span><output></output></div>').join('')+'</div>';
+  controls.querySelector('.priceResult').before(visual);
+  function setVisual(vote,count,result){
+   const others=t.before.countA-(t.from===0?1:0);
+   visual.querySelectorAll('[data-seat]').forEach((el,i)=>{
+    const tracked=i===23,buy=tracked?vote===0:i<others;
+    const slot=tracked?(buy?others:23-others):(buy?i:i-others);
+    el.classList.toggle('subject',tracked);el.style.left='calc(63px + (100% - 73px) * '+slot/24+')';el.style.top=(buy?8:26)+'px';
+   });
+   visual.querySelectorAll('.forecastBars b').forEach((bar,k)=>{bar.style.width=result[k]+'%';bar.parentNode.nextElementSibling.textContent=result[k]+'%';});
+  }
+  setVisual(t.from,t.before.countA,t.before.result);
   const inputs=[...controls.querySelectorAll('input')];
   function replay(){
    const prices=inputs.map(input=>{input.previousElementSibling.value=input.value;return Number(input.value);});
    const pick=chooseGoods(r.hunger,r.cold,r.reserve,t.old,prices,r.available);
    const balance=t.old-(pick.options[pick.choice].price??0),vote=balance>=t.buyAt?0:1;
    const projection=vote===t.from?t.before:t.opposite;
+   setVisual(vote,projection.countA,projection.result);
    const row=(label,x,y)=>'<tr><th>'+label+'</th><td>'+x+'</td><td>'+y+'</td></tr>';
    const tally=n=>n+' : '+(agents.length-n);
    controls.querySelector('.priceResult').innerHTML='<table><tr><th></th><th>Recorded</th><th>Replay</th></tr>'+row('Choice',r.options[r.choice].label,pick.options[pick.choice].label)+row('Balance',t.balance,balance)+row('Tool vote',sides[t.to],sides[vote])+row('Buy : save',tally(t.after.countA),tally(projection.countA))+councilScenarios[4].labels.map((label,k)=>row(label,t.after.result[k]+'%',projection.result[k]+'%')).join('')+'</table>';
   }
   controls.oninput=replay;replay();
+  if(!reduced){setVisual(t.from,t.before.countA,t.before.result);requestAnimationFrame(()=>requestAnimationFrame(replay));}
  }
  $('tradeDialog').showModal();
  $('tradeDialog').scrollTop=0;
+}
+function shipmentTrack(c){
+ const d=c.shipment;if(!d)return '';
+ const start=d.depart??minute,end=Math.max(d.due+7,d.eta+2);
+ const pos=m=>Math.max(0,Math.min(100,100*(m-start)/(end-start)));
+ return '<div class="routeTrack" aria-hidden="true"><i style="left:'+pos(d.due)+'%;width:'+(pos(d.due+5)-pos(d.due))+'%"></i><b style="left:'+pos(minute)+'%"></b><em style="left:'+pos(d.eta)+'%"></em></div><small>● Now · ◆ ETA · shaded: 5-minute grace</small>';
 }
 function renderTrade(){
  const time=m=>'D'+(47+Math.floor(m/1440))+' '+stamp(m%1440);
  $('externalTrade').innerHTML=tradePartners.map(c=>{
   const d=c.shipment,dir=c.importing?'Import from':'Export to',h=c.history;
-  return '<article><h3>'+dir+' '+c.name+'</h3><p>'+c.quantity+' '+stockNames[c.good].toLowerCase()+' every '+c.period+' min · Trust '+c.trust+'/100</p><p>Due '+time(c.nextDue)+(d?' · ETA '+time(d.eta):' · Awaiting dispatch')+'</p><p>Grace period 5 min</p>'+h.map(e=>'<div><b>'+e.outcome+'</b> · '+e.delivered+'/'+c.quantity+' delivered · '+time(e.minute)+' (due '+time(e.due)+')'+(e.reason?' · '+e.reason:'')+'</div>').join('')+'</article>';
+  return '<article id="partner'+tradePartners.indexOf(c)+'"><h3>'+dir+' '+c.name+'</h3><p>'+c.quantity+' '+stockNames[c.good].toLowerCase()+' every '+c.period+' min · Trust '+c.trust+'/100</p><p>Due '+time(c.nextDue)+(d?' · ETA '+time(d.eta):' · Awaiting dispatch')+'</p>'+shipmentTrack(c)+h.map(e=>'<div><b>'+e.outcome+'</b> · '+e.delivered+'/'+c.quantity+' delivered · '+time(e.minute)+' (due '+time(e.due)+')'+(e.reason?' · '+e.reason:'')+'</div>').join('')+'</article>';
  }).join('');
 }
 $('eventControls').innerHTML=eventTypes.map((e,k)=>'<button class="profileBtn" data-event="'+k+'">'+e.name+'</button>').join('');
 $('eventControls').onclick=e=>{const b=e.target.closest('[data-event]');if(b&&!activeEvent){startEvent(eventTypes[Number(b.dataset.event)]);refresh();}};
+$('sheetSize').onclick=()=>{const expanded=$('mapCard').classList.toggle('expanded');$('sheetSize').setAttribute('aria-expanded',String(expanded));$('sheetSize').textContent=expanded?'Compact':'Details';};
+$('shipmentAlert').onclick=()=>{const i=Number($('shipmentAlert').dataset.partner);$('economyGroup').open=true;$('partner'+i)?.scrollIntoView({block:'center'});};
 function refresh(){
+ const late=tradePartners.findIndex(c=>c.shipment && c.shipment.eta>c.nextDue);
+ $('shipmentAlert').hidden=late<0;
+ if(late>=0){const c=tradePartners[late];$('shipmentAlert').dataset.partner=late;$('shipmentAlert').textContent=c.name+' · ETA '+(c.shipment.eta-c.nextDue)+' min past deadline';}
  $('eventStatus').textContent=activeEvent?activeEvent.type.name+' until '+stamp(activeEvent.end)+' · '+activeEvent.type.rule:'Calm · next event at '+stamp(nextEvent);
  for(const b of $('eventControls').children)b.disabled=!!activeEvent;
  $('eventHistory').textContent=eventHistory.join('\n');
