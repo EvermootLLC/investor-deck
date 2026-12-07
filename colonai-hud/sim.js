@@ -62,7 +62,31 @@ function assign(i){
 let treasury=180;
 const transactions=[];
 let lastMarketFlip=null;
-function transferCoins(i,amount,item){
+let transactionId=0;
+function shopAfterWork(i){
+ const a=agents[i],p=profiles[i];
+ const elapsed=minute-(a.lastShop??430);
+ a.lastShop=minute;
+ const hunger=Math.min(100,(a.hunger??(22+i*13%50))+8+elapsed*.65);
+ const cold=Math.min(100,(a.cold??(18+i*17%50))+5+elapsed*(risk?.65:.4));
+ const reserve=Math.round(2+p.ocean[1]/25+p.ocean[4]/25+(p.values.includes('Security')?4:0));
+ const options=['Buy ration','Buy firewood','Save'].map((label,k)=>{
+  if(k===2)return {label,score:30+Math.max(0,reserve-a.wealth)*3};
+  const price=k===0?(stock[0]<50?2:1):(stock[1]<25?4:3);
+  const need=k===0?hunger:cold;
+  const shortfall=Math.max(0,reserve-(a.wealth-price));
+  return {label,price,score:need-price*4-shortfall*5,blocked:stock[k]<1?'Sold out':price>a.wealth?'Too expensive':''};
+ });
+ const choice=options.reduce((best,o,k)=>!o.blocked&&o.score>options[best].score?k:best,2);
+ const reason={hunger,cold,reserve,options,choice,conscientiousness:p.ocean[1],neuroticism:p.ocean[4],security:p.values.includes('Security')};
+ a.hunger=hunger;a.cold=cold;
+ if(choice<2){
+  stock[choice]--;
+  if(choice===0)a.hunger=Math.max(0,hunger-55);else a.cold=Math.max(0,cold-60);
+ }
+ transferCoins(i,choice===2?0:-options[choice].price,['Bought a ration','Bought firewood','Saved coins'][choice],reason);
+}
+function transferCoins(i,amount,item,reason=null){
  const a=agents[i],old=a.wealth;
  const sides=ballots[4].slice();
  sides[i]=councilSide(i,4,profiles[i],old);
@@ -71,7 +95,7 @@ function transferCoins(i,amount,item){
  const next=ballots.map((row,j)=>{const copy=row.slice();copy[i]=councilSide(i,j,profiles[i]);return copy;});
  recordBallots(next);
  const to=next[4][i],after=projectCouncil(4,next[4]);
- const entry={time:stamp(),name:a.name,amount,item,old,balance:a.wealth,from,to,before,after};
+ const entry={id:++transactionId,reason,time:stamp(),name:a.name,amount,item,old,balance:a.wealth,from,to,before,after};
  transactions.unshift(entry);transactions.length=Math.min(transactions.length,40);
  if(from!==to)lastMarketFlip=entry;
 }
@@ -92,13 +116,7 @@ function complete(i){
  }
  if(paidWork){
   if(treasury>=2)transferCoins(i,2,'Wage · '+a.goal);
-  a.shiftsWorked=(a.shiftsWorked||0)+1;
-  const fuel=(a.shiftsWorked+i)%3===0;
-  const good=fuel?1:0,price=fuel?3:1;
-  if(stock[good]>0 && a.wealth>=price){
-   stock[good]--;
-   transferCoins(i,-price,fuel?'Bought firewood':'Bought a ration');
-  }
+  shopAfterWork(i);
  }
  if(a.place==='bank')inform(i,-1);
  assign(i);

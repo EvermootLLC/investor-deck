@@ -33,7 +33,24 @@ function renderMarket(){
  const e=lastMarketFlip;
  $('marketTreasury').textContent=treasury+' treasury coins';
  $('marketFlip').innerHTML=e?'<strong>Latest Tool budget flip · '+e.time+'</strong><p>'+e.name+' · '+e.item+' · '+e.old+' → '+e.balance+' coins</p><p>'+motions[4].sides[e.from]+' → '+motions[4].sides[e.to]+'</p><p>Council (buy : save) · '+e.before.countA+' : '+(agents.length-e.before.countA)+' → '+e.after.countA+' : '+(agents.length-e.after.countA)+'</p>'+councilScenarios[4].labels.map((label,k)=>'<span>'+label+' '+e.before.result[k]+'% → '+e.after.result[k]+'%</span>').join(' '):'Awaiting a wealth-driven vote change.';
- $('marketLog').innerHTML=transactions.slice(0,10).map(t=>'<li><small>'+t.time+'</small> <b>'+t.name+'</b> · '+t.item+'<br>'+ (t.amount>0?'+':'')+t.amount+' coins · balance '+t.old+' → '+t.balance+(t.from!==t.to?' · Vote flipped':'')+'</li>').join('');
+ if($('marketLog').dataset.latest!==String(transactions[0]?.id)){
+  $('marketLog').dataset.latest=String(transactions[0]?.id);
+  $('marketLog').innerHTML=transactions.slice(0,10).map(t=>'<li><button data-trade="'+t.id+'">'+t.time+' · '+t.name+' · '+t.item+' ('+(t.amount>0?'+':'')+t.amount+')'+(t.from!==t.to?' · Vote flipped':'')+'</button></li>').join('');
+ }
+ $('marketFlip').onclick=e?()=>inspectTrade(e):null;
+}
+$('marketLog').onclick=event=>{
+ const button=event.target.closest('[data-trade]');
+ if(button){const t=transactions.find(t=>t.id===Number(button.dataset.trade));if(t)inspectTrade(t);}
+};
+$('closeTrade').onclick=()=>$('tradeDialog').close();
+function inspectTrade(t){
+ const r=t.reason,sides=motions[4].sides;
+ $('tradeName').textContent=t.name+' · '+t.time;
+ $('tradeDetails').innerHTML='<h3>'+t.item+'</h3><p>Balance '+t.old+' → '+t.balance+' coins</p>'+
+ (r?'<p>Hunger '+Math.round(r.hunger)+'/100 · Need for warmth '+Math.round(r.cold)+'/100</p><p>Preferred reserve '+r.reserve+' coins, based on conscientiousness '+r.conscientiousness+', neuroticism '+r.neuroticism+(r.security?' and the Security value':'')+'.</p><p>Each purchase weighs the need against its price and any shortfall below the reserve. Saving gains priority when reserves are low.</p><table><tr><th>Choice</th><th>Price</th><th>Priority</th></tr>'+r.options.map((o,k)=>'<tr><td>'+o.label+(k===r.choice?' · chosen':'')+'</td><td>'+(o.price??0)+'</td><td>'+(o.blocked||o.score.toFixed(1))+'</td></tr>').join('')+'</table>':'<p>The treasury paid 2 coins for completing this assignment.</p>')+
+ '<h3>Tool budget</h3><p>'+sides[t.from]+' → '+sides[t.to]+'</p><p>Council (buy : save) · '+t.before.countA+':'+(agents.length-t.before.countA)+' → '+t.after.countA+':'+(agents.length-t.after.countA)+'</p>'+councilScenarios[4].labels.map((s,k)=>'<p>'+s+' · '+t.before.result[k]+'% → '+t.after.result[k]+'%</p>').join('');
+ $('tradeDialog').showModal();
 }
 function refresh(){
  renderMarket();
