@@ -24,6 +24,7 @@ function convoyView(){
  $('applyDelay').hidden=!!job;
  $('delayTest').hidden=!!job;
  if(job){
+  renderPair(job);
   $('booking').textContent='Eris booked Cloudward Kite · '+job.qty+' crates · '+job.cost+' credits paid · treasury '+state.bespinCredits+' cr. '+(job.delivered?'Cover delivered W'+job.delivered: 'Cover ETA W'+job.coverDue)+'.';
   const labels=['slot met','one watch late','later arrival'];
   const actual=Math.min(2,Math.max(0,job.arrived-c.deadline));
@@ -76,10 +77,11 @@ function resolveCover(){
 function inspectShip(){
  const k=Number($('registryHull').value),local=k===fleet.length,h=local?localHull:fleet[k],r=routes[k],j=state.coverJob;
  const f=state.flights.find(f=>f.route===k);
+ const paired=j&&pairedReadouts(j).find(s=>s.index===k);
  const rows=[
  ['Command',h[3]],['Class / model',h[1]+' · '+h[2]],['Assignment',local?'Tibanna platforms → Cloud City':systems[r.a].name+' → '+systems[r.b].name],
- ['Manifest',local?(j?j.qty+' supply crates':'Available for charter'):f?f.qty+' '+goods[k]:'No active consignment'],
- ['Flight record',local?(j?(j.delivered?'Delivered W'+j.delivered:'Due W'+j.coverDue)+' · '+j.cost+' credits':'On call'):f?'Flight '+f.id+' · departed W'+f.depart+' · ETA W'+f.due:'Standing by'],
+ ['Manifest',paired?paired.qty+' supply crates':local?(j?j.qty+' supply crates':'Available for charter'):f?f.qty+' '+goods[k]:'No active consignment'],
+ ['Flight record',paired?paired.status+' · ETA W'+paired.eta:local?(j?(j.delivered?'Delivered W'+j.delivered:'Due W'+j.coverDue)+' · '+j.cost+' credits':'On call'):f?'Flight '+f.id+' · departed W'+f.depart+' · ETA W'+f.due:'Standing by'],
  ['Navigation',local?'Atmospheric approach through the platform beacon chain.':r.nav],['Clearance',local?'Cloud City freight control':r.authority],['Service history',h[4]]
  ];
  $('registryBody').innerHTML='<svg viewBox="-30 -30 60 60" aria-hidden="true"><path d="'+h[5]+'"/></svg><dl>'+rows.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>';
@@ -92,3 +94,51 @@ function inspectShip(){
   }
   return odds;
  }
+function openContact(index){
+ $('registryHull').value=index;inspectShip();$('registry').showModal();
+}
+function pairedReadouts(j){
+ const live=state.flights.find(f=>f.id===j.snapshot.id);
+ return [
+  {index:charter,name:fleet[charter][0],qty:j.snapshot.qty,eta:live?.due??j.finalETA??j.eta,status:j.arrived?'Delivered W'+j.arrived:live?.held?'Approach hold':'In transit'},
+  {index:fleet.length,name:localHull[0],qty:j.qty,eta:j.coverDue,status:j.delivered?'Delivered W'+j.delivered:'In transit'}
+ ];
+}
+function renderPair(job){
+ $('pairCards').replaceChildren(...pairedReadouts(job).map(ship=>{
+  const b=document.createElement('button');b.onclick=()=>openContact(ship.index);
+  for(const text of [ship.name,ship.qty+' supply crates','ETA W'+ship.eta,ship.status]){
+   const line=document.createElement('span');line.textContent=text;b.append(line);
+  }
+  return b;
+ }));
+}
+// Keep hit targets mounted while the underlying contacts move between watches.
+const contactMarkers=[];
+function positionContacts(){
+ const job=state.coverJob, last=job?.snapshot||state.charter;
+ const f=state.flights.find(f=>f.id===last?.id);
+ const path=spans[charter],port=systems[routes[charter].b].point;
+ const lantern=last?path.getPointAtLength(path.getTotalLength()*(f?flightProgress(f):1)):null;
+ const fraction=job?(job.delivered?1:Math.min(.95,Math.max(0,state.watch+subWatch-(job.coverDue-1)))):0;
+ const points=[lantern,{x:port[0]+20*(1-fraction),y:port[1]+26*(1-fraction)}];
+ points.forEach((pt,i)=>{
+  let marker=contactMarkers[i];
+  if(!marker){
+   const hull=i?localHull:fleet[charter],index=i?fleet.length:charter;
+   const g=svg('g',{class:'mapContact',role:'button',tabindex:0,'aria-label':'Inspect '+hull[0]});
+   const wire=svg('path',{fill:'none','stroke-width':1,'stroke-dasharray':'2 3'});
+   const icon=svg('path',{d:hull[5]});
+   const tag=svg('rect',{x:0,y:-13,width:104,height:26,rx:4});
+   const name=svg('text',{x:8,y:4});name.textContent=hull[0];
+   const label=svg('g',{transform:'translate('+ (i?122:5)+' 316)'});label.append(tag,name);
+   g.append(wire,icon,label);g.onclick=()=>openContact(index);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openContact(index)}};
+   $('charterContacts').append(g);marker=contactMarkers[i]={g,wire,icon};
+  }
+  marker.g.style.display=pt?'':'none';if(!pt)return;
+  const x=pt.x+(i?5:-5),y=pt.y;
+  marker.wire.setAttribute('d','M'+x+' '+y+' L'+(i?165:53)+' 302');
+  marker.icon.setAttribute('transform','translate('+x+' '+y+') scale(.32)');
+  marker.g.classList.toggle('booked',!!job);
+ });
+}

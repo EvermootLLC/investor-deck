@@ -100,7 +100,7 @@ function advance(){
    f.held=true;f.due++;if(f.id===state.charter?.id){state.charter.due=f.due;state.charter.status='Approach hold'}broadcast('HOLD',f);log(i,'Hold freight at the approach fix','The berth is occupied. '+systems[r.a].name+' freight receives a revised clearance for watch '+f.due+'.');handled.add(i);continue;
   }
   if(f.id===state.charter?.id)state.charter.status='Docked';
-  if(f.id===state.coverJob?.snapshot.id)state.coverJob.arrived=state.watch;
+  if(f.id===state.coverJob?.snapshot.id){state.coverJob.arrived=state.watch;state.coverJob.finalETA=f.due;}
   broadcast('DOCKED',f);state.stock[i]+=f.qty;state.flights.splice(state.flights.indexOf(f),1);handled.add(i);
   log(i,'Clear '+f.qty+' '+goods[f.route]+' for unloading','The approach window is open. The port has taken custody of the shipment from '+systems[r.a].name+'.');
  }
@@ -145,10 +145,12 @@ function drawShips(){
   const path=spans[f.route],length=path.getTotalLength(),pos=flightProgress(f)*length;
   const here=path.getPointAtLength(pos),tail=path.getPointAtLength(Math.max(0,pos-8));
   const group=svg('g',{class:'freighter'});
+  if(f.route===charter)return group;
   group.append(svg('line',{x1:tail.x,y1:tail.y,x2:here.x,y2:here.y,stroke:'#c89a57','stroke-width':1.6}),svg('path',{d:fleet[f.route][5],transform:'translate('+here.x+' '+here.y+') scale(.22)',fill:'#ffe3a0'}));
   if(f.id===tracked?.id)group.append(svg('circle',{cx:here.x,cy:here.y,r:6,fill:'none',stroke:'#b0f7e7','stroke-dasharray':'4 3'}));
   return group;
  }));
+ positionContacts();
 }
 function animationFrame(now){
  if(!state.paused&&!document.hidden&&!reducedMotion.matches){
