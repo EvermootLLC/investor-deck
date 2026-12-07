@@ -137,12 +137,23 @@ function renderDossier(){
  if(page==='People'){
   field(d.body+' environment',d.terrain);
   field('Cultures',d.culture);
-  const heading=document.createElement('h3');heading.textContent='Species present';body.append(heading);
-  for(const name of d.residents){
+  const population=Object.entries(d.census).sort((a,b)=>b[1]-a[1]);
+  const total=population.reduce((n,[,count])=>n+count,0);
+  const heading=document.createElement('h3');heading.textContent='Port census · '+total.toLocaleString('en-US')+' residents';body.append(heading);
+  const shares=population.map(([,count])=>count*1000/total);
+  const tenths=shares.map(Math.floor);
+  const ranked=shares.map((v,i)=>({i,f:v-tenths[i]})).sort((a,b)=>b.f-a.f);
+  const remainder=1000-tenths.reduce((a,b)=>a+b,0);
+  for(const {i} of ranked.slice(0,remainder))tenths[i]++;
+  for(const [i,[name,count]] of population.entries()){
    const sp=speciesGuide[name],item=document.createElement('article'),pic=document.createElement('img'),link=document.createElement('a'),text=document.createElement('div');
-   item.className='speciesCard';link.href=sp.source;link.setAttribute('aria-label',name+' portrait source, Star Wars Databank');
+   item.className='speciesCard';link.href=sp.source;link.setAttribute('aria-label',name+' reference, Star Wars Databank');
    pic.src=sp.image;pic.alt=name+' representative';pic.width=68;pic.height=52;link.append(pic);
-   line(text,name,true);
+   const share=(tenths[i]/10).toFixed(1)+'%';
+   line(text,name+' · '+share,true);
+   const track=document.createElement('div'),fill=document.createElement('i');
+   track.className='censusTrack';track.setAttribute('aria-hidden','true');fill.style.width=share;
+   track.append(fill);text.append(track);line(text,count.toLocaleString('en-US')+' residents');
    line(text,sp.speech);item.append(link,text);body.append(item);
   }
  }else if(page==='Economy'){

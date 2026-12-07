@@ -1,54 +1,54 @@
 const speciesGuide = {
   "Human": {
-    "image": "portraits/lando-calrissian.webp",
+    "image": "portraits/human-field.svg",
     "source": "https://www.starwars.com/databank/lando-calrissian",
     "traits": "Two-armed, bipedal humanoids with varied stature, hair and skin tones.",
     "speech": "Galactic Basic is widespread. Assign additional languages from upbringing."
   },
   "Twi’lek": {
-    "image": "portraits/twi-lek.webp",
+    "image": "portraits/twilek-field.svg",
     "source": "https://www.starwars.com/databank/twi-lek",
     "traits": "Humanoids with paired head-tails called lekku and varied skin coloration.",
     "speech": "Twi’leki and Galactic Basic are attested. Lekku movements can convey meaning."
   },
   "Jawa": {
-    "image": "portraits/jawa.webp",
+    "image": "portraits/jawa-field.svg",
     "source": "https://www.starwars.com/databank/jawa",
     "traits": "Small humanoids with luminous-looking eyes visible beneath robes. Robes are clothing.",
     "speech": "Jawaese. Trade partners may use a translator or negotiate through gestures."
   },
   "Rodian": {
-    "image": "portraits/greedo.webp",
+    "image": "portraits/rodian-field.svg",
     "source": "https://www.starwars.com/databank/greedo",
     "traits": "Large dark eyes, a tapered snout and paired antennae.",
     "speech": "Rodese and Basic"
   },
   "Sullustan": {
-    "image": "portraits/sullustan.webp",
+    "image": "portraits/sullustan-field.svg",
     "source": "https://www.starwars.com/databank/sullustan",
     "traits": "Recorded skin coloration: pale. Recorded eye coloration: black.",
     "speech": "Sullustese"
   },
   "Tusken": {
-    "image": "portraits/tusken-raiders.webp",
+    "image": "portraits/tusken-field.svg",
     "source": "https://www.starwars.com/databank/tusken-raiders",
     "traits": "Desert dwellers typically seen in coverings, masks and goggles. These are dress, while underlying anatomy is unconfirmed here.",
     "speech": "Tusken speech and Tusken Sign Language"
   },
   "Duros": {
-    "image": "portraits/duros.webp",
+    "image": "portraits/duros-field.svg",
     "source": "https://www.starwars.com/databank/duros",
     "traits": "Humanoids with smooth heads, large red eyes and blue or green skin.",
     "speech": "Durese"
   },
   "Pyke": {
-    "image": "portraits/pyke-syndicate.webp",
+    "image": "portraits/pyke-field.svg",
     "source": "https://www.starwars.com/databank/pyke-syndicate",
     "traits": "Humanoids with narrow faces and elongated heads.",
     "speech": "Basic is attested. Set other language proficiency per character."
   },
   "Ugnaught": {
-    "image": "portraits/ugnaught.webp",
+    "image": "portraits/ugnaught-field.svg",
     "source": "https://www.starwars.com/databank/ugnaught",
     "traits": "Short humanoids with porcine faces.",
     "speech": "Ugnaught speech and Basic are attested."
@@ -72,7 +72,12 @@ const planetaryGuide = {
     "history": "Coruscant served as the capital of the Old Republic. Its city districts depend on an extensive network of supply ports.",
     "terrain": "cityscape, mountains",
     "body": "Planet",
-    "indexed": []
+    "indexed": [],
+    "census": {
+      "Human": 7850,
+      "Twi’lek": 2410,
+      "Rodian": 1040
+    }
   },
   "Corellia": {
     "residents": [
@@ -90,7 +95,11 @@ const planetaryGuide = {
     "history": "Corellian shipyards helped expand interstellar travel. Under the Empire, those yards built fighters and capital ships.",
     "terrain": "plains, urban, hills, forests",
     "body": "Planet",
-    "indexed": []
+    "indexed": [],
+    "census": {
+      "Human": 5640,
+      "Duros": 1970
+    }
   },
   "Christophsis": {
     "residents": [
@@ -108,7 +117,11 @@ const planetaryGuide = {
     "history": "A Separatist blockade trapped a relief mission here during the Clone Wars. Republic forces later repelled the invasion.",
     "terrain": "Crystalline terrain and cities",
     "body": "Planet",
-    "indexed": []
+    "indexed": [],
+    "census": {
+      "Human": 2940,
+      "Rodian": 1360
+    }
   },
   "Ryloth": {
     "residents": [
@@ -128,7 +141,11 @@ const planetaryGuide = {
     "body": "Planet",
     "indexed": [
       "Twi’lek"
-    ]
+    ],
+    "census": {
+      "Twi’lek": 5470,
+      "Human": 1530
+    }
   },
   "Duro": {
     "residents": [
@@ -148,7 +165,11 @@ const planetaryGuide = {
     "body": "Planet",
     "indexed": [
       "Duros"
-    ]
+    ],
+    "census": {
+      "Duros": 3680,
+      "Human": 920
+    }
   },
   "Brentaal": {
     "residents": [
@@ -166,7 +187,11 @@ const planetaryGuide = {
     "history": "Brentaal links the Perlemian Trade Route and the Hydian Way.",
     "terrain": "Orbital trade junction",
     "body": "System",
-    "indexed": []
+    "indexed": [],
+    "census": {
+      "Human": 4550,
+      "Duros": 1750
+    }
   },
   "Eriadu": {
     "residents": [
@@ -184,7 +209,11 @@ const planetaryGuide = {
     "history": "Grand Moff Tarkin maintained a secure compound here at the dawn of the Empire, making Eriadu an important Imperial stronghold.",
     "terrain": "cityscape",
     "body": "Planet",
-    "indexed": []
+    "indexed": [],
+    "census": {
+      "Human": 3050,
+      "Sullustan": 950
+    }
   },
   "Sullust": {
     "residents": [
@@ -204,7 +233,11 @@ const planetaryGuide = {
     "body": "Planet",
     "indexed": [
       "Sullustan"
-    ]
+    ],
+    "census": {
+      "Sullustan": 5720,
+      "Human": 780
+    }
   },
   "Kessel": {
     "residents": [
@@ -222,7 +255,11 @@ const planetaryGuide = {
     "history": "The Pyke Syndicate controlled mining operations here. Enslaved workers extracted spice and coaxium for offworld shipment.",
     "terrain": "Mining districts",
     "body": "Planet",
-    "indexed": []
+    "indexed": [],
+    "census": {
+      "Pyke": 1890,
+      "Human": 2610
+    }
   },
   "Savareen": {
     "residents": [
@@ -240,7 +277,11 @@ const planetaryGuide = {
     "history": "Smugglers used an abandoned refinery on the Pnakotic coast to process material carried from Kessel.",
     "terrain": "Coastal settlements",
     "body": "Planet",
-    "indexed": []
+    "indexed": [],
+    "census": {
+      "Human": 1420,
+      "Pyke": 380
+    }
   },
   "Bespin": {
     "residents": [
@@ -258,7 +299,11 @@ const planetaryGuide = {
     "history": "Mining settlements developed in Bespin’s habitable atmospheric layer. The Empire later occupied Cloud City during the Galactic Civil War.",
     "terrain": "Gas giant atmosphere and floating facilities",
     "body": "Gas giant",
-    "indexed": []
+    "indexed": [],
+    "census": {
+      "Human": 3060,
+      "Ugnaught": 1940
+    }
   },
   "Tatooine": {
     "residents": [
@@ -280,6 +325,11 @@ const planetaryGuide = {
     "indexed": [
       "Jawa",
       "Tusken"
-    ]
+    ],
+    "census": {
+      "Jawa": 1460,
+      "Tusken": 2120,
+      "Human": 3420
+    }
   }
 };
