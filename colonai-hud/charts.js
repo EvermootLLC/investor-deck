@@ -46,19 +46,6 @@ function drawMap(t,blend){
  c.drawImage(land,0,0,w,h);
  drawSettlers(c,w,h,t,blend);
 }
-const spheres=agents.map((a,i)=>{const y=1-2*(i+.5)/agents.length,ang=i*2.399963;return [Math.sqrt(1-y*y)*Math.cos(ang),y,Math.sqrt(1-y*y)*Math.sin(ang)];});
-function globe(t){
- const s=surface($('network'));if(!s)return;const {ctx:c,w,h}=s;const r=Math.min(h*.42,w*.37),cx=w*.5,cy=h*.46;
- const ang=t*.11,rot=([x,y,z])=>{const a=x*Math.cos(ang)+z*Math.sin(ang),b=-x*Math.sin(ang)+z*Math.cos(ang);return [cx+a*r,cy+(y*.97-b*.24)*r,b*.97+y*.24];};
- for(let j=1;j<9;j++){const lat=j*Math.PI/9;const pts=[];for(let i=0;i<=60;i++){const lon=i*Math.PI/30;pts.push(rot([Math.sin(lat)*Math.cos(lon),Math.cos(lat),Math.sin(lat)*Math.sin(lon)]));}stroke(c,pts,'#69735147',.6);}
- for(let j=0;j<14;j++){const lon=j*Math.PI/7;const pts=[];for(let i=0;i<=36;i++){const lat=i*Math.PI/36;pts.push(rot([Math.sin(lat)*Math.cos(lon),Math.cos(lat),Math.sin(lat)*Math.sin(lon)]));}stroke(c,pts,'#92967453',.65);}
- c.save();c.strokeStyle='#baaa672e';c.setLineDash([2,5]);c.beginPath();c.ellipse(cx,cy,r*1.19,r*.98,-.26,0,Math.PI*2);c.stroke();c.restore();
- const nodes=spheres.map(rot);
- for(const [i,j,kin] of edges){const a=nodes[i],b=nodes[j];stroke(c,[a,b],kin?'#d0ae646e':'#77b9a55b',.8);}
- for(let k=0;k<5;k++){const [i,j]=edges[(Math.floor(t/3)+k*9)%edges.length],q=(t/3+k*.19)%1;dot(c,nodes[i][0]*(1-q)+nodes[j][0]*q,nodes[i][1]*(1-q)+nodes[j][1]*q,1.9,'#fff3b4');}
- nodes.forEach(([x,y,z],i)=>{const color=agents[i].report===bulletin?colors.jade:colors.gold;dot(c,x,y,4+z,color+'22');dot(c,x,y,i===selected?3.8:2+z*.6,color);});
- if(w>290){c.font='10px monospace';c.fillStyle='#979c84';c.fillText('NODES',12,21);c.fillText('LINKS',12,58);c.font='16px monospace';c.fillStyle=colors.gold;c.fillText(String(agents.length),12,38);c.fillText(String(edges.length),12,75);}
-}
 function plot(canvas,series,palette,domain,grid=true){
  const s=surface(canvas);if(!s)return;const {ctx:c,w,h}=s,all=series.flat(),lo=domain?domain[0]:Math.min(...all)-1,hi=domain?domain[1]:Math.max(...all)+1;
  if(grid){for(let i=1;i<5;i++)stroke(c,[[0,h*i/5],[w,h*i/5]],'#42483877',.6);for(let i=0;i<8;i++)stroke(c,[[w*i/7,2],[w*i/7,h-2]],'#42483855',.6);}

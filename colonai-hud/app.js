@@ -16,12 +16,25 @@ function paintPlots(){
  motions.forEach((_,j)=>plot($('trend'+j),[history.map(s=>s.pressure[j])],[disputeTones[j]],[0,100],true));
  stock.forEach((_,i)=>plot($('s'+i),[history.map(s=>s.stock[i])],[resourceTones[i]],null,false));
 }
+function renderRelays(){
+ const count=agents.filter(a=>a.report===bulletin).length;
+ $('reportReach').textContent=(risk?'Flood warning':'Ford clear')+' · '+count+'/'+agents.length+' informed';
+ $('relays').innerHTML=relays.slice(0,3).map(r=>{
+  const changed=r.after!==r.without;
+  const decision=!r.after?'Awaiting decision':changed?r.without+' → '+r.after:'Same choice · '+r.after;
+  return '<button data-recipient="'+r.to+'"><small>'+r.time+' · '+r.tie+' · '+(r.high?'Flood warning':'Ford clear')+'</small><strong>'+agents[r.from].name+' → '+agents[r.to].name+'</strong><span>'+decision+'</span></button>';
+ }).join('')||'Awaiting the first report.';
+}
+$('relays').onclick=e=>{
+ const button=e.target.closest('[data-recipient]');if(!button)return;
+ selectSettler(Number(button.dataset.recipient));$('mapCard').scrollIntoView({block:'center'});
+};
 function refresh(){
  $('clock').textContent=stamp();$('day').textContent='DAY '+String(47+Math.floor(minute/1440)).padStart(3,'0');
  const walking=agents.filter(a=>Math.hypot(a.dx-a.x,a.dy-a.y)>.045).length;
  $('working').textContent=walking+' en route';$('food').textContent=stock[0];$('cohesion').textContent=Math.round(cohesion)+' / 100';$('coBar').style.width=cohesion+'%';
  $('water').textContent=water.toFixed(2)+' m';$('waBar').style.width=(water/2*100)+'%';$('weather').textContent=risk?'Ford watch · high water':'Ford passable';
- $('informed').textContent=agents.filter(a=>a.report===bulletin).length+' / 24';$('ties').textContent=edges.length;
+ renderRelays();
  updateExtra();
  $('events').innerHTML=record.slice(0,5).map(e=>'<div class="record"><time>'+e.time+'</time><span class="kind '+(e.kind==='POE'?'poe':e.kind==='MOIRAI'?'mind':'')+'">'+e.kind+'</span><span>'+e.message+'</span></div>').join('');
  stock.forEach((val,i)=>$('v'+i).textContent=val);showAgent();paintPlots();
@@ -57,9 +70,9 @@ let elapsed=0,prev=performance.now(),lastDraw=-1;
 function frame(now){
  const dt=clamp((now-prev)/1000,0,.12);prev=now;
  if(running&&!document.hidden){elapsed+=dt*speed;phase+=dt*speed/1.15;while(phase>=1){phase-=1;tick();refresh();}}
- if(running&&now-lastDraw>33&&!document.hidden){drawMap(elapsed,phase);globe(elapsed);drawTree(elapsed);lastDraw=now;}
+ if(running&&now-lastDraw>33&&!document.hidden){drawMap(elapsed,phase);drawTree(elapsed);lastDraw=now;}
  requestAnimationFrame(frame);
 }
 buildPanels();refresh();controls();
-new ResizeObserver(()=>{paintPlots();drawMap(elapsed,phase);globe(elapsed);drawTree(elapsed);}).observe(document.querySelector('.board'));
+new ResizeObserver(()=>{paintPlots();drawMap(elapsed,phase);drawTree(elapsed);}).observe(document.querySelector('.board'));
 requestAnimationFrame(frame);

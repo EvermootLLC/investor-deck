@@ -45,7 +45,7 @@ function selectedDecision(){
 function selectSettler(i,near=[]){
  selected=i;mapFocus=true;activeMotion=-1;switchedVote=-1;nearbySettlers=near;
  renderNearby();showAgent();renderCouncil();renderLanes();renderProjection();paintPlots();
- drawMap(elapsed,phase);globe(elapsed);drawTree(elapsed);
+ drawMap(elapsed,phase);drawTree(elapsed);
 }
 function renderNearby(){
  const wrap=$('nearby');wrap.replaceChildren();wrap.hidden=nearbySettlers.length<2;

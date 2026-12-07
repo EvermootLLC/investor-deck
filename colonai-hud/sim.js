@@ -22,23 +22,38 @@ let minute=430, water=.87, risk=false, bulletin=0, selected=0, running=true,spee
 function stamp(m=minute){return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
 function addRecord(kind,message){record.unshift({kind,message,time:stamp()});record.length=Math.min(record.length,8);}
 function addDecision(i,goal){agents[i].lastDecision=minute;decisions.unshift({i,goal,time:stamp()});decisions.length=Math.min(decisions.length,10);}
+const relays=[];
 function inform(i,from){
  const a=agents[i];if(a.report===bulletin)return;
+ if(from>=0){
+  const tie=edges.find(([u,v])=>(u===i&&v===from)||(v===i&&u===from));
+  relays.unshift({from,to:i,oldBelief:a.knowsFlood,high:risk,time:stamp(),tie:tie?.[2]?'Kin':'Coworker',minute,received:bulletin});
+  if(relays.length>24)relays.pop();
+ }
  a.report=bulletin;a.knowsFlood=risk;a.memory=(from<0?'Observed at the bank':agents[from].name.split(' ')[0]+' reported')+(risk?' rising water.':' a clear crossing.');
  if(from>=0){cohesion=clamp(cohesion+.22,48,96);addRecord('MOIRAI',agents[from].name.split(' ')[0]+' told '+a.name.split(' ')[0]+(risk?' the river is rising.':' the crossing is clear.'));}
 }
-function assign(i){
- const a=agents[i],choice=a.role.goals[a.seq++%3];let [goal,place]=choice;
+function nextTask(i,belief){
+ const a=agents[i],seq=a.seq+1,choice=a.role.goals[a.seq%3];let [goal,place]=choice;
  if(a.role.name==='Steward' && stock[0]<230){goal='Mill emergency rations';place='store';}
  if(a.role.name==='Forester' && stock[1]<75){goal='Restock the timber yard';place='grove';}
- if(a.knowsFlood && a.caution>=55 && a.seq%3!==0){
+ if(belief && a.caution>=55 && seq%3!==0){
   if(a.role.name==='Carrier'){goal='Reroute via the ridge';place='ridge';}
   if(a.role.name==='Scout'){goal='Relay the flood warning';place='hall';}
   if(a.role.name==='Grower'){goal='Move grain to cover';place='store';}
  }
- if(ballots.length && (a.seq+i)%7===0){
+ if(ballots.length && (seq+i)%7===0){
   goal=motions[a.focus].acts[ballots[a.focus][i]];place='hall';
  }
+ return [goal,place];
+}
+function assign(i){
+ const a=agents[i],[goal,place]=nextTask(i,a.knowsFlood);
+ const relay=relays[0];
+ if(relay&&relay.minute===minute&&relay.to===i&&relay.after===undefined){
+  relay.without=nextTask(i,relay.oldBelief)[0];relay.after=goal;
+ }
+ a.seq++;
  a.goal=goal;a.place=place;[a.dx,a.dy]=places[place];
  a.workMinutes=0;
  a.legDistance=Math.hypot(a.dx-a.x,a.dy-a.y);
