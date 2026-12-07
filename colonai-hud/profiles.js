@@ -15,7 +15,7 @@ function showProfile(i){
  $('profileTitle').textContent=a.name;
  $('profileBack').hidden=false;
  const kin=edges.filter(([u,v])=>u===i||v===i).map(([u,v,k])=>agents[u===i?v:u].name+' ('+(k?'kin':'coworker')+')');
- $('profileContent').innerHTML='<p>'+[a.role.name,a.race,a.culture,a.faith,a.creed].join(' · ')+'</p><h3>Personality</h3>'+p.ocean.map((v,j)=>'<div class="oceanRow"><span>'+personalityAxes[j]+'</span><meter min="0" max="100" value="'+v+'"></meter><b>'+v+'</b></div>').join('')+'<button class="profileBtn" id="editIdentity">Edit traits and values</button><section id="identityEditor" hidden></section><dl>'+field('Wealth',a.wealth+' coins')+field('Primary / shadow archetype',p.archetypes.join(' / '))+field('Values',p.values.join(' · '))+field('Motivation',p.motivation)+field('Cognition',p.cognition)+field('Behavioral tendency',p.tendency)+field('Relationships',kin.join(', '))+'</dl><h3>Live decision record</h3><dl id="profileLive"></dl>';
+ $('profileContent').innerHTML='<p>'+[a.role.name,a.race,a.culture,a.faith,a.creed].join(' · ')+'</p><h3>Personality</h3>'+p.ocean.map((v,j)=>'<div class="oceanRow"><span>'+personalityAxes[j]+'</span><meter min="0" max="100" value="'+v+'"></meter><b>'+v+'</b></div>').join('')+'<button class="profileBtn" id="editIdentity">Edit traits, values &amp; wealth</button><section id="identityEditor" hidden></section><dl>'+field('Wealth',a.wealth+' coins')+field('Primary / shadow archetype',p.archetypes.join(' / '))+field('Values',p.values.join(' · '))+field('Motivation',p.motivation)+field('Cognition',p.cognition)+field('Behavioral tendency',p.tendency)+field('Relationships',kin.join(', '))+'</dl><h3>Live decision record</h3><dl id="profileLive"></dl>';
  $('editIdentity').onclick=startIdentityEdit;
  updateProfile();
 }
@@ -41,27 +41,32 @@ register.addEventListener('close',endIdentityEdit);
 function endIdentityEdit(){identityDraft=null;register.classList.remove("editingIdentity");}
 function startIdentityEdit(){
  const profile=profiles[profileIndex];
- identityDraft={ocean:profile.ocean.slice(),values:profile.values.slice()};
+ identityDraft={wealth:agents[profileIndex].wealth,ocean:profile.ocean.slice(),values:profile.values.slice()};
  const editor=$('identityEditor');
  editor.hidden=false;
  $('editIdentity').hidden=true;
  register.classList.add('editingIdentity');
  register.scrollTop=0;
  editor.innerHTML=`<label class="issuePicker">Dispute <select id="inspectIssue">${motions.map((m,j)=>'<option value="'+j+'">'+m.issue+'</option>').join('')}</select></label>
- <div class="profileSwitch"><button id="traitTab" aria-pressed="true">Traits</button><button id="valueTab" aria-pressed="false">Values</button><small>Held at ${stamp()}</small></div>
+ <div class="profileSwitch"><button id="traitTab" aria-pressed="true">Traits</button><button id="valueTab" aria-pressed="false">Values</button><button id="wealthTab" aria-pressed="false">Wealth</button><small>Held at ${stamp()}</small></div>
  <div class="editScroll"><div id="traitControls">${personalityAxes.map((axis,k)=>'<label class="editAxis">'+axis+'<output>'+identityDraft.ocean[k]+'</output><input aria-label="'+axis+'" type="range" data-axis="'+k+'" min="0" max="100" value="'+identityDraft.ocean[k]+'"></label>').join('')}</div>
- <div id="valueControls" hidden>${identityDraft.values.map((value,k)=>'<label class="editValue">'+(k?'Secondary':'Primary')+' value <select data-value="'+k+'">'+profileValues.map(v=>'<option '+(v===value?'selected':'')+'>'+v+'</option>').join('')+'</select></label>').join('')}<p id="valueHint"></p></div></div>
+ <div id="valueControls" hidden>${identityDraft.values.map((value,k)=>'<label class="editValue">'+(k?'Secondary':'Primary')+' value <select data-value="'+k+'">'+profileValues.map(v=>'<option '+(v===value?'selected':'')+'>'+v+'</option>').join('')+'</select></label>').join('')}<p id="valueHint"></p></div><div id="wealthControls" hidden><label class="editAxis">Coins<output>${identityDraft.wealth}</output><input id="coinBalance" aria-label="Coin balance" type="range" min="0" max="100" step="1" value="${identityDraft.wealth}"></label><p>A smaller reserve favors saving coin. More spare coin favors buying tools.</p></div></div>
  <div id="identityPreview" aria-live="polite"></div><div class="editActions"><button id="applyIdentity">Apply changes</button><button id="cancelIdentity">Cancel</button></div>`;
- function switchControls(values){
-  $('valueControls').hidden=!values;$('traitControls').hidden=values;
-  $('traitTab').setAttribute('aria-pressed',String(!values));$('valueTab').setAttribute('aria-pressed',String(values));
+ for(const name of ['trait','value','wealth']){
+  $(name+'Tab').onclick=()=>{
+   for(const tab of ['trait','value','wealth']){
+    $(tab+'Controls').hidden=tab!==name;
+    $(tab+'Tab').setAttribute('aria-pressed',String(tab===name));
+   }
+   if(name==='wealth')$('inspectIssue').value=4;
+   preview();
+  };
  }
- $('traitTab').onclick=()=>switchControls(false);$('valueTab').onclick=()=>switchControls(true);
  $('inspectIssue').value=agents[profileIndex].focus;
  function preview(){
   const j=Number($('inspectIssue').value),i=profileIndex;
   const rows=motions.map((m,k)=>{
-   const before=ballots[k],after=before.slice();after[i]=councilSide(i,k,identityDraft);
+   const before=ballots[k],after=before.slice();after[i]=councilSide(i,k,identityDraft,identityDraft.wealth);
    return {before,after,old:projectCouncil(k,before),next:projectCouncil(k,after)};
   });
   const row=rows[j],model=councilScenarios[j];
@@ -71,6 +76,7 @@ function startIdentityEdit(){
   $('valueHint').textContent=issuePolicies[j].favor.join(' and ')+' favor '+sides[0]+'. '+issuePolicies[j].oppose.join(' and ')+' favor '+sides[1]+'.';
   const line=(label,before,after)=>'<tr><th scope="row">'+label+'</th><td>'+before+'</td><td>'+after+'</td></tr>';
   $('identityPreview').innerHTML='<table><caption>'+motions[j].issue+' · Council &amp; POE</caption><thead><tr><th>Measure</th><th>Before</th><th>Preview</th></tr></thead><tbody>'+
+   ($('wealthControls').hidden?'':line('Coins',agents[i].wealth,identityDraft.wealth))+
    line('Settler vote',sides[row.before[i]],sides[row.after[i]])+
    line(sides.join(' / '),split(row.old.countA),split(row.next.countA))+
    model.labels.map((label,k)=>line(label,row.old.result[k]+'%',row.next.result[k]+'%')).join('')+
@@ -80,6 +86,7 @@ function startIdentityEdit(){
  }
  editor.oninput=e=>{
   const el=e.target;
+  if(el.id==='coinBalance'){identityDraft.wealth=Number(el.value);el.previousElementSibling.value=el.value;}
   if(el.hasAttribute('data-axis')){identityDraft.ocean[Number(el.dataset.axis)]=Number(el.value);el.previousElementSibling.value=el.value;}
   if(el.hasAttribute('data-value')){const k=Number(el.dataset.value),old=identityDraft.values[k];
    if(identityDraft.values[1-k]===el.value){identityDraft.values[1-k]=old;editor.querySelector('[data-value="'+(1-k)+'"]').value=old;}
@@ -91,11 +98,13 @@ function startIdentityEdit(){
  $('cancelIdentity').onclick=finish;
  $('applyIdentity').onclick=()=>{
   const i=profileIndex,p=profiles[i];
+  const oldWealth=agents[i].wealth;
+  agents[i].wealth=identityDraft.wealth;
   p.ocean=identityDraft.ocean.slice();p.values=identityDraft.values.slice();
   recordBallots(ballots.map((votes,j)=>{const next=votes.slice();next[i]=councilSide(i,j,p);return next;}));
   const a=agents[i],m=motions[a.focus];
   if(m.acts.includes(a.goal)){const goal=m.acts[ballots[a.focus][i]];if(goal!==a.goal){a.goal=goal;addDecision(i,goal);}}
-  addRecord('MYNDSET',a.name+' revised their decision profile.');
+  addRecord('MYNDSET',oldWealth===a.wealth?a.name+' revised their decision profile.':a.name+' · wealth '+oldWealth+' → '+a.wealth+' coins.');
   finish();refresh();
  };
  preview();

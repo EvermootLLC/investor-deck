@@ -150,7 +150,7 @@ function renderCensus(){
   const ranked = [...counts].sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]));
   return [title, ranked];
  });
- const snapshot = JSON.stringify(groups);
+ const snapshot = JSON.stringify([groups,censusField==='wealth'?agents.reduce((sum,a)=>sum+a.wealth,0):0]);
  if(snapshot === previousCensus)return;
  previousCensus = snapshot;
  $('censusTotal').textContent = agents.length+' settlers · count / share';

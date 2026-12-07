@@ -33,9 +33,9 @@ function identityScore(profile,j){
  }
  return score;
 }
-function councilSide(i,j,profile){
+function councilSide(i,j,profile,wealth=agents[i].wealth){
  const a=agents[i];
  const surplus=clamp((stock[3]-100)/95,-1,1),shortage=clamp((52-stock[2])/45,-1,1);
- const shifts=[(a.morale-65)/65,surplus*.50,(14-a.wealth)/24,(67-a.morale)/24+(a.knowsFlood?-.23:.1),shortage*.58+(a.role.name==='Smith'?.24:0)];
+ const shifts=[(a.morale-65)/65,surplus*.50,(14-wealth)/24,(67-a.morale)/24+(a.knowsFlood?-.23:.1),clamp((wealth-12)/10,-1.2,2)*1.25+shortage*.58+(a.role.name==='Smith'?.24:0)];
  return identityScore(profile,j)+.35*a.temper[j]+shifts[j]+.17*Math.sin((minute+i*3+j*11)/14)>=0?0:1;
 }
