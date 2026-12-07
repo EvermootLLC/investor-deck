@@ -15,7 +15,8 @@ const roles=[
  {name:'Forester',goals:[['Gather timber','grove'],['Stack cut logs','store'],['Supply the forge','forge']]},
 {"name":"Fisher","goals":[["Fish the shallows","bank"],["Set sheltered fish traps","bank"],["Land the catch","store"]]},
 {"name":"Miller","goals":[["Mill barley","store"],["Grind reserve grain","store"],["Pack flour rations","hall"]]},
-{"name":"Carpenter","goals":[["Carve tool handles","forge"],["Make depot hand tools","store"],["Make field implements","fields"]]}
+{"name":"Carpenter","goals":[["Carve tool handles","forge"],["Make depot hand tools","store"],["Make field implements","fields"]]},
+ {name:"Merchant",goals:[["Buy supplies","store"],["Sell surplus","hall"],["Broker a delivery","hall"]]}
 ];
 const craftRecipes={
  "Fish the shallows": {
@@ -133,6 +134,11 @@ function nextTask(i,belief,a=agents[i],side=ballots[a.focus]?.[i]){
   if(a.role.name==='Scout'){goal='Relay the flood warning';place='hall';}
   if(a.role.name==='Grower'){goal='Move grain to cover';place='store';}
  }
+ if(a.role.name==='Merchant' && seq%3===0 && !a.newCareer){
+  const urgent=tradePartners.some(c=>c.shipment && c.shipment.eta>c.shipment.due && c.shipment.broker==null);
+  const k=urgent?2:stock[0]<160||stock[2]<35?0:1;
+  [goal,place]=a.role.goals[k];
+ }
  const v=a.enterprise;
  if(v&&a.role.name===v.site.role && (v.progress<3 || seq%2===0)){
   const productive=v.site.good!==0||stock[3]>=2;
@@ -215,6 +221,26 @@ function transferCoins(i,amount,item,reason=null){
  transactions.unshift(entry);transactions.length=Math.min(transactions.length,40);
  if(from!==to)lastMarketFlip=entry;
 }
+function merchantDeal(i,goal){
+ const c=goal==='Sell surplus'?tradePartners[1]:stock[2]<35?tradePartners[2]:tradePartners[0];
+ if(goal==='Broker a delivery'){
+  const partner=tradePartners.filter(p=>p.shipment && p.shipment.broker==null && p.shipment.eta>minute+1).sort((a,b)=>(b.shipment.eta-b.shipment.due)-(a.shipment.eta-a.shipment.due))[0];
+  if(!partner)return false;
+  const d=partner.shipment;d.broker=i;d.eta=Math.max(minute+1,d.eta-4);
+  addRecord('TRADE',agents[i].name+' brokered '+partner.name+' delivery · ETA '+stamp(d.eta)+'.');return true;
+ }
+ const sell=goal==='Sell surplus',qty=2,price=c.good===2?6:4;
+ c.purse??=80;
+ if(sell){
+  if(stock[c.good]<c.quantity+qty || c.purse<price)return false;
+  stock[c.good]-=qty;c.received=(c.received||0)+qty;c.purse-=price;treasury+=price;
+ }else{
+  if(c.supply<qty||treasury<price+1)return false;
+  stock[c.good]+=qty;c.supply-=qty;treasury-=price;c.purse+=price;
+ }
+ transferCoins(i,1,'Commission · '+(sell?'Sold ':'Bought ')+qty+' '+stockNames[c.good]+' · '+c.name+' · '+price+' coins');
+ return true;
+}
 function complete(i){
  const a=agents[i];
  const recipe=craftRecipes[a.goal],supplied=!recipe||recipe.input<0||stock[recipe.input]>=recipe.cost;
@@ -222,7 +248,9 @@ function complete(i){
   if(recipe.input>=0)stock[recipe.input]-=recipe.cost;
   stock[recipe.out]+=recipe.yield;
  }
- const paidWork=supplied && !motions[a.focus].acts.includes(a.goal)
+ const merchantWork=a.role.name==='Merchant' && a.role.goals.some(([g])=>g===a.goal);
+ const traded=!merchantWork||merchantDeal(i,a.goal);
+ const paidWork=traded && supplied && !motions[a.focus].acts.includes(a.goal)
   && !(a.goal==='Shape tool heads'&&stock[1]<2)
   && !(['Distribute rations','Mill emergency rations'].includes(a.goal)&&stock[3]<3);
  if(a.goal==='Gather barley')stock[3]+=4;
@@ -250,7 +278,7 @@ function complete(i){
   transferCoins(i,3,'Sale to colony · '+v.site.name);
  }
  if(paidWork && !a.goal.startsWith('Operate ')){
-  if(treasury>=2)transferCoins(i,2,'Wage · '+a.goal);
+  if(!merchantWork && treasury>=2)transferCoins(i,2,'Wage · '+a.goal);
   shopAfterWork(i);
  }
  if(a.place==='bank')inform(i,-1);
@@ -277,6 +305,7 @@ function advanceTrade(){
   stock[c.good]+=c.importing?delivered:-delivered;
   if(c.importing)c.supply-=delivered;
   c.trust=clamp(c.trust+(outcome==='On time'?3:outcome==='Late'?-2:-7),0,100);
+  if(d.broker!=null && delivered===c.quantity && treasury>=1)transferCoins(d.broker,1,"Commission · Brokered "+c.name+" delivery");
   c.history.unshift({due:d.due,minute,delivered,outcome,reason:!arrived?'Flood delay exceeded grace period':delivered<c.quantity?'Insufficient goods at origin':''});
   c.history.length=Math.min(c.history.length,4);
   c.nextDue+=c.period;c.shipment=null;
@@ -316,6 +345,7 @@ for(let i=0;i<24;i++)assign(i);
 while(minute<527)tick();
 
 const careerPaths={
+ Merchant:['Establish a dependable import house','Build a market for colony producers','Unite neighboring settlements in a trade league'],
 Fisher:["Teach the next generation of river fishers","Establish a flood-season fishery","Keep fresh fish on every household table"],
 Miller:["Found a school of millers","Build a mill that survives lean harvests","Keep bread affordable for every household"],
 Carpenter:["Pass joinery skills to apprentices","Build durable workshops for the settlement","Equip every grower with reliable implements"],
@@ -336,7 +366,8 @@ const vocations=[
  [['Stewardship','Tradition'],[.3,.2,-1,.2,-.5]],
 [["Independence","Security"],[0.45,0.4,-0.65,-0.15,0.45]],
 [["Mastery","Security"],[-0.3,1,-0.3,0.35,0.4]],
-[["Mastery","Stewardship"],[0.6,0.8,-0.35,0.4,-0.1]]
+[["Mastery","Stewardship"],[0.6,0.8,-0.35,0.4,-0.1]],
+ [["Independence","Fairness"],[.6,.45,1,-.15,-.25]]
 ];
 const aspirationPatterns=[
  {types:['Sage','Creator','Magician','Ruler'],weights:[.5,1,.2,.1,-.1]},

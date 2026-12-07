@@ -29,6 +29,9 @@ const taskEffects={
 };
 const specialSlot={'Reroute via the ridge':1,'Relay the flood warning':2,'Move grain to cover':1,'Mill emergency rations':1,'Restock the timber yard':0};
 function workEffect(goal){
+ if(goal==='Buy supplies')return ['Buy','Import','Buy two units from a trading partner if goods and treasury funds are available.'];
+ if(goal==='Sell surplus')return ['Sell','Export','Sell two surplus grain while reserving the next contracted shipment.'];
+ if(goal==='Broker a delivery')return ['Broker','Earlier ETA','Bring a pending shipment forward by up to four minutes.'];
  const recipe=craftRecipes[goal];
  if(recipe){
   if(recipe.input>=0 && stock[recipe.input]<recipe.cost)return ['Wait','Shortage','Insufficient '+stockNames[recipe.input].toLowerCase()+' for this assignment.'];
