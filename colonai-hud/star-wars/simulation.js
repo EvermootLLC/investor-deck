@@ -119,13 +119,66 @@ const nodes=systems.map((s,i)=>{
  $('nodes').append(g);return {g,marker};
 });
 function line(parent,text,strong=false){const p=document.createElement('p');if(strong){const b=document.createElement('strong');b.textContent=text;p.append(b)}else p.textContent=text;parent.append(p)}
+let renderedDossier='';
+function renderDossier(){
+ const i=state.selected,system=systems[i],d=planetaryGuide[system.name],page=state.dossierPage||'People';
+ const stamp=[i,page,...(['Economy','History'].includes(page)?[state.watch]:[])].join('/');
+ if(renderedDossier===stamp)return;
+ renderedDossier=stamp;
+ for(const btn of $('dossierTabs').children)btn.setAttribute('aria-pressed',btn.dataset.page===page);
+ const body=$('dossier');body.replaceChildren();
+ function field(title,value){
+  const row=document.createElement('div'),dt=document.createElement('h3'),dd=document.createElement('p');
+  row.className='dossierField';dt.textContent=title;dd.textContent=value;row.append(dt,dd);body.append(row);
+ }
+ function source(label,url){
+  const a=document.createElement('a');a.href=url;a.textContent=label;a.className='sourceLink';body.append(a);
+ }
+ if(page==='People'){
+  field(d.body+' environment',d.terrain);
+  field('Cultures in this simulation',d.culture);
+  const heading=document.createElement('h3');heading.textContent='Species present';body.append(heading);
+  for(const name of d.residents){
+   const sp=speciesGuide[name],item=document.createElement('article'),pic=document.createElement('img'),link=document.createElement('a'),text=document.createElement('div');
+   item.className='speciesCard';link.href=sp.source;link.setAttribute('aria-label',name+' portrait source, Star Wars Databank');
+   pic.src=sp.image;pic.alt=name+' representative';pic.width=68;pic.height=52;link.append(pic);
+   line(text,name,true);line(text,d.indexed.includes(name)?'Workbook world association':'Simulated port resident');
+   line(text,sp.speech);item.append(link,text);body.append(item);
+  }
+ }else if(page==='Economy'){
+  field('Local economy',d.economy);field('Resource profile',d.resources);
+  for(const [title,inbound] of [['Imports',true],['Exports',false]]){
+   const laneRows=[];
+   routes.forEach((r,k)=>{
+    if((inbound?r.b:r.a)!==i)return;
+    const f=state.flights.find(f=>f.route===k);
+    laneRows.push(goods[k]+' '+(inbound?'from ':'to ')+systems[inbound?r.a:r.b].name+' · '+(f?f.qty+' crates, ETA W'+f.due:'lane idle'));
+   });
+   field(title,laneRows.join('\n')||'No '+(inbound?'inbound':'outbound')+' lane in the simulated network.');
+  }
+ }else if(page==='Security'){
+  field('Government type',d.government);field('Affiliations present',system.factions.map(f=>f[0]+' · '+f[1]).join('\n'));
+  field('Reported port crime rate',d.crime+' incidents per 100 docking calls');
+  field('Banned goods',d.banned);field('Military strength',d.patrol+' patrol craft · '+d.wings+' fighter wings');
+  field('Simulation baseline','Security figures, restrictions and deployments are authored port conditions.');
+ }else{
+  field('Planetary history',d.history);
+  if(system.name!=='Brentaal')source('History reference · Star Wars Databank','https://www.starwars.com/databank/'+system.name.toLowerCase());
+  field('Local watch record',state.logs[i].map(e=>'W'+e.watch+' · '+e.choice).join('\n'));
+ }
+}
+$('dossierTabs').onclick=e=>{
+ const btn=e.target.closest('[data-page]');if(!btn)return;
+ state.dossierPage=btn.dataset.page;save();renderDossier();
+};
+
 function render(){
  const i=state.selected,s=systems[i];
  $('clock').textContent='WATCH '+String(state.watch).padStart(3,'0');$('pause').textContent=state.paused?'Resume':'Pause';
  $('system').textContent=s.name;$('systemID').textContent=s.id.toUpperCase();
  $('port').textContent=s.port||'Orbital freight interchange';
  $('stocks').textContent=state.stock[i]+' crates on hand · '+reserve(i)+' preferred reserve';
- $('factions').replaceChildren(...s.factions.map(f=>{const tag=document.createElement('span');tag.className='faction';tag.textContent=f[0]+' · '+f[1];return tag}));
+ renderDossier();
  nodes.forEach(({g,marker},n)=>{g.setAttribute('aria-pressed',n===i);marker.setAttribute('fill',n===i?'#ffcf75':'#568c99');marker.setAttribute('r',n===i?6:4)});
  spans.forEach((l,k)=>{
   const r=routes[k],selected=r.a===i||r.b===i,busy=state.flights.some(f=>f.route===k);
