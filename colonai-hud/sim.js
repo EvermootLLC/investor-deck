@@ -143,6 +143,34 @@ function complete(i){
  if(a.place==='bank')inform(i,-1);
  assign(i);
 }
+// Agreements start when the live session opens, after the founding history.
+const tradePartners=[
+ {name:'Alderwatch',importing:true,good:0,quantity:6,supply:12,delay:5,period:21,nextDue:533,trust:68},
+ {name:'Slateford',importing:false,good:3,quantity:5,delay:9,period:26,nextDue:535,trust:54},
+ {name:'Copper Hollow',importing:true,good:2,quantity:4,supply:8,delay:0,period:32,nextDue:534,trust:76}
+].map(c=>({...c,history:[],shipment:null}));
+function advanceTrade(){
+ for(const c of tradePartners){
+  if(!c.shipment){
+   const due=c.nextDue;
+   c.shipment={due,eta:due-2+(risk?c.delay:0)};
+  }
+  const d=c.shipment;
+  if(minute<d.eta && minute<d.due+5)continue;
+  const available=Math.min(c.quantity,c.importing?c.supply:stock[c.good]);
+  const arrived=minute>=d.eta && minute<=d.due+5;
+  const delivered=arrived?available:0;
+  const outcome=delivered<c.quantity?'Unfulfilled':minute>d.due?'Late':'On time';
+  stock[c.good]+=c.importing?delivered:-delivered;
+  if(c.importing)c.supply-=delivered;
+  c.trust=clamp(c.trust+(outcome==='On time'?3:outcome==='Late'?-2:-7),0,100);
+  c.history.unshift({due:d.due,minute,delivered,outcome,reason:!arrived?'Flood delay exceeded grace period':delivered<c.quantity?'Insufficient goods at origin':''});
+  c.history.length=Math.min(c.history.length,4);
+  c.nextDue+=c.period;c.shipment=null;
+  if(c.importing)c.supply+=risk?3:7;
+  addRecord('TRADE',c.name+' · '+outcome+' · '+delivered+'/'+c.quantity+' '+stockNames[c.good].toLowerCase()+'.');
+ }
+}
 function tick(){
  minute++;
  water=1.28+.52*Math.sin((minute-482)/17)+.06*Math.sin(minute/4);
@@ -166,6 +194,7 @@ function tick(){
  }
  if(minute%3===0)stock[0]=Math.max(0,stock[0]-2);
  if(minute%7===0)cohesion=clamp(cohesion-(risk?.7:.3),48,96);
+ if(minute>527)advanceTrade();
  forecastRun();
  history.push({stock:stock.slice(),probs:probs.slice(),council:ballots.map((votes,j)=>projectCouncil(j,votes).result),pressure:pressure.slice()});if(history.length>61)history.shift();
 }

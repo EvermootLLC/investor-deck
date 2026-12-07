@@ -71,7 +71,15 @@ function inspectTrade(t){
  $('tradeDialog').showModal();
  $('tradeDialog').scrollTop=0;
 }
+function renderTrade(){
+ const time=m=>'D'+(47+Math.floor(m/1440))+' '+stamp(m%1440);
+ $('externalTrade').innerHTML=tradePartners.map(c=>{
+  const d=c.shipment,dir=c.importing?'Import from':'Export to',h=c.history;
+  return '<article><h3>'+dir+' '+c.name+'</h3><p>'+c.quantity+' '+stockNames[c.good].toLowerCase()+' every '+c.period+' min · Trust '+c.trust+'/100</p><p>Due '+time(c.nextDue)+(d?' · ETA '+time(d.eta):' · Awaiting dispatch')+'</p><p>Grace period 5 min</p>'+h.map(e=>'<div><b>'+e.outcome+'</b> · '+e.delivered+'/'+c.quantity+' delivered · '+time(e.minute)+' (due '+time(e.due)+')'+(e.reason?' · '+e.reason:'')+'</div>').join('')+'</article>';
+ }).join('');
+}
 function refresh(){
+ renderTrade();
  renderMarket();
  $('clock').textContent=stamp();$('day').textContent='DAY '+String(47+Math.floor(minute/1440)).padStart(3,'0');
  const walking=agents.filter(a=>Math.hypot(a.dx-a.x,a.dy-a.y)>.045).length;
