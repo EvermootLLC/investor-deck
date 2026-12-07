@@ -78,7 +78,13 @@ function renderTrade(){
   return '<article><h3>'+dir+' '+c.name+'</h3><p>'+c.quantity+' '+stockNames[c.good].toLowerCase()+' every '+c.period+' min · Trust '+c.trust+'/100</p><p>Due '+time(c.nextDue)+(d?' · ETA '+time(d.eta):' · Awaiting dispatch')+'</p><p>Grace period 5 min</p>'+h.map(e=>'<div><b>'+e.outcome+'</b> · '+e.delivered+'/'+c.quantity+' delivered · '+time(e.minute)+' (due '+time(e.due)+')'+(e.reason?' · '+e.reason:'')+'</div>').join('')+'</article>';
  }).join('');
 }
+$('eventControls').innerHTML=eventTypes.map((e,k)=>'<button class="profileBtn" data-event="'+k+'">'+e.name+'</button>').join('');
+$('eventControls').onclick=e=>{const b=e.target.closest('[data-event]');if(b&&!activeEvent){startEvent(eventTypes[Number(b.dataset.event)]);refresh();}};
 function refresh(){
+ $('eventStatus').textContent=activeEvent?activeEvent.type.name+' until '+stamp(activeEvent.end)+' · '+activeEvent.type.rule:'Calm · next event at '+stamp(nextEvent);
+ for(const b of $('eventControls').children)b.disabled=!!activeEvent;
+ $('eventHistory').textContent=eventHistory.join('\n');
+
  $('enterpriseRows').innerHTML=ventures.map(v=>'<article><strong>'+v.site.name+' · '+(v.progress<3?'Construction '+v.progress+'/3':'Open')+'</strong><p>'+agents[v.owner].name+' · '+v.prior+' → '+v.site.role+'</p><p>'+v.reason+'</p><small>Startup: 6 coins and 6 timber · '+v.batches+' batches sold · '+v.earned+' coins earned</small></article>').join('')||'Settlers are assessing local demand.';
  renderTrade();
  renderMarket();

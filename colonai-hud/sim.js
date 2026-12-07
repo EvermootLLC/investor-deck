@@ -229,6 +229,7 @@ function merchantDeal(i,goal){
   const d=partner.shipment;d.broker=i;d.eta=Math.max(minute+1,d.eta-4);
   addRecord('TRADE',agents[i].name+' brokered '+partner.name+' delivery · ETA '+stamp(d.eta)+'.');return true;
  }
+ if(duringEvent("War"))return false;
  const sell=goal==='Sell surplus',qty=2,price=c.good===2?6:4;
  c.purse??=80;
  if(sell){
@@ -246,14 +247,14 @@ function complete(i){
  const recipe=craftRecipes[a.goal],supplied=!recipe||recipe.input<0||stock[recipe.input]>=recipe.cost;
  if(recipe && supplied){
   if(recipe.input>=0)stock[recipe.input]-=recipe.cost;
-  stock[recipe.out]+=recipe.yield;
+  stock[recipe.out]+=duringEvent('Drought') && a.role.name==='Fisher'?1:recipe.yield;
  }
  const merchantWork=a.role.name==='Merchant' && a.role.goals.some(([g])=>g===a.goal);
  const traded=!merchantWork||merchantDeal(i,a.goal);
  const paidWork=traded && supplied && !motions[a.focus].acts.includes(a.goal)
   && !(a.goal==='Shape tool heads'&&stock[1]<2)
   && !(['Distribute rations','Mill emergency rations'].includes(a.goal)&&stock[3]<3);
- if(a.goal==='Gather barley')stock[3]+=4;
+ if(a.goal==='Gather barley')stock[3]+=duringEvent('Drought')?2:4;
  if(a.goal==='Gather timber'||a.goal==='Restock the timber yard')stock[1]+=3;
  if(a.goal==='Shape tool heads'&&stock[1]>1){stock[2]+=2;stock[1]-=2;addRecord('GAIA',a.name.split(' ')[0]+' forged two tool heads for the fields.');}
  if((a.goal==='Distribute rations'||a.goal==='Mill emergency rations')&&stock[3]>2){stock[0]+=6;stock[3]-=3;}
@@ -272,7 +273,7 @@ function complete(i){
  }
  const v=a.enterprise;
  if(v && a.goal==='Build '+v.site.name && ++v.progress===3)addRecord('GAIA',v.site.name+' opened for business.');
- if(v && a.goal==='Operate '+v.site.name && (v.site.good!==0||stock[3]>=2) && treasury>=3){
+ if(v && v.progress===3 && a.goal==='Operate '+v.site.name && (v.site.good!==0||stock[3]>=2) && treasury>=3){
   if(v.site.good===0)stock[3]-=2;
   stock[v.site.good]+=4;v.batches++;v.earned+=3;
   transferCoins(i,3,'Sale to colony · '+v.site.name);
@@ -294,7 +295,7 @@ function advanceTrade(){
  for(const c of tradePartners){
   if(!c.shipment){
    const due=c.nextDue;
-   c.shipment={due,eta:due-2+(risk?c.delay:0)};
+   c.shipment={due,eta:due-2+(risk?c.delay:0)};delayShipment(c.shipment);
   }
   const d=c.shipment;
   if(minute<d.eta && minute<d.due+5)continue;
@@ -306,16 +307,47 @@ function advanceTrade(){
   if(c.importing)c.supply-=delivered;
   c.trust=clamp(c.trust+(outcome==='On time'?3:outcome==='Late'?-2:-7),0,100);
   if(d.broker!=null && delivered===c.quantity && treasury>=1)transferCoins(d.broker,1,"Commission · Brokered "+c.name+" delivery");
-  c.history.unshift({due:d.due,minute,delivered,outcome,reason:!arrived?'Flood delay exceeded grace period':delivered<c.quantity?'Insufficient goods at origin':''});
+  c.history.unshift({due:d.due,minute,delivered,outcome,reason:!arrived?(d.delayCause||'Flood')+' delay exceeded grace period':delivered<c.quantity?'Insufficient goods at origin':''});
   c.history.length=Math.min(c.history.length,4);
   c.nextDue+=c.period;c.shipment=null;
   if(c.importing)c.supply+=risk?3:7;
   addRecord('TRADE',c.name+' · '+outcome+' · '+delivered+'/'+c.quantity+' '+stockNames[c.good].toLowerCase()+'.');
  }
 }
+const eventTypes=[
+ {name:'Flooding',duration:13,good:0,loss:9,delay:5,rule:'High water delays shipments and spoils stored rations.'},
+ {name:'Drought',duration:22,good:3,loss:5,delay:0,rule:'Dry fields halve barley harvests. River fishing yields at most one ration per shift.'},
+ {name:'War',duration:18,good:2,loss:4,delay:9,rule:'Requisitions consume tools. Border closures delay contracted shipments and suspend merchant spot trades.'},
+ {name:'Storm',duration:12,good:1,loss:7,delay:4,rule:'High winds scatter timber, delay shipments and damage one standing enterprise if available.'}
+];
+let activeEvent=null,eventNumber=0,nextEvent=534;
+const eventHistory=[];
+function delayShipment(shipment){
+ if(activeEvent && shipment.eventId!==activeEvent.id && activeEvent.type.delay){
+  shipment.eta+=activeEvent.type.delay;
+  shipment.eventId=activeEvent.id;shipment.delayCause=activeEvent.type.name;
+ }
+}
+function startEvent(type){
+ if(activeEvent)return;
+ const lost=Math.min(stock[type.good],type.loss);stock[type.good]-=lost;
+ activeEvent={type,id:++eventNumber,end:minute+type.duration};
+ for(const c of tradePartners)if(c.shipment)delayShipment(c.shipment);
+ let note=stamp()+' · '+type.name+' · '+lost+' '+stockNames[type.good].toLowerCase()+' lost.';
+ if(type.name==='Storm'){
+  const v=ventures.find(v=>v.progress===3);
+  if(v){v.progress=2;note+=' '+v.site.name+' damaged; one construction shift needed to reopen.';}
+ }
+ eventHistory.unshift(note);eventHistory.length=Math.min(6,eventHistory.length);
+ addRecord('GAIA',note);nextEvent=activeEvent.end+16;
+}
+function duringEvent(name){return activeEvent?.type.name===name;}
 function tick(){
  minute++;
+ if(activeEvent && minute>=activeEvent.end){addRecord('GAIA',activeEvent.type.name+' ended.');activeEvent=null;}
+ if(minute>=nextEvent)startEvent(eventTypes[eventNumber%eventTypes.length]);
  water=1.28+.52*Math.sin((minute-482)/17)+.06*Math.sin(minute/4);
+ if(duringEvent("Flooding"))water=Math.max(1.65,water);
  const nowRisk=water>=1.42;
  if(nowRisk!==risk||minute===431){risk=nowRisk;bulletin++;const scout=agents.reduce((best,a,i)=>Math.hypot(a.x-.74,a.y-.43)<Math.hypot(agents[best].x-.74,agents[best].y-.43)?i:best,0);inform(scout,-1);priority=scout;addRecord('GAIA',risk?'The river rose above the ford marker.':'Water receded below the ford marker.');}
  if(minute%2===0){

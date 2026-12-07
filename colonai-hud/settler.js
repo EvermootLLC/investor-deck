@@ -29,6 +29,9 @@ const taskEffects={
 };
 const specialSlot={'Reroute via the ridge':1,'Relay the flood warning':2,'Move grain to cover':1,'Mill emergency rations':1,'Restock the timber yard':0};
 function workEffect(goal){
+ if(duringEvent('Drought') && goal==='Gather barley')return ['Harvest','Grain +2','Drought limits this harvest to two grain.'];
+ if(duringEvent('Drought') && roles.find(r=>r.name==='Fisher').goals.some(([g])=>g===goal))return ['Fish','Rations +1','Drought limits this shift to one ration.'];
+ if(duringEvent('War') && ['Sell surplus','Buy supplies'].includes(goal))return ['Wait','Border closed','Spot trades are suspended until the border reopens.'];
  if(goal==='Buy supplies')return ['Buy','Import','Buy two units from a trading partner if goods and treasury funds are available.'];
  if(goal==='Sell surplus')return ['Sell','Export','Sell two surplus grain while reserving the next contracted shipment.'];
  if(goal==='Broker a delivery')return ['Broker','Earlier ETA','Bring a pending shipment forward by up to four minutes.'];
