@@ -23,7 +23,7 @@ function updateProfile(){
  if(profileIndex===null||!register.open)return;
  const i=profileIndex,a=agents[i],forecast=selectedDecision();
  const nextClear=nextTask(i,false)[0],nextFlood=nextTask(i,true)[0];
- $('profileLive').innerHTML=field('Job',a.role.name)+field('Ambition',a.ambition.title)+field('Work goal',a.role.goals[a.ambition.task][0]+' · '+a.ambition.done+' / '+a.ambition.target+' completed')+field('Wealth',a.wealth+' coins')+field('Emotional state',Math.round(a.morale)+'/100 morale · '+(a.morale<50?'Strained':a.morale<72?'Steady':'High spirits'))+field('Current decision',a.goal)+field('Latest memory',a.memory)+field('POE',forecast.summary)+field('Decision policy · next assignment','Personal caution '+a.caution+'/100. With a clear-ford report: '+nextClear+'. With a flood warning: '+nextFlood+'.')+field('Council positions',motions.map((m,j)=>m.issue+': '+m.sides[ballots[j][i]]).join('<br>'));
+ $('profileLive').innerHTML=field('Job',a.role.name)+field('Career choice',a.careerReason)+field('Long-term ambition',a.ambition.title)+field('Ambition background',a.ambitionReason)+field('Work milestones reached',a.ambition.milestones)+field('Current milestone',a.role.goals[a.ambition.task][0]+' · '+a.ambition.done+' / '+a.ambition.target+' completed')+field('Wealth',a.wealth+' coins')+field('Emotional state',Math.round(a.morale)+'/100 morale · '+(a.morale<50?'Strained':a.morale<72?'Steady':'High spirits'))+field('Current decision',a.goal)+field('Latest memory',a.memory)+field('POE',forecast.summary)+field('Decision policy · next assignment','Personal caution '+a.caution+'/100. With a clear-ford report: '+nextClear+'. With a flood warning: '+nextFlood+'.')+field('Council positions',motions.map((m,j)=>m.issue+': '+m.sides[ballots[j][i]]).join('<br>'));
 }
 function openRegister(detail){
  register.showModal();
@@ -97,7 +97,7 @@ function startIdentityEdit(){
    if(el.id==='jobChoice'){draftAgent.role=roles.find(role=>role.name===el.value);loadGoals();if(draftAgent.role===original.role)$('ambitionChoice').value=original.ambition.task;}
    const task=Number($('ambitionChoice').value);
    draftAgent.newCareer=draftAgent.role!==original.role||task!==original.ambition.task;
-   draftAgent.ambition=draftAgent.newCareer?{...original.ambition,title:careerPaths[draftAgent.role.name][task],task,done:0}:original.ambition;
+   draftAgent.ambition=draftAgent.newCareer?{...original.ambition,title:careerPaths[draftAgent.role.name][task],task,done:0,milestones:0}:original.ambition;
   }
   if(el.id==='coinBalance'){identityDraft.wealth=Number(el.value);el.previousElementSibling.value=el.value;}
   if(el.hasAttribute('data-axis')){identityDraft.ocean[Number(el.dataset.axis)]=Number(el.value);el.previousElementSibling.value=el.value;}
@@ -112,7 +112,7 @@ function startIdentityEdit(){
  $('applyIdentity').onclick=()=>{
   const i=profileIndex,p=profiles[i];
   const oldWealth=agents[i].wealth;
-  if(draftAgent.newCareer){original.role=draftAgent.role;original.ambition=draftAgent.ambition;original.newCareer=true;}
+  if(draftAgent.newCareer){if(original.role!==draftAgent.role)original.careerReason='Assigned in the Career editor: '+draftAgent.role.name+'.';original.ambitionReason='Selected in the Career editor.';original.role=draftAgent.role;original.ambition=draftAgent.ambition;original.newCareer=true;}
   agents[i].wealth=identityDraft.wealth;
   p.ocean=identityDraft.ocean.slice();p.values=identityDraft.values.slice();
   recordBallots(ballots.map((votes,j)=>{const next=votes.slice();next[i]=councilSide(i,j,p);return next;}));

@@ -134,7 +134,10 @@ function complete(i){
  }
  if(paidWork && a.ambition && a.goal===a.role.goals[a.ambition.task][0] && a.ambition.done<a.ambition.target){
   a.ambition.done++;
-  if(a.ambition.done===a.ambition.target)addRecord('MYNDSET',a.name+' achieved an ambition: '+a.ambition.title+'.');
+  if(a.ambition.done===a.ambition.target){
+   a.ambition.milestones++;a.ambition.done=0;
+   addRecord('MYNDSET',a.name+' reached work milestone '+a.ambition.milestones+' toward: '+a.ambition.title+'.');
+  }
  }
  if(paidWork){
   if(treasury>=2)transferCoins(i,2,'Wage · '+a.goal);
@@ -203,16 +206,40 @@ for(let i=0;i<24;i++)assign(i);
 while(minute<527)tick();
 
 const careerPaths={
- Carrier:['Become a depot quartermaster','Master the grain route','Become the council courier'],
- Scout:['Become a river surveyor','Map the ridge trails','Become the colony herald'],
- Smith:['Become a master toolsmith','Keep the forge supplied','Equip the field crews'],
- Grower:['Become a master barley grower','Build the winter grain reserve','Master field irrigation'],
- Steward:['Become the colony auditor','Feed every household','Become the harvest assessor'],
- Forester:['Become a master woodcutter','Build a winter timber reserve','Keep the forge burning']
+ Carrier:['Build a depot that can provision the next generation','Establish a dependable trade road between colonies','Earn the trust of every settlement as a courier'],
+ Scout:['Teach future scouts to read the river','Chart a safe passage beyond the ridge','Build a warning network that reaches every household'],
+ Smith:['Found a school for apprentice smiths','Build a forge that can endure lean winters','Make reliable tools accessible to every field crew'],
+ Grower:['Pass on a thriving seed collection','Build a grain commons that survives failed harvests','Bring dependable irrigation to every field'],
+ Steward:['Establish public accounts the colony can trust','Build a lasting guarantee of food for every household','Teach future stewards to anticipate failed harvests'],
+ Forester:['Pass a healthy working forest to the next generation','Secure winter fuel for every household','Build a sustainable partnership between woodland and forge']
 };
+// Founding work records precede the settlers choosing their continuing vocations.
+const vocations=[
+ [['Loyalty','Independence'],[0,.4,.9,.3,-.2]],
+ [['Discovery','Independence'],[1,.1,.2,-.1,-.8]],
+ [['Mastery','Tradition'],[.5,1,-.5,0,-.1]],
+ [['Stewardship','Security'],[-.3,.6,-.4,.8,.3]],
+ [['Fairness','Loyalty'],[-.2,.8,.6,.7,.4]],
+ [['Stewardship','Tradition'],[.3,.2,-1,.2,-.5]]
+];
+const aspirationPatterns=[
+ {types:['Sage','Creator','Magician','Ruler'],weights:[.5,1,.2,.1,-.1]},
+ {types:['Explorer','Rebel','Hero','Innocent'],weights:[1,.2,-.3,-.4,.4]},
+ {types:['Caregiver','Lover','Everyperson','Jester'],weights:[.1,.2,.8,1,.2]}
+];
+function traitFit(profile,weights){return weights.reduce((sum,w,k)=>sum+w*(profile.ocean[k]-50)/50,0);}
+function favorite(scores){return scores.indexOf(Math.max(...scores));}
 for(const [i,a] of agents.entries()){
- const profile=profiles[i],task=(profile.ocean[0]+profile.ocean[2]+i)%3;
- a.ambition={title:careerPaths[a.role.name][task],task,target:3+Math.floor(profile.ocean[1]/20),done:0};
+ const p=profiles[i];
+ const job=favorite(vocations.map(([values,weights])=>traitFit(p,weights)+p.values.reduce((n,v,k)=>n+(values.includes(v)?(k===0?1.4:1):0),0)));
+ a.role=roles[job];
+ const task=favorite(aspirationPatterns.map(({types,weights})=>traitFit(p,weights)+(types.includes(p.archetypes[0])?1.9:0)+(types.includes(p.archetypes[1])?.8:0)));
+ const aligned=p.values.filter(v=>vocations[job][0].includes(v));
+ a.careerReason='Chose '+a.role.name+' after weighing personality fit across six jobs'+(aligned.length?' and the values '+aligned.join(' and '):'')+'.';
+ a.ambitionReason=p.archetypes[0]+' primary, '+p.archetypes[1]+' shadow, and OCEAN scores shaped this preference.';
+ a.ambition={title:careerPaths[a.role.name][task],task,target:3+Math.floor(p.ocean[1]/20),done:0,milestones:0};
+ a.newCareer=true;
 }
-
 recordBallots(ballots.map((votes,j)=>votes.map((_,i)=>councilSide(i,j,profiles[i]))));
+
+for(const [i] of agents.entries())assign(i);
