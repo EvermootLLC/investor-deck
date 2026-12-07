@@ -7,12 +7,6 @@ function surface(canvas){
 }
 function stroke(ctx,points,color,width=1){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
 function dot(ctx,x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
-function seal(){
- const ctx=$('seal').getContext('2d');ctx.clearRect(0,0,90,90);ctx.strokeStyle='#bd9b62';ctx.lineWidth=1.7;
- function limb(x,y,a,l,d){const xx=x+Math.cos(a)*l,yy=y+Math.sin(a)*l;stroke(ctx,[[x,y],[xx,yy]],'#d6bc83',d*.65);if(d>1){limb(xx,yy,a-.50,l*.71,d-1);limb(xx,yy,a+.52,l*.71,d-1);}}
- limb(45,61,-Math.PI/2,17,5);for(const sign of [-1,1]){limb(45,57,-Math.PI/2+sign*.80,16,4);limb(45,59,Math.PI/2+sign*.78,8,3);}
- ctx.beginPath();ctx.arc(45,43,36,.52,Math.PI*2+.40);ctx.strokeStyle='#a48b59';ctx.lineWidth=1.3;ctx.stroke();
-}
 let land=null,landW=0,landH=0;
 function river(y){return .79+.054*Math.sin(y*6.6+.3)-.11*Math.exp(-((y-.57)**2)/.035);}
 function terrain(canvas,w,h){

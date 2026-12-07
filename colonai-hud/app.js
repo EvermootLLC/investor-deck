@@ -42,6 +42,6 @@ function frame(now){
  if(running&&now-lastDraw>33&&!document.hidden){drawMap(elapsed,phase);globe(elapsed);drawTree(elapsed);lastDraw=now;}
  requestAnimationFrame(frame);
 }
-buildPanels();seal();refresh();controls();
+buildPanels();refresh();controls();
 new ResizeObserver(()=>{paintPlots();drawMap(elapsed,phase);globe(elapsed);drawTree(elapsed);}).observe(document.querySelector('.board'));
 requestAnimationFrame(frame);
