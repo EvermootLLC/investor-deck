@@ -33,9 +33,9 @@ function inform(i,from){
  a.report=bulletin;a.knowsFlood=risk;a.memory=(from<0?'Observed at the bank':agents[from].name.split(' ')[0]+' reported')+(risk?' rising water.':' a clear crossing.');
  if(from>=0){cohesion=clamp(cohesion+.22,48,96);addRecord('MOIRAI',agents[from].name.split(' ')[0]+' told '+a.name.split(' ')[0]+(risk?' the river is rising.':' the crossing is clear.'));}
 }
-function nextTask(i,belief){
- const a=agents[i],seq=a.seq+1,choice=a.role.goals[a.seq%3];let [goal,place]=choice;
- if(a.ambition && a.ambition.done<a.ambition.target && seq%3===0){[goal,place]=a.role.goals[a.ambition.task];}
+function nextTask(i,belief,a=agents[i],side=ballots[a.focus]?.[i]){
+ const seq=a.seq+1,choice=a.role.goals[a.seq%3];let [goal,place]=choice;
+ if(a.ambition && a.ambition.done<a.ambition.target && (a.newCareer || seq%3===0)){[goal,place]=a.role.goals[a.ambition.task];}
  if(a.role.name==='Steward' && stock[0]<230){goal='Mill emergency rations';place='store';}
  if(a.role.name==='Forester' && stock[1]<75){goal='Restock the timber yard';place='grove';}
  if(belief && a.caution>=55 && seq%3!==0){
@@ -44,7 +44,7 @@ function nextTask(i,belief){
   if(a.role.name==='Grower'){goal='Move grain to cover';place='store';}
  }
  if(ballots.length && (seq+i)%7===0){
-  goal=motions[a.focus].acts[ballots[a.focus][i]];place='hall';
+  goal=motions[a.focus].acts[side];place='hall';
  }
  return [goal,place];
 }
@@ -54,6 +54,7 @@ function assign(i){
  if(relay&&relay.minute===minute&&relay.to===i&&relay.after===undefined){
   relay.without=nextTask(i,relay.oldBelief)[0];relay.after=goal;
  }
+ a.newCareer=false;
  a.seq++;
  a.goal=goal;a.place=place;[a.dx,a.dy]=places[place];
  a.workMinutes=0;
@@ -184,3 +185,5 @@ for(const [i,a] of agents.entries()){
  const profile=profiles[i],task=(profile.ocean[0]+profile.ocean[2]+i)%3;
  a.ambition={title:careerPaths[a.role.name][task],task,target:3+Math.floor(profile.ocean[1]/20),done:0};
 }
+
+recordBallots(ballots.map((votes,j)=>votes.map((_,i)=>councilSide(i,j,profiles[i]))));
