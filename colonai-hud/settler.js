@@ -82,19 +82,14 @@ function drawWorkTree(c,w,h,decision,t){
  });
  dot(c,x1,h/2,3,'#e1c189');
 }
-// Drawing and hit testing share these slightly separated screen positions.
+// Draw and pick each settler at the same interpolated simulation position.
+// Nearby selection handles overlapping markers without moving them apart.
 function settlePins(w,h,blend){
- const pins=agents.map((a,i)=>{const x=((a.px??a.x)*(1-blend)+a.x*blend)*w,y=((a.py??a.y)*(1-blend)+a.y*blend)*h;return {i,x,y,originX:x,originY:y};});
- const spacing=18;
- for(let pass=0;pass<8;pass++){
-  for(let i=0;i<pins.length;i++)for(let j=i+1;j<pins.length;j++){
-   const a=pins[i],b=pins[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
-   if(d>=spacing)continue;
-   const push=(spacing-d)*.5,ux=d?dx/d:1,uy=d?dy/d:0;
-   a.x-=ux*push;a.y-=uy*push;b.x+=ux*push;b.y+=uy*push;
-  }
- }
- pins.forEach(p=>{p.x=clamp(p.x,9,w-9);p.y=clamp(p.y,11,h-10);});return pins;
+ return agents.map((a,i)=>({
+  i,
+  x:((a.px??a.x)*(1-blend)+a.x*blend)*w,
+  y:((a.py??a.y)*(1-blend)+a.y*blend)*h
+ }));
 }
 function drawSettlers(c,w,h,t,blend){
  mapPins=settlePins(w,h,blend);
@@ -102,7 +97,6 @@ function drawSettlers(c,w,h,t,blend){
  c.setLineDash([3,4]);stroke(c,[[focus.x,focus.y],[a.dx*w,a.dy*h]],'#b4dec9a0',1.2);c.setLineDash([]);
  const ordered=mapPins.filter(p=>p.i!==selected).concat(focus);
  for(const p of ordered){
-  if(Math.hypot(p.x-p.originX,p.y-p.originY)>6)stroke(c,[[p.originX,p.originY],[p.x,p.y]],'#c2b3946b',1);
   const on=p.i===selected;
   c.save();c.translate(p.x,p.y);
   if(on){c.beginPath();c.arc(0,0,10+.6*Math.sin(t*2),0,2*Math.PI);c.strokeStyle='#a8eed4';c.lineWidth=2;c.stroke();}

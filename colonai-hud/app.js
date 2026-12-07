@@ -44,7 +44,7 @@ mapCanvas.addEventListener('pointerdown',e=>{
  if(!e.isPrimary||e.button!==0)return;
  const rect=mapCanvas.getBoundingClientRect();
  const hits=mapPins.map(p=>({i:p.i,d:Math.hypot(e.clientX-rect.left-p.x,e.clientY-rect.top-p.y)}))
-  .filter(p=>p.d<=23).sort((a,b)=>a.d-b.d).map(p=>p.i);
+  .filter(p=>p.d<=23).sort((a,b)=>a.d-b.d || Number(b.i===selected)-Number(a.i===selected) || b.i-a.i).map(p=>p.i);
  pointerOrigin={id:e.pointerId,x:e.clientX,y:e.clientY,hits};
 });
 mapCanvas.addEventListener('pointercancel',()=>pointerOrigin=null);
