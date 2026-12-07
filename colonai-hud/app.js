@@ -69,7 +69,7 @@ mapCanvas.addEventListener('pointerup',e=>{
 let elapsed=0,prev=performance.now(),lastDraw=-1;
 function frame(now){
  const dt=clamp((now-prev)/1000,0,.12);prev=now;
- if(running&&!document.hidden){elapsed+=dt*speed;phase+=dt*speed/1.15;while(phase>=1){phase-=1;tick();refresh();}}
+ if(running&&!identityDraft&&!document.hidden){elapsed+=dt*speed;phase+=dt*speed/1.15;while(phase>=1){phase-=1;tick();refresh();}}
  if(running&&now-lastDraw>33&&!document.hidden){drawMap(elapsed,phase);drawTree(elapsed);lastDraw=now;}
  requestAnimationFrame(frame);
 }

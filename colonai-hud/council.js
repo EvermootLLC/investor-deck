@@ -59,6 +59,7 @@ function projectCouncil(j,votes){
 }
 function initCouncil(){
  assignFoundingPopulation(agents);
+ profiles.push(...agents.map(makeProfile));
  for(const [i,a] of agents.entries()){
   a.creed=creeds[(i+Math.floor(i/5))%3];
   a.temper=Array.from({length:5},()=>random()*2-1);a.morale=49+Math.round(random()*37);a.equity=3+Math.round(random()*18);a.focus=i%5;a.lastDecision=minute;
@@ -70,10 +71,11 @@ function councilTick(){
  for(const [i,a] of agents.entries()){
   if(minute%3===i%3){const nearHall=a.place==='hall',strain=a.knowsFlood?1:0;
    a.morale=clamp(a.morale+(nearHall?1.2:0)+(stock[0]>210?.35:-.75)-strain*.45+(random()-.5)*2.8,23,96);}
-  const surplus=clamp((stock[3]-100)/95,-1,1),shortage=clamp((52-stock[2])/45,-1,1);
-  const shifts=[(a.morale-65)/65, surplus*.50,(14-a.equity)/24,(67-a.morale)/24+(a.knowsFlood?-.23:.1),shortage*.58+(a.role.name==='Smith'?.24:0)];
-  motions.forEach((m,j)=>votes[j][i]=a.temper[j]+shifts[j]+.17*Math.sin((minute+i*3+j*11)/14)>=0?0:1);
+  motions.forEach((_,j)=>votes[j][i]=councilSide(i,j,profiles[i]));
  }
+ recordBallots(votes);
+}
+function recordBallots(votes){
  votes.forEach((vote,j)=>{
   if(!ballots[j])return;
   const changed=agents.flatMap((_,i)=>vote[i]!==ballots[j][i]?[i]:[]);
