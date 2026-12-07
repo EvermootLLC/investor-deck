@@ -1,10 +1,26 @@
 'use strict';
 const races=['Human','Elf','Orc','Dwarf','Goblin'];
 const cultures=['Reedbank','High Fell','Ashwick','Westmere'];
-const foundingFaiths=[
- ...Array(8).fill('River Rite'), ...Array(6).fill('Ember Vow'),
- ...Array(5).fill('Grove Faith'), ...Array(5).fill('Unaffiliated')
-];
+const faiths=['River Rite','Ember Vow','Grove Faith','Unaffiliated'];
+function assignFoundingPopulation(settlers){
+ let seed=8376;
+ function draw(){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  return seed/4294967296;
+ }
+ function pick(values){return values[Math.floor(draw()*values.length)];}
+ const households=new Map();
+ for(const settler of settlers){
+  const surname=settler.name.split(' ').pop();
+  if(!households.has(surname)){
+   households.set(surname,{race:pick(races),culture:pick(cultures),faith:pick(faiths)});
+  }
+  const home=households.get(surname);
+  settler.race=draw()<.18?pick(races):home.race;
+  settler.culture=draw()<.28?pick(cultures):home.culture;
+  settler.faith=draw()<.38?pick(faiths):home.faith;
+ }
+}
 const creeds=['Common Hearth','Free Charter','Old Covenant'];
 const motions=[
  {name:'Race',issue:'Council seats',sides:['Ancestry seats','Open ballot'],acts:['Petition for reserved seats','Petition for an open ballot']},
@@ -42,9 +58,9 @@ function projectCouncil(j,votes){
  return {countA,opposed,paths,result};
 }
 function initCouncil(){
+ assignFoundingPopulation(agents);
  for(const [i,a] of agents.entries()){
-  a.race=races[(i*7+Math.floor(i/5))%5];a.culture=cultures[(i+Math.floor(i/3))%4];a.creed=creeds[(i+Math.floor(i/5))%3];
-  a.faith=foundingFaiths[(i*7)%foundingFaiths.length];
+  a.creed=creeds[(i+Math.floor(i/5))%3];
   a.temper=Array.from({length:5},()=>random()*2-1);a.morale=49+Math.round(random()*37);a.equity=3+Math.round(random()*18);a.focus=i%5;a.lastDecision=minute;
  }
  councilTick();
