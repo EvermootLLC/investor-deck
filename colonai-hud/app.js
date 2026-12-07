@@ -188,7 +188,8 @@ function frame(now){
  if(running&&now-lastDraw>33&&!document.hidden){drawMap(elapsed,phase);drawTree(elapsed);lastDraw=now;}
  requestAnimationFrame(frame);
 }
-buildPanels();refresh();controls();
+try{restoreEverhome()}catch(error){console.warn("Unable to restore Everhome",error)}
+buildPanels();refresh();controls();renderNearby();
 new ResizeObserver(()=>{paintPlots();drawMap(elapsed,phase);drawTree(elapsed);}).observe(document.querySelector('.board'));
 requestAnimationFrame(frame);
 
