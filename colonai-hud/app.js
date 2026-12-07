@@ -29,7 +29,14 @@ $('relays').onclick=e=>{
  const button=e.target.closest('[data-recipient]');if(!button)return;
  selectSettler(Number(button.dataset.recipient));$('mapCard').scrollIntoView({block:'center'});
 };
+function renderMarket(){
+ const e=lastMarketFlip;
+ $('marketTreasury').textContent=treasury+' treasury coins';
+ $('marketFlip').innerHTML=e?'<strong>Latest Tool budget flip · '+e.time+'</strong><p>'+e.name+' · '+e.item+' · '+e.old+' → '+e.balance+' coins</p><p>'+motions[4].sides[e.from]+' → '+motions[4].sides[e.to]+'</p><p>Council (buy : save) · '+e.before.countA+' : '+(agents.length-e.before.countA)+' → '+e.after.countA+' : '+(agents.length-e.after.countA)+'</p>'+councilScenarios[4].labels.map((label,k)=>'<span>'+label+' '+e.before.result[k]+'% → '+e.after.result[k]+'%</span>').join(' '):'Awaiting a wealth-driven vote change.';
+ $('marketLog').innerHTML=transactions.slice(0,10).map(t=>'<li><small>'+t.time+'</small> <b>'+t.name+'</b> · '+t.item+'<br>'+ (t.amount>0?'+':'')+t.amount+' coins · balance '+t.old+' → '+t.balance+(t.from!==t.to?' · Vote flipped':'')+'</li>').join('');
+}
 function refresh(){
+ renderMarket();
  $('clock').textContent=stamp();$('day').textContent='DAY '+String(47+Math.floor(minute/1440)).padStart(3,'0');
  const walking=agents.filter(a=>Math.hypot(a.dx-a.x,a.dy-a.y)>.045).length;
  $('working').textContent=walking+' en route';$('food').textContent=stock[0];$('cohesion').textContent=Math.round(cohesion)+' / 100';$('coBar').style.width=cohesion+'%';

@@ -59,8 +59,27 @@ function assign(i){
  a.legDistance=Math.hypot(a.dx-a.x,a.dy-a.y);
  addDecision(i,goal);
 }
+let treasury=180;
+const transactions=[];
+let lastMarketFlip=null;
+function transferCoins(i,amount,item){
+ const a=agents[i],old=a.wealth;
+ const sides=ballots[4].slice();
+ sides[i]=councilSide(i,4,profiles[i],old);
+ const before=projectCouncil(4,sides),from=sides[i];
+ a.wealth+=amount;treasury-=amount;
+ const next=ballots.map((row,j)=>{const copy=row.slice();copy[i]=councilSide(i,j,profiles[i]);return copy;});
+ recordBallots(next);
+ const to=next[4][i],after=projectCouncil(4,next[4]);
+ const entry={time:stamp(),name:a.name,amount,item,old,balance:a.wealth,from,to,before,after};
+ transactions.unshift(entry);transactions.length=Math.min(transactions.length,40);
+ if(from!==to)lastMarketFlip=entry;
+}
 function complete(i){
  const a=agents[i];
+ const paidWork=!motions[a.focus].acts.includes(a.goal)
+  && !(a.goal==='Shape tool heads'&&stock[1]<2)
+  && !(['Distribute rations','Mill emergency rations'].includes(a.goal)&&stock[3]<3);
  if(a.goal==='Gather barley')stock[3]+=4;
  if(a.goal==='Gather timber'||a.goal==='Restock the timber yard')stock[1]+=3;
  if(a.goal==='Shape tool heads'&&stock[1]>1){stock[2]+=2;stock[1]-=2;addRecord('GAIA',a.name.split(' ')[0]+' forged two tool heads for the fields.');}
@@ -70,6 +89,16 @@ function complete(i){
  if(a.place==='hall' && motions[a.focus].acts.includes(a.goal)){
   a.memory='At council I chose to '+a.goal.toLowerCase()+'.';
   addRecord('MOIRAI',a.name+' · '+a.goal.toLowerCase()+'.');
+ }
+ if(paidWork){
+  if(treasury>=2)transferCoins(i,2,'Wage · '+a.goal);
+  a.shiftsWorked=(a.shiftsWorked||0)+1;
+  const fuel=(a.shiftsWorked+i)%3===0;
+  const good=fuel?1:0,price=fuel?3:1;
+  if(stock[good]>0 && a.wealth>=price){
+   stock[good]--;
+   transferCoins(i,-price,fuel?'Bought firewood':'Bought a ration');
+  }
  }
  if(a.place==='bank')inform(i,-1);
  assign(i);
