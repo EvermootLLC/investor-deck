@@ -143,3 +143,27 @@ function positionContacts(){
   marker.g.classList.toggle('booked',!!job);
  });
 }
+// Scenario-authored MYNDSET inputs. Both tactics fit the current flight clearance.
+const captainTraits=[
+ ['Explorer','Autonomy',33,76],['Guardian','Crew safety',76,86],['Builder','Precision',78,62],
+ ['Seeker','Opportunity',38,70],['Creator','Adaptability',48,74],['Caregiver','Reliability',74,84],
+ ['Guardian','Service',82,91],['Explorer','Initiative',40,78],['Guardian','Crew safety',86,81],
+ ['Provider','Reliability',65,76],['Caregiver','Service',62,88]
+];
+function captainAssessment(k,qty,item,docked,flight,localOrder){
+ const [archetype,value,caution,duty]=captainTraits[k];
+ const ion=!!flight&&interference()===k,held=flight?.held;
+ const fragile=/medical|coaxium/.test(item);
+ let actions,condition;
+ if(docked){actions=['Verify seals before handoff','Release on the manifest'];condition='Berth secured; receiver ready for handoff.'}
+ else if(held){actions=['Repeat approach checks while holding','Monitor clearance in the holding lane'];condition='Berth occupied; approach clearance pending.'}
+ else if(flight||localOrder){actions=localOrder?['Verify the platform beacon','Prioritize the prepaid delivery']:['Cross-check navigation fixes','Prioritize the scheduled arrival'];condition=localOrder?'Local platform approach; cover order prepaid.':ion?'Ion interference on the assigned lane.':'Assigned corridor clear.'}
+ else{actions=['Run preflight diagnostics','Monitor the dispatch channel'];condition='No active consignment; awaiting orders.'}
+ const risk=(ion?18:0)+(held?10:0)+(fragile&&qty?10:0);
+ const clamp=n=>Math.min(97,Math.max(8,Math.round(n)));
+ const p=clamp(66+(caution-50)*.32+risk*.25);
+ const q=clamp(69+(duty-60)*.24-risk*.65-(qty>=3?3:0)+(localOrder?7:0));
+ const first=p>=q;
+ return {identity:archetype+' · '+value+' · Caution '+caution+' · Duty '+duty,condition,
+ action:actions[first?0:1],other:actions[first?1:0],p:first?p:q,q:first?q:p};
+}

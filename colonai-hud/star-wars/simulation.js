@@ -30,26 +30,8 @@ function interference(){
  return state.watch%7<3?(cycle*3+1)%routes.length:-1;
 }
 let tracked=null;
-function selectContact(id){
- state.tracked=id;save();render();
-}
-$('contact').onchange=e=>selectContact(Number(e.target.value));
-$('followPort').onclick=()=>{if(tracked){state.selected=routes[tracked.route].b;save();render();$('system').scrollIntoView({block:'center'});}};
+$('followPort').onclick=()=>{const k=state.mapHull??charter;state.selected=k===fleet.length?10:routes[k].b;save();render();$('system').scrollIntoView({block:'center'})};
 function renderInstruments(){
- const options=state.flights.map(f=>new Option(callsign(f),f.id));
- $('contact').replaceChildren(...options);
- tracked=state.flights.find(f=>f.id===state.tracked)||state.flights.find(f=>routes[f.route].a===state.selected||routes[f.route].b===state.selected)||state.flights[0];
- $('contact').disabled=!tracked;$('followPort').hidden=!tracked;
- if(tracked)$('contact').value=tracked.id;
- const r=tracked&&routes[tracked.route];
- const hull=tracked&&fleet[tracked.route];
- $('shipHull').replaceChildren();
- if(hull)$('shipHull').append(svg('path',{d:hull[5]}),svg('path',{d:'M0 -8v17m-4-11h8',stroke:'#f3c778'}));
- $('shipBio').textContent=hull?hull[0]+' · '+hull[1]+' · '+hull[2]+' · Capt. '+hull[3]+'. '+hull[4]:'';
-
- $('flightPath').textContent=r?systems[r.a].name+' → '+systems[r.b].name:'No active contacts';
- $('manifest').textContent=r?tracked.qty+' crates · '+goods[tracked.route]:'Awaiting the next dispatch';
- $('arrival').textContent=r?'ETA W'+tracked.due:'';
  $('contactCount').textContent=state.flights.length+' transponders';
  const held=state.flights.filter(f=>f.held).length;
  $('clearanceCount').textContent=held+' holding';
@@ -64,16 +46,19 @@ function renderInstruments(){
  $('comms').replaceChildren(...(state.messages||[]).slice(0,4).map(m=>{
   const row=document.createElement('button'),tag=document.createElement('b'),message=document.createElement('span'),watch=document.createElement('time'),r=routes[m.route];
   row.className='commsRow';tag.textContent=m.type;message.textContent=callsign(m)+' · '+systems[r.a].name+' → '+systems[r.b].name;watch.textContent='W'+m.watch;
-  row.append(tag,message,watch);row.onclick=()=>{state.selected=r.b;selectContact(m.id)};return row;
+  row.append(tag,message,watch);row.onclick=()=>{state.selected=r.b;selectMapShip(m.route)};return row;
  }));
  if(!$('comms').childElementCount)$('comms').textContent='Listening for the next dispatch…';
  updateScope();document.body.classList.toggle('halted',state.paused||document.hidden);
 }
 function updateScope(){
- const fraction=tracked?flightProgress(tracked):0,pct=Math.floor(fraction*100);
+ const k=state.mapHull??charter,j=state.coverJob;
+ const delivered=k===fleet.length?j?.delivered:k===charter&&j?j.arrived:!tracked&&state.messages?.some(m=>m.route===k&&m.type==='DOCKED');
+ const fraction=delivered?1:k===fleet.length?(j?Math.min(.98,Math.max(0,state.watch+subWatch-j.coverDue+1)):0):tracked?flightProgress(tracked):0;
+ const pct=Math.floor(fraction*100);
  $('sweepProgress').setAttribute('stroke-dasharray',pct+' '+(100-pct));
- $('passagePct').textContent=pct+'% transit';$('passageFill').style.width=pct+'%';
- $('stage').textContent=!tracked?'Standby':tracked.held?'Approach hold':fraction>.72?'Final approach':fraction<.18?'Departing port':'In hyperspace';
+ $('stage').textContent=delivered?'Docked':k===fleet.length&&j?'Local approach · '+pct+'%':!tracked?'Standby':tracked.held?'Approach hold':'Transit · '+pct+'%';
+
 }
 
 function dispatch(i){
@@ -177,14 +162,20 @@ function renderFlightDeck(){
  const qty=pair?.qty??f?.qty??(docked?report.qty:0);
  const eta=pair?.eta??f?.due??report?.watch;
  const destination=local?'Cloud City':systems[routes[k].b].name;
- const decision=docked?'Release cargo to the receiver at '+destination+'.':local?(j?'Carry the prepaid cover order to Cloud City.':'Stand by for a local cover order.'):f?.held?'Hold at the approach fix until berth clearance.':f?'Proceed to '+destination+' with the assigned consignment.':'Await dispatch.';
+ tracked=k===charter&&j?state.flights.find(v=>v.id===j.snapshot.id):f;
+ const item=local?'supply crates':goods[k];
+ const cargo=qty?qty+' '+item:'Empty hold';
+ const briefing=captainAssessment(k,qty,item,docked,tracked,local&&j&&!j.delivered);
+ $('shipHull').replaceChildren(svg('path',{d:h[5]}));
+ $('captain').textContent='Capt. '+h[3]+' ›';
+ $('identity').textContent=briefing.identity;
+ $('evidence').textContent=cargo+' · '+briefing.condition;
+ $('chosen').textContent=briefing.action;$('alternative').textContent=briefing.other;
+ $('pChosen').textContent=briefing.p+'%';$('pAlt').textContent=briefing.q+'%';
  const choices=new Set([k,...state.flights.map(f=>f.route),charter,fleet.length]);
  $('deckPicker').replaceChildren(...Array.from(choices,n=>new Option((fleet[n]||localHull)[0],n)));$('deckPicker').value=k;
- $('deckFields').replaceChildren();
- for(const [label,value] of [['Captain',h[3]],['Destination',destination],['Cargo',qty?qty+' · '+(local?'supply crates':goods[k]):'Empty'],['ETA',eta==null?'Unscheduled':'W'+eta+(docked?' · docked':'')]]){
-  const cell=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;cell.append(dt,dd);$('deckFields').append(cell);
- }
- $('deckDecision').textContent=decision;
+ $('deckFields').textContent=destination+' · '+cargo+' · '+(eta==null?'Unscheduled':'ETA W'+eta);
+ $('deckDecision').textContent=briefing.action;
  spans.forEach((p,i)=>p.classList.toggle('focusLane',i===k));
  $('localLane').classList.toggle('focusLane',local);
 }
@@ -342,7 +333,7 @@ $('applyDelay').onclick=applyCharterDelay;
 $('caseStep').onclick=advanceCase;
 $('registryHull').replaceChildren(...[...fleet,localHull].map((h,k)=>new Option(h[0],k)));
 $('registryHull').onchange=inspectShip;
-$('inspectHull').onclick=()=>{$('registryHull').value=tracked?.route??charter;inspectShip();$('registry').showModal()};
+$('captain').onclick=()=>{const brief=$('captainBrief');brief.hidden=!brief.hidden;$('captain').setAttribute('aria-expanded',String(!brief.hidden));if(!brief.hidden)brief.scrollIntoView({block:'nearest'})};
 $('closeRegistry').onclick=()=>$('registry').close();
 $('step').onclick=advance;
 $('pause').onclick=()=>{state.paused=!state.paused;watchBegan=performance.now()-subWatch*frameLength;save();render()};
