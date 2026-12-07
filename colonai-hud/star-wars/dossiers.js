@@ -143,7 +143,7 @@ const planetaryGuide = {
     "crime": 7,
     "patrol": 7,
     "wings": 2,
-    "history": "Duro is the Core World associated with the Duros. In this simulation its orbital stations share a freight registry.",
+    "history": "Duro is the homeworld of the Duros.",
     "terrain": "Environment unspecified here",
     "body": "Planet",
     "indexed": [
@@ -163,7 +163,7 @@ const planetaryGuide = {
     "crime": 6,
     "patrol": 9,
     "wings": 2,
-    "history": "The workbook places this system at a junction of two trade corridors. In this simulation their carriers founded a common customs exchange.",
+    "history": "Brentaal links the Perlemian Trade Route and the Hydian Way.",
     "terrain": "Orbital trade junction",
     "body": "System",
     "indexed": []
