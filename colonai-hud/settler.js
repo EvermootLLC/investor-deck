@@ -29,6 +29,8 @@ const taskEffects={
 };
 const specialSlot={'Reroute via the ridge':1,'Relay the flood warning':2,'Move grain to cover':1,'Mill emergency rations':1,'Restock the timber yard':0};
 function workEffect(goal){
+ if(goal.startsWith('Build '))return ['Build','Construction','Finish one of three construction shifts.'];
+ if(goal.startsWith('Operate '))return ['Produce','Wholesale','Sell four units to colony stores if inputs and treasury funds are available.'];
  if(goal==='Shape tool heads' && stock[1]<2)return ['Forge','No timber','Insufficient timber to forge tools.'];
  if((goal==='Distribute rations'||goal==='Mill emergency rations') && stock[3]<3)return [taskEffects[goal][0],'No grain','Insufficient grain to produce rations.'];
  return taskEffects[goal];

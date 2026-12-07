@@ -50,7 +50,7 @@ function inspectTrade(t){
  const r=t.reason,sides=motions[4].sides;
  $('tradeName').textContent=t.name+' · '+t.time;
  $('tradeDetails').innerHTML='<h3>'+t.item+'</h3><p>Balance '+t.old+' → '+t.balance+' coins</p>'+
- (r?'<p>Hunger '+Math.round(r.hunger)+'/100 · Need for warmth '+Math.round(r.cold)+'/100</p><p>Preferred reserve '+r.reserve+' coins, based on conscientiousness '+r.conscientiousness+', neuroticism '+r.neuroticism+(r.security?' and the Security value':'')+'.</p><p>Each purchase weighs the need against its price and any shortfall below the reserve. Saving gains priority when reserves are low.</p><table><tr><th>Choice</th><th>Price</th><th>Priority</th></tr>'+r.options.map((o,k)=>'<tr><td>'+o.label+(k===r.choice?' · chosen':'')+'</td><td>'+(o.price??0)+'</td><td>'+(o.blocked||o.score.toFixed(1))+'</td></tr>').join('')+'</table>':'<p>The treasury paid 2 coins for completing this assignment.</p>')+
+ (r?'<p>Hunger '+Math.round(r.hunger)+'/100 · Need for warmth '+Math.round(r.cold)+'/100</p><p>Preferred reserve '+r.reserve+' coins, based on conscientiousness '+r.conscientiousness+', neuroticism '+r.neuroticism+(r.security?' and the Security value':'')+'.</p><p>Each purchase weighs the need against its price and any shortfall below the reserve. Saving gains priority when reserves are low.</p><table><tr><th>Choice</th><th>Price</th><th>Priority</th></tr>'+r.options.map((o,k)=>'<tr><td>'+o.label+(k===r.choice?' · chosen':'')+'</td><td>'+(o.price??0)+'</td><td>'+(o.blocked||o.score.toFixed(1))+'</td></tr>').join('')+'</table>':(t.item.startsWith('Investment')?'<p>The founder paid six coins to establish the site.</p>':t.item.startsWith('Sale to colony')?'<p>The colony paid three coins for a batch of four goods.</p>':'<p>The treasury paid 2 coins for completing this assignment.</p>'))+
  '<h3>Tool budget</h3><p>'+sides[t.from]+' → '+sides[t.to]+'</p><p>Council (buy : save) · '+t.before.countA+':'+(agents.length-t.before.countA)+' → '+t.after.countA+':'+(agents.length-t.after.countA)+'</p>'+councilScenarios[4].labels.map((s,k)=>'<p>'+s+' · '+t.before.result[k]+'% → '+t.after.result[k]+'%</p>').join('');
  if(t.opposite){
   const controls=document.createElement('section');
@@ -79,6 +79,7 @@ function renderTrade(){
  }).join('');
 }
 function refresh(){
+ $('enterpriseRows').innerHTML=ventures.map(v=>'<article><strong>'+v.site.name+' · '+(v.progress<3?'Construction '+v.progress+'/3':'Open')+'</strong><p>'+agents[v.owner].name+' · '+v.prior+' → '+v.site.role+'</p><p>'+v.reason+'</p><small>Startup: 6 coins and 6 timber · '+v.batches+' batches sold · '+v.earned+' coins earned</small></article>').join('')||'Settlers are assessing local demand.';
  renderTrade();
  renderMarket();
  $('clock').textContent=stamp();$('day').textContent='DAY '+String(47+Math.floor(minute/1440)).padStart(3,'0');

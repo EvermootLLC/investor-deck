@@ -33,6 +33,37 @@ function inform(i,from){
  a.report=bulletin;a.knowsFlood=risk;a.memory=(from<0?'Observed at the bank':agents[from].name.split(' ')[0]+' reported')+(risk?' rising water.':' a clear crossing.');
  if(from>=0){cohesion=clamp(cohesion+.22,48,96);addRecord('MOIRAI',agents[from].name.split(' ')[0]+' told '+a.name.split(' ')[0]+(risk?' the river is rising.':' the crossing is clear.'));}
 }
+const ventures=[];
+const buildings=[
+ {name:'Bakehouse',role:'Steward',place:'store',good:0,threshold:240,values:['Stewardship','Fairness'],purpose:'keep households fed'},
+ {name:'Wood yard',role:'Forester',place:'grove',good:1,threshold:85,values:['Security','Independence'],purpose:'keep neighbors warm'},
+ {name:'Grain depot',role:'Grower',place:'fields',good:3,threshold:95,values:['Mastery','Loyalty'],purpose:'secure the winter harvest'}
+];
+function considerEnterprise(){
+ const candidates=[];
+ for(const site of buildings){
+  if(ventures.some(v=>v.site===site)||stock[1]<6)continue;
+  const deficit=(site.threshold-stock[site.good])/site.threshold;
+  const obligation=tradePartners.some(c=>!c.importing&&c.good===site.good);
+  for(const [i,a] of agents.entries()){
+   if(a.enterprise||a.wealth<6)continue;
+   const p=profiles[i],aligned=p.values.find(v=>site.values.includes(v));
+   const fit=(aligned?.length?0.65:0)+(a.role.name===site.role?.22:0);
+   const score=deficit*2+fit+(obligation?.25:0)+p.ocean[0]/250;
+   if(score>1)candidates.push({i,site,score,aligned,obligation});
+  }
+ }
+ const best=candidates.sort((a,b)=>b.score-a.score)[0];if(!best)return;
+ const {i,site,aligned,obligation}=best,a=agents[i],prior=a.role.name;
+ const v={site,owner:i,progress:0,batches:0,earned:0,prior,reason:(obligation?'Outstanding grain export agreement':'Stores at '+stock[site.good]+' '+stockNames[site.good].toLowerCase())+(aligned?' · '+aligned+' motivates the founder to '+site.purpose:'')};
+ ventures.push(v);a.enterprise=v;stock[1]-=6;
+ transferCoins(i,-6,'Investment · '+site.name);
+ a.role=roles.find(r=>r.name===site.role);
+ if(prior!==site.role){a.ambition={...a.ambition,task:0,done:0,milestones:0};}
+ a.careerReason='Founded the '+site.name.toLowerCase()+' to '+site.purpose+'.';
+ recordBallots(ballots.map((votes,j)=>{const next=votes.slice();next[i]=councilSide(i,j,profiles[i]);return next;}));
+ assign(i);addRecord('GAIA',a.name+' funded a '+site.name.toLowerCase()+'.');
+}
 function nextTask(i,belief,a=agents[i],side=ballots[a.focus]?.[i]){
  const seq=a.seq+1,choice=a.role.goals[a.seq%3];let [goal,place]=choice;
  if(a.ambition && a.ambition.done<a.ambition.target && (a.newCareer || seq%3===0)){[goal,place]=a.role.goals[a.ambition.task];}
@@ -42,6 +73,11 @@ function nextTask(i,belief,a=agents[i],side=ballots[a.focus]?.[i]){
   if(a.role.name==='Carrier'){goal='Reroute via the ridge';place='ridge';}
   if(a.role.name==='Scout'){goal='Relay the flood warning';place='hall';}
   if(a.role.name==='Grower'){goal='Move grain to cover';place='store';}
+ }
+ const v=a.enterprise;
+ if(v&&a.role.name===v.site.role && (v.progress<3 || seq%2===0)){
+  const productive=v.site.good!==0||stock[3]>=2;
+  if(v.progress<3||productive){goal=(v.progress<3?'Build ':'Operate ')+v.site.name;place=v.site.place;}
  }
  if(ballots.length && (seq+i)%7===0){
   goal=motions[a.focus].acts[side];place='hall';
@@ -139,7 +175,14 @@ function complete(i){
    addRecord('MYNDSET',a.name+' reached work milestone '+a.ambition.milestones+' toward: '+a.ambition.title+'.');
   }
  }
- if(paidWork){
+ const v=a.enterprise;
+ if(v && a.goal==='Build '+v.site.name && ++v.progress===3)addRecord('GAIA',v.site.name+' opened for business.');
+ if(v && a.goal==='Operate '+v.site.name && (v.site.good!==0||stock[3]>=2) && treasury>=3){
+  if(v.site.good===0)stock[3]-=2;
+  stock[v.site.good]+=4;v.batches++;v.earned+=3;
+  transferCoins(i,3,'Sale to colony · '+v.site.name);
+ }
+ if(paidWork && !a.goal.startsWith('Operate ')){
   if(treasury>=2)transferCoins(i,2,'Wage · '+a.goal);
   shopAfterWork(i);
  }
@@ -197,7 +240,7 @@ function tick(){
  }
  if(minute%3===0)stock[0]=Math.max(0,stock[0]-2);
  if(minute%7===0)cohesion=clamp(cohesion-(risk?.7:.3),48,96);
- if(minute>527)advanceTrade();
+ if(minute>527){advanceTrade();if((minute-528)%15===0)considerEnterprise();}
  forecastRun();
  history.push({stock:stock.slice(),probs:probs.slice(),council:ballots.map((votes,j)=>projectCouncil(j,votes).result),pressure:pressure.slice()});if(history.length>61)history.shift();
 }
