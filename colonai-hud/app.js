@@ -104,18 +104,44 @@ $('eventControls').innerHTML=eventTypes.map((e,k)=>'<button class="profileBtn" d
 $('eventControls').onclick=e=>{const b=e.target.closest('[data-event]');if(b&&!activeEvent){startEvent(eventTypes[Number(b.dataset.event)]);refresh();}};
 $('sheetSize').onclick=()=>{const expanded=$('mapCard').classList.toggle('expanded');$('sheetSize').setAttribute('aria-expanded',String(expanded));$('sheetSize').textContent=expanded?'Compact':'Details';};
 $('shipmentAlert').onclick=()=>{const i=Number($('shipmentAlert').dataset.partner);$('economyGroup').open=true;$('partner'+i)?.scrollIntoView({block:'center'});};
+let selectedDelay=null,lastEventsMarkup='';
+function renderEventLinks(){
+ const markup=eventHistory.map((event,i)=>{
+  const links=event.delays.map((d,j)=>'<button type="button" class="shipmentLink" data-event-index="'+i+'" data-delay-index="'+j+'">'+d.route+' · '+d.cargo+' ›<span>ETA '+stamp(d.previousETA)+' → '+stamp(d.updatedETA)+'</span></button>').join('');
+  return '<div>'+event.note+(event.flood?(links||'<div>No shipments delayed yet.</div>'):'')+'</div>';
+ }).join('');
+ if(markup!==lastEventsMarkup){$('eventHistory').innerHTML=markup;lastEventsMarkup=markup;}
+}
+function renderReceipt(){
+ const d=selectedDelay,c=d.partner,s=d.shipment,r=s.receipt;
+ $('receiptTitle').textContent=c.name;
+ $('receiptAgreement').textContent=(c.importing?'Import ':'Export ')+d.cargo+' every '+c.period+' min';
+ const delta=r?r.trustAfter-r.trustBefore:0;
+ const rows=[
+  ['Deadline',stamp(s.due)],['Grace period ends',stamp(s.due+5)],
+  ['Flood ETA',stamp(d.previousETA)+' → '+stamp(d.updatedETA)],
+  ['Delivery',r?(r.outcome==='Unfulfilled'?'Failed':r.outcome)+' at '+stamp(r.minute):'In transit · ETA '+stamp(s.eta)],
+  ['Delivered',r?r.delivered+' / '+c.quantity:'Pending'],
+  ['Trust',r?r.trustBefore+' → '+r.trustAfter+' ('+(delta>0?'+':'')+delta+')':c.trust+' / 100 · pending delivery']
+ ];
+ $('receiptRows').innerHTML=rows.map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('');
+ $('receiptReason').textContent=r?(r.reason|| (r.outcome==='Late'?'Delivered within the grace period.':'Delivered by the deadline.')):'Trust updates when this shipment resolves.';
+}
+$('eventHistory').onclick=e=>{
+ const btn=e.target.closest('.shipmentLink');
+ if(!btn)return;
+ selectedDelay=eventHistory[Number(btn.dataset.eventIndex)].delays[Number(btn.dataset.delayIndex)];
+ renderReceipt();$('shipmentReceipt').showModal();
+};
+$('receiptClose').onclick=()=>$('shipmentReceipt').close();
 function refresh(){
  const late=tradePartners.findIndex(c=>c.shipment && c.shipment.eta>c.nextDue);
  $('shipmentAlert').hidden=late<0;
  if(late>=0){const c=tradePartners[late];$('shipmentAlert').dataset.partner=late;$('shipmentAlert').textContent=c.name+' · ETA '+(c.shipment.eta-c.nextDue)+' min past deadline';}
  $('eventStatus').textContent=activeEvent?activeEvent.type.name+' until '+stamp(activeEvent.end)+' · '+activeEvent.type.rule:'Calm · next event at '+stamp(nextEvent);
  for(const b of $('eventControls').children)b.disabled=!!activeEvent;
- $('eventHistory').textContent=eventHistory.map(event=>{
-  if(!event.flood)return event.note;
-  const routes=event.delays.map(d=>d.route+' · '+d.cargo+'\nETA '+stamp(d.previousETA)+' → '+stamp(d.updatedETA));
-  return [event.note,...(routes.length?routes:['No shipments delayed yet.'])].join('\n');
- }).join('\n');
-
+ renderEventLinks();
+ if($('shipmentReceipt').open)renderReceipt();
  $('enterpriseRows').innerHTML=ventures.map(v=>'<article><strong>'+v.site.name+' · '+(v.progress<3?'Construction '+v.progress+'/3':'Open')+'</strong><p>'+agents[v.owner].name+' · '+v.prior+' → '+v.site.role+'</p><p>'+v.reason+'</p><small>Startup: 6 coins and 6 timber · '+v.batches+' batches sold · '+v.earned+' coins earned</small></article>').join('')||'Settlers are assessing local demand.';
  renderTrade();
  renderMarket();

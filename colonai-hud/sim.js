@@ -306,9 +306,11 @@ function advanceTrade(){
   const outcome=delivered<c.quantity?'Unfulfilled':minute>d.due?'Late':'On time';
   stock[c.good]+=c.importing?delivered:-delivered;
   if(c.importing)c.supply-=delivered;
+  const trustBefore=c.trust;
   c.trust=clamp(c.trust+(outcome==='On time'?3:outcome==='Late'?-2:-7),0,100);
   if(d.broker!=null && delivered===c.quantity && treasury>=1)transferCoins(d.broker,1,"Commission · Brokered "+c.name+" delivery");
-  c.history.unshift({due:d.due,minute,delivered,outcome,reason:!arrived?(d.delayCause||'Flood')+' delay exceeded grace period':delivered<c.quantity?'Insufficient goods at origin':''});
+  d.receipt={due:d.due,minute,delivered,outcome,trustBefore,trustAfter:c.trust,reason:!arrived?(d.delayCause||'Flood')+' delay exceeded grace period':delivered<c.quantity?'Insufficient goods at origin':''};
+  c.history.unshift(d.receipt);
   c.history.length=Math.min(c.history.length,4);
   c.nextDue+=c.period;c.shipment=null;
   if(c.importing)c.supply+=risk?3:7;
@@ -329,7 +331,7 @@ function delayShipment(partner){
   const previousETA=shipment.eta;
   shipment.eta+=activeEvent.type.delay;
   if(activeEvent.type.name==='Flooding'){
-   activeEvent.delays.push({route:(partner.importing?'From ':'To ')+partner.name,
+   activeEvent.delays.push({partner,shipment,route:(partner.importing?'From ':'To ')+partner.name,
     cargo:partner.quantity+' '+stockNames[partner.good].toLowerCase(),previousETA,updatedETA:shipment.eta});
   }
   shipment.eventId=activeEvent.id;shipment.delayCause=activeEvent.type.name;
