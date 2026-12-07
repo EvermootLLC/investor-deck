@@ -229,8 +229,8 @@ const aspirationPatterns=[
 ];
 function traitFit(profile,weights){return weights.reduce((sum,w,k)=>sum+w*(profile.ocean[k]-50)/50,0);}
 function favorite(scores){return scores.indexOf(Math.max(...scores));}
-for(const [i,a] of agents.entries()){
- const p=profiles[i];
+function chooseVocation(p){
+ const a={};
  const job=favorite(vocations.map(([values,weights])=>traitFit(p,weights)+p.values.reduce((n,v,k)=>n+(values.includes(v)?(k===0?1.4:1):0),0)));
  a.role=roles[job];
  const task=favorite(aspirationPatterns.map(({types,weights})=>traitFit(p,weights)+(types.includes(p.archetypes[0])?1.9:0)+(types.includes(p.archetypes[1])?.8:0)));
@@ -238,8 +238,12 @@ for(const [i,a] of agents.entries()){
  a.careerReason='Chose '+a.role.name+' after weighing personality fit across six jobs'+(aligned.length?' and the values '+aligned.join(' and '):'')+'.';
  a.ambitionReason=p.archetypes[0]+' primary, '+p.archetypes[1]+' shadow, and OCEAN scores shaped this preference.';
  a.ambition={title:careerPaths[a.role.name][task],task,target:3+Math.floor(p.ocean[1]/20),done:0,milestones:0};
- a.newCareer=true;
+ a.careerReason+=' OCEAN fit '+traitFit(p,vocations[job][1]).toFixed(2)+'.';
+ const pattern=aspirationPatterns[task];
+ a.ambitionReason='OCEAN fit '+traitFit(p,pattern.weights).toFixed(2)+', '+p.archetypes[0]+' primary +'+(pattern.types.includes(p.archetypes[0])?'1.9':'0')+', '+p.archetypes[1]+' shadow +'+(pattern.types.includes(p.archetypes[1])?'0.8':'0')+'.';
+ return a;
 }
+for(const [i,a] of agents.entries())Object.assign(a,chooseVocation(profiles[i]),{newCareer:true});
 recordBallots(ballots.map((votes,j)=>votes.map((_,i)=>councilSide(i,j,profiles[i]))));
 
 for(const [i] of agents.entries())assign(i);
