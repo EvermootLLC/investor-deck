@@ -296,7 +296,7 @@ function advanceTrade(){
  for(const c of tradePartners){
   if(!c.shipment){
    const due=c.nextDue;
-   c.shipment={depart:minute,due,eta:due-2+(risk?c.delay:0)};delayShipment(c.shipment);
+   c.shipment={depart:minute,due,eta:due-2+(risk?c.delay:0)};delayShipment(c);
   }
   const d=c.shipment;
   if(minute<d.eta && minute<d.due+5)continue;
@@ -323,23 +323,29 @@ const eventTypes=[
 ];
 let activeEvent=null,eventNumber=0,nextEvent=534;
 const eventHistory=[];
-function delayShipment(shipment){
+function delayShipment(partner){
+ const shipment=partner.shipment;
  if(activeEvent && shipment.eventId!==activeEvent.id && activeEvent.type.delay){
+  const previousETA=shipment.eta;
   shipment.eta+=activeEvent.type.delay;
+  if(activeEvent.type.name==='Flooding'){
+   activeEvent.delays.push({route:(partner.importing?'From ':'To ')+partner.name,
+    cargo:partner.quantity+' '+stockNames[partner.good].toLowerCase(),previousETA,updatedETA:shipment.eta});
+  }
   shipment.eventId=activeEvent.id;shipment.delayCause=activeEvent.type.name;
  }
 }
 function startEvent(type){
  if(activeEvent)return;
  const lost=Math.min(stock[type.good],type.loss);stock[type.good]-=lost;
- activeEvent={type,id:++eventNumber,end:minute+type.duration};
- for(const c of tradePartners)if(c.shipment)delayShipment(c.shipment);
+ activeEvent={type,id:++eventNumber,end:minute+type.duration,delays:[]};
+ for(const c of tradePartners)if(c.shipment)delayShipment(c);
  let note=stamp()+' · '+type.name+' · '+lost+' '+stockNames[type.good].toLowerCase()+' lost.';
  if(type.name==='Storm'){
   const v=ventures.find(v=>v.progress===3);
   if(v){v.damaged=true;v.progress=2;note+=' '+v.site.name+' damaged; one construction shift needed to reopen.';}
  }
- eventHistory.unshift(note);eventHistory.length=Math.min(6,eventHistory.length);
+ eventHistory.unshift({note,delays:activeEvent.delays,flood:type.name==='Flooding'});eventHistory.length=Math.min(6,eventHistory.length);
  addRecord('GAIA',note);nextEvent=activeEvent.end+16;
 }
 function duringEvent(name){return activeEvent?.type.name===name;}

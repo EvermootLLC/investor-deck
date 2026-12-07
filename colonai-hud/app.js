@@ -110,7 +110,11 @@ function refresh(){
  if(late>=0){const c=tradePartners[late];$('shipmentAlert').dataset.partner=late;$('shipmentAlert').textContent=c.name+' · ETA '+(c.shipment.eta-c.nextDue)+' min past deadline';}
  $('eventStatus').textContent=activeEvent?activeEvent.type.name+' until '+stamp(activeEvent.end)+' · '+activeEvent.type.rule:'Calm · next event at '+stamp(nextEvent);
  for(const b of $('eventControls').children)b.disabled=!!activeEvent;
- $('eventHistory').textContent=eventHistory.join('\n');
+ $('eventHistory').textContent=eventHistory.map(event=>{
+  if(!event.flood)return event.note;
+  const routes=event.delays.map(d=>d.route+' · '+d.cargo+'\nETA '+stamp(d.previousETA)+' → '+stamp(d.updatedETA));
+  return [event.note,...(routes.length?routes:['No shipments delayed yet.'])].join('\n');
+ }).join('\n');
 
  $('enterpriseRows').innerHTML=ventures.map(v=>'<article><strong>'+v.site.name+' · '+(v.progress<3?'Construction '+v.progress+'/3':'Open')+'</strong><p>'+agents[v.owner].name+' · '+v.prior+' → '+v.site.role+'</p><p>'+v.reason+'</p><small>Startup: 6 coins and 6 timber · '+v.batches+' batches sold · '+v.earned+' coins earned</small></article>').join('')||'Settlers are assessing local demand.';
  renderTrade();
