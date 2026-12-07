@@ -132,9 +132,10 @@ function positionContacts(){
    const tag=svg('rect',{x:0,y:-13,width:104,height:26,rx:4});
    const name=svg('text',{x:8,y:4});name.textContent=hull[0];
    const label=svg('g',{transform:'translate('+ (i?122:5)+' 316)'});label.append(tag,name);
-   g.append(wire,icon,label);g.onclick=()=>openContact(index);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openContact(index)}};
+   g.append(wire,icon,label);g.onclick=()=>selectMapShip(index);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectMapShip(index)}};
    $('charterContacts').append(g);marker=contactMarkers[i]={g,wire,icon};
   }
+  marker.g.setAttribute('aria-pressed',String((state.mapHull??charter)===(i?fleet.length:charter)));
   marker.g.style.display=pt?'':'none';if(!pt)return;
   const x=pt.x+(i?5:-5),y=pt.y;
   marker.wire.setAttribute('d','M'+x+' '+y+' L'+(i?165:53)+' 302');

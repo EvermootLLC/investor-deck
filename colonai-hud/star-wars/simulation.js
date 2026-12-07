@@ -140,17 +140,53 @@ function flightProgress(f){
  if(f.held)return .96;
  return Math.min(.96,Math.max(0,(state.watch-f.depart+subWatch)/(f.due-f.depart)));
 }
+const mapMarkers=new Map();
+function selectMapShip(k){
+ state.mapHull=k;
+ const flight=state.flights.find(f=>f.route===k);
+ if(flight)state.tracked=flight.id;
+ save();render();
+}
 function drawShips(){
- $('ships').replaceChildren(...state.flights.map(f=>{
-  const path=spans[f.route],length=path.getTotalLength(),pos=flightProgress(f)*length;
-  const here=path.getPointAtLength(pos),tail=path.getPointAtLength(Math.max(0,pos-8));
-  const group=svg('g',{class:'freighter'});
-  if(f.route===charter)return group;
-  group.append(svg('line',{x1:tail.x,y1:tail.y,x2:here.x,y2:here.y,stroke:'#c89a57','stroke-width':1.6}),svg('path',{d:fleet[f.route][5],transform:'translate('+here.x+' '+here.y+') scale(.22)',fill:'#ffe3a0'}));
-  if(f.id===tracked?.id)group.append(svg('circle',{cx:here.x,cy:here.y,r:6,fill:'none',stroke:'#b0f7e7','stroke-dasharray':'4 3'}));
-  return group;
- }));
+ for(const [id,node] of mapMarkers){
+  if(!state.flights.some(f=>f.id===id)){node.remove();mapMarkers.delete(id)}
+ }
+ for(const f of state.flights){
+  if(f.route===charter)continue;
+  let marker=mapMarkers.get(f.id);
+  if(!marker){
+   const hull=fleet[f.route];
+   marker=svg('g',{class:'flightMarker',role:'button',tabindex:0,'aria-label':'Inspect '+hull[0]});
+   marker.append(svg('circle',{r:16,fill:'transparent'}),svg('circle',{class:'shipRing',r:7}),svg('path',{d:hull[5],transform:'scale(.25)'}));
+   marker.onclick=()=>selectMapShip(f.route);
+   marker.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectMapShip(f.route)}};
+   $('ships').append(marker);mapMarkers.set(f.id,marker);
+  }
+  const path=spans[f.route],pt=path.getPointAtLength(flightProgress(f)*path.getTotalLength());
+  marker.setAttribute('transform','translate('+pt.x+' '+pt.y+')');
+  marker.setAttribute('aria-pressed',String(f.route===state.mapHull));
+ }
  positionContacts();
+}
+function renderFlightDeck(){
+ const k=state.mapHull??charter,local=k===fleet.length,h=local?localHull:fleet[k],j=state.coverJob;
+ const f=state.flights.find(f=>f.route===k);
+ const pair=j&&pairedReadouts(j).find(s=>s.index===k);
+ const report=state.messages?.find(m=>m.route===k&&m.type==='DOCKED');
+ const docked=pair?pair.status.startsWith('Delivered'):!f&&!!report;
+ const qty=pair?.qty??f?.qty??(docked?report.qty:0);
+ const eta=pair?.eta??f?.due??report?.watch;
+ const destination=local?'Cloud City':systems[routes[k].b].name;
+ const decision=docked?'Release cargo to the receiver at '+destination+'.':local?(j?'Carry the prepaid cover order to Cloud City.':'Stand by for a local cover order.'):f?.held?'Hold at the approach fix until berth clearance.':f?'Proceed to '+destination+' with the assigned consignment.':'Await dispatch.';
+ const choices=new Set([k,...state.flights.map(f=>f.route),charter,fleet.length]);
+ $('deckPicker').replaceChildren(...Array.from(choices,n=>new Option((fleet[n]||localHull)[0],n)));$('deckPicker').value=k;
+ $('deckFields').replaceChildren();
+ for(const [label,value] of [['Captain',h[3]],['Destination',destination],['Cargo',qty?qty+' · '+(local?'supply crates':goods[k]):'Empty'],['ETA',eta==null?'Unscheduled':'W'+eta+(docked?' · docked':'')]]){
+  const cell=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;cell.append(dt,dd);$('deckFields').append(cell);
+ }
+ $('deckDecision').textContent=decision;
+ spans.forEach((p,i)=>p.classList.toggle('focusLane',i===k));
+ $('localLane').classList.toggle('focusLane',local);
 }
 function animationFrame(now){
  if(!state.paused&&!document.hidden&&!reducedMotion.matches){
@@ -261,7 +297,7 @@ function render(){
   const r=routes[k],selected=r.a===i||r.b===i,busy=state.flights.some(f=>f.route===k);
   l.setAttribute('stroke',selected?'#e6bf74':busy?'#64bccb':'#365b6b');l.classList.toggle('laneGlow',selected||busy);
  });
- spans[charter].classList.add('charterLane');convoyView();renderInstruments();if($('registry').open)inspectShip();drawShips();plotTraces();
+ renderFlightDeck();convoyView();renderInstruments();if($('registry').open)inspectShip();drawShips();plotTraces();
  const net=$('linksNet');net.replaceChildren();
  const hub=document.createElement('div');hub.className='netHub';hub.textContent=s.name;
  const peers=document.createElement('div');peers.className='netPeers';net.append(hub,peers);
@@ -300,6 +336,8 @@ $('world').onchange=()=>{
  if(!save()){alert('Unable to save Star Wars in this browser. Your session is still open.');$('world').value='./';return}
  location.assign($('world').value);
 };
+$('deckPicker').onchange=e=>selectMapShip(Number(e.target.value));
+$('deckRegistry').onclick=()=>openContact(state.mapHull??charter);
 $('applyDelay').onclick=applyCharterDelay;
 $('caseStep').onclick=advanceCase;
 $('registryHull').replaceChildren(...[...fleet,localHull].map((h,k)=>new Option(h[0],k)));
