@@ -4,6 +4,7 @@ const resourceTones=[colors.gold,colors.jade,colors.violet,colors.rust];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 if(reduced)running=false;
 function showAgent(){
+ renderMapCard();$('mapRoster').value=mapFocus?String(selected):'';
  const a=agents[selected];$('agent').value=selected;
  $('identity').className='identity';$('identity').textContent=[a.role.name,a.race,a.culture,'Ideology: '+a.creed,'Faith: '+a.faith,'Morale '+Math.round(a.morale),a.equity+' coins'].join(' · ');
  $('intent').textContent=a.goal+'.';$('memory').textContent=a.memory;
@@ -33,8 +34,25 @@ $('pause').onclick=()=>{running=!running;controls();};
 $('speed').onclick=()=>{speed=speed===1?2:speed===2?4:1;controls();};
 $('stocks').innerHTML=stockNames.map((name,i)=>'<div class="stock"><span>'+name+'</span><canvas id="s'+i+'" aria-label="'+name+' inventory history"></canvas><b id="v'+i+'"></b></div>').join('');
 $('agent').innerHTML=agents.map((a,i)=>'<option value="'+i+'">'+a.name+'</option>').join('');
-$('agent').onchange=e=>{selected=Number(e.target.value);showAgent();drawMap(elapsed,phase);globe(elapsed);};
-$('map').addEventListener('click',e=>{const box=e.currentTarget.getBoundingClientRect();let nearest=-1,best=18;agents.forEach((a,i)=>{const x=(a.px*(1-phase)+a.x*phase)*box.width,y=(a.py*(1-phase)+a.y*phase)*box.height,d=Math.hypot(e.clientX-box.left-x,e.clientY-box.top-y);if(d<best){nearest=i;best=d;}});if(nearest>=0){selected=nearest;showAgent();drawMap(elapsed,phase);globe(elapsed);}});
+$('mapRoster').insertAdjacentHTML('beforeend',$('agent').innerHTML);
+$('mapRoster').onchange=e=>{if(e.target.value==='')releaseFocus();else selectSettler(Number(e.target.value));};
+$('agent').onchange=e=>selectSettler(Number(e.target.value));
+$('clearMap').onclick=releaseFocus;
+const mapCanvas=$('map');
+let pointerOrigin=null;
+mapCanvas.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ const rect=mapCanvas.getBoundingClientRect();
+ const hits=mapPins.map(p=>({i:p.i,d:Math.hypot(e.clientX-rect.left-p.x,e.clientY-rect.top-p.y)}))
+  .filter(p=>p.d<=23).sort((a,b)=>a.d-b.d).map(p=>p.i);
+ pointerOrigin={id:e.pointerId,x:e.clientX,y:e.clientY,hits};
+});
+mapCanvas.addEventListener('pointercancel',()=>pointerOrigin=null);
+mapCanvas.addEventListener('pointerup',e=>{
+ const down=pointerOrigin;pointerOrigin=null;
+ if(!down||down.id!==e.pointerId||!down.hits.length||Math.hypot(e.clientX-down.x,e.clientY-down.y)>12)return;
+ selectSettler(down.hits[0],down.hits);
+});
 let elapsed=0,prev=performance.now(),lastDraw=-1;
 function frame(now){
  const dt=clamp((now-prev)/1000,0,.12);prev=now;

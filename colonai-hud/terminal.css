@@ -63,3 +63,29 @@
 .impactRows>div{display:grid;grid-template-columns:1fr 38px 48px;gap:3px;align-items:center;padding:5px 0;border-bottom:1px solid #343428;font-size:12px}
 .impactRows b,.impactRows small{text-align:right;font:12px var(--mono);color:var(--gold)}.impactRows small{font-size:10px;color:#b7c7ba}
 .mechanism{font-size:11px;color:var(--muted)}.treeSub b{font-weight:500}
+#map{touch-action:pan-y;cursor:pointer}
+.atlas .cap{min-height:34px}
+#mapRoster{max-width:46%;height:30px;margin:0;padding:1px 7px;border-color:#514a38;font:11px var(--mono);background:#171811}
+#mapCard{padding:9px 12px;border-top:1px solid #766641;background:linear-gradient(110deg,#26251a,#141713)}
+#mapCard[hidden],#nearby[hidden],.projectionFoot[hidden]{display:none}
+.mapCardHead,.mapFacts{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mapCardHead strong{color:#f1ddad;font-size:14px}
+#clearMap,#nearby button{background:#1f2119;color:#d4c39b;border:1px solid #514e3b;border-radius:3px;padding:5px 8px;cursor:pointer;font:11px var(--mono)}
+.mapFacts{justify-content:flex-start;gap:16px;flex-wrap:wrap;margin:4px 0 7px}.mapFacts div,.mapFacts dd{display:block;margin:0;text-align:left}.mapFacts dt,#mapCard p small,#nearby small{color:#abb3a3;font:10px var(--mono)}
+.mapFacts dd,#mapCard p{font-size:13px;color:#ece7d6}.mapFacts div+div{margin:0}
+#mapCard p{margin:3px 0 0;line-height:1.4}#mapCard p small{display:inline-block;min-width:49px}#mapDecision{color:#eccc89;font-weight:600}
+#nearby{display:flex;align-items:center;gap:5px;overflow:auto;margin-top:7px}#nearby button{flex:none;min-height:36px}#nearby [aria-pressed=true]{border-color:#bca571;color:#f1dfb3}
+@media(max-width:620px){
+ .board{grid-template-areas:
+ "map map map map map map map map map map map map"
+ "dec dec dec dec dec poe poe poe poe poe poe poe"
+ "census census census census census census census census census census census census"
+ "motion motion motion motion motion motion motion motion motion motion motion motion"
+ "vital vital vital vital vital inv inv inv inv inv inv inv"
+ "social social social social social agent agent agent agent agent agent agent"
+ "log log log log log log log log log log log log"}
+ .board .atlas .cap{height:34px}.mapstage{height:clamp(166px,46vw,210px);min-height:0;flex:none}
+ .mapfoot,.mapfoot .key,.mapfoot #weather{font-size:10px}.mapfoot .key:nth-child(2){display:inline}
+ #mapCard{padding:6px 9px}.mapFacts{gap:15px}.mapFacts dd{font-size:12px}
+ .outlook #resolution{line-height:1.35;display:block}
+}

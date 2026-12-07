@@ -44,11 +44,7 @@ function drawMap(t,blend){
  const canvas=$('map'),s=surface(canvas);if(!s)return;const {ctx:c,w,h}=s;
  if(!land||landW!==canvas.width||landH!==canvas.height){land=document.createElement('canvas');land.width=landW=canvas.width;land.height=landH=canvas.height;terrain(land,w,h);}
  c.drawImage(land,0,0,w,h);
- for(const [i,a] of agents.entries()){
-  const x=((a.px??a.x)*(1-blend)+a.x*blend)*w,y=((a.py??a.y)*(1-blend)+a.y*blend)*h;
-  if(i===selected){c.setLineDash([3,4]);stroke(c,[[x,y],[a.dx*w,a.dy*h]],'#b1e6d394',1);c.setLineDash([]);c.beginPath();c.arc(x,y,6.5+1.2*Math.sin(t*2),0,7);c.strokeStyle=colors.jade;c.lineWidth=1.3;c.stroke();}
-  dot(c,x,y,3.3,'#182019');dot(c,x,y,i===selected?2.7:1.9,i===selected?'#baffeb':colors.gold);
- }
+ drawSettlers(c,w,h,t,blend);
 }
 const spheres=agents.map((a,i)=>{const y=1-2*(i+.5)/agents.length,ang=i*2.399963;return [Math.sqrt(1-y*y)*Math.cos(ang),y,Math.sqrt(1-y*y)*Math.sin(ang)];});
 function globe(t){

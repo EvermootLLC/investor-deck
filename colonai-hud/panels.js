@@ -5,7 +5,7 @@ function buildPanels(){
  $('motions').innerHTML=motions.map((m,j)=>'<div class="motion"><button class="motionButton" data-motion="'+j+'" aria-expanded="false" aria-controls="detail'+j+'"><span class="motionTitle"><strong>'+m.name+'</strong><small>'+m.issue+'</small></span><canvas id="trend'+j+'" aria-label="Division over the last hour"></canvas><span class="vote" id="vote'+j+'"></span></button><div hidden class="detail" id="detail'+j+'"></div></div>').join('');
  $('decisions').innerHTML=followed.map((i,l)=>'<button class="lane" data-lane="'+l+'"><span><strong></strong><time></time></span><small></small><i><em></em></i></button>').join('');
  $('motions').addEventListener('click',e=>{const btn=e.target.closest('[data-motion]');if(!btn)return;const j=Number(btn.dataset.motion);selectMotion(j);});
- $('decisions').addEventListener('click',e=>{const button=e.target.closest('[data-lane]');if(!button)return;selected=followed[Number(button.dataset.lane)];showAgent();renderLanes();drawMap(elapsed,phase);globe(elapsed);document.querySelector('.agent').scrollIntoView({block:'center'});});
+ $('decisions').addEventListener('click',e=>{const button=e.target.closest('[data-lane]');if(!button)return;selectSettler(followed[Number(button.dataset.lane)]);document.querySelector('.agent').scrollIntoView({block:'center'});});
 }
 function renderLanes(){
  document.querySelectorAll('.lane').forEach((el,l)=>{
@@ -23,6 +23,7 @@ function renderCouncil(){
 }
 let supportField='race', supportGroup='', switchedVote=-1;
 function selectMotion(j){
+ mapFocus=false;$('mapRoster').value='';nearbySettlers=[];renderMapCard();
  activeMotion=activeMotion===j?-1:j;
  supportField='race';supportGroup='';switchedVote=-1;
  if(activeMotion>=0)buildInspector(j);
@@ -94,26 +95,30 @@ function renderInspector(j){
 }
 function drawTree(t){
  const s=surface($('branches'));if(!s)return;const {ctx:c,w,h}=s;
+ const trace=mapFocus?selectedDecision():null;
+ if(trace?.goals){drawWorkTree(c,w,h,trace,t);return;}
+ const highlight=trace?.side??trace?.route;
  const narrow=w<285, tone=['#d8b36f','#8bc8b8','#cc9276'],ys=[.20,.50,.80].map(y=>h*y);
  const root=[8,h/2],colA=Math.round(w*.18),end=w-(narrow?62:88),mid=colA+(narrow?41:66);
  function curve(x1,y1,x2,y2,p,color,hot,offset){
-  const dx=x2-x1,m=(x2+x1)/2;
+  const m=(x2+x1)/2;
+  if(trace)color=hot?'#f8d07e':'#686b60';
   c.beginPath();c.moveTo(x1,y1);c.bezierCurveTo(m,y1,m,y2,x2,y2);
-  c.strokeStyle=color+(hot?'ea':p>20?'96':'4d');c.lineWidth=.55+p*.027+(hot?.6:0);c.stroke();
-  if(p>6){const u=(t*(.28+p*.003)+offset)%1,v=1-u;dot(c,x1*v**3+3*m*v*v*u+3*m*v*u*u+x2*u**3,y1*(v**3+3*v*v*u)+y2*(3*v*u*u+u**3),hot?2.2:1.4,color);}
+  c.strokeStyle=color+(hot?'ea':p>20?'96':'4d');c.lineWidth=trace?(hot?2.7:.65):.55+p*.027+(hot?.6:0);c.stroke();
+  if((trace?hot:p>6)){const u=(t*(.28+p*.003)+offset)%1,v=1-u;dot(c,x1*v**3+3*m*v*v*u+3*m*v*u*u+x2*u**3,y1*(v**3+3*v*v*u)+y2*(3*v*u*u+u**3),hot?2.2:1.4,color);}
  }
- const j=activeMotion, council=j>=0;
+ const j=trace?.motion??activeMotion, council=j>=0;
  const pathNames=council?['Pass A','Pass B','Defer']:routes;
  const endNames=council?councilScenarios[j].labels:outcomes;
  const projection=council?projectCouncil(j,contentionBallots(j)):null;
  const shares=council?projection.paths:routeShares;
  const conditional=council?councilScenarios[j].odds:odds;
- const predictions=council?projection.result:probs;
+ const predictions=trace?conditional[highlight]:council?projection.result:probs;
  const hot=!council&&lastRun&&minute-lastRun.minute<3;
  c.fillStyle='#778070';c.font=(narrow?'9':'11')+'px monospace';
  pathNames.forEach((route,i)=>{
-  curve(...root,colA,ys[i],shares[i],tone[i],hot&&lastRun.route===i,i*.21);
-  conditional[i].forEach((p,j)=>{if(p>0)curve(mid,ys[i],end,ys[j],p,tone[j],hot&&lastRun.route===i&&lastRun.outcome===j,i*.17+j*.23);});
+  curve(...root,colA,ys[i],shares[i],tone[i],trace?i===highlight:hot&&lastRun.route===i,i*.21);
+  conditional[i].forEach((p,j)=>{if(p>0)curve(mid,ys[i],end,ys[j],p,tone[j],trace?i===highlight:hot&&lastRun.route===i&&lastRun.outcome===j,i*.17+j*.23);});
  });
  pathNames.forEach((route,i)=>{dot(c,colA,ys[i],2.3,tone[i]);c.fillStyle='#ede2cb';c.font=(narrow?'10':'12')+'px monospace';c.fillText(route,colA+4,ys[i]+3);c.font='9px monospace';c.fillStyle='#a9a293';c.fillText(shares[i]+'%',colA+4,ys[i]+13);});
  endNames.forEach((o,j)=>{dot(c,end,ys[j],2.6,tone[j]);c.fillStyle=tone[j];c.font=(narrow?'10':'12')+'px monospace';c.fillText(o,end+5,ys[j]+2);c.fillStyle='#e8e3d6';c.font='bold '+(narrow?'10':'12')+'px monospace';c.fillText(predictions[j]+'%',end+5,ys[j]+14);});
@@ -171,6 +176,20 @@ function updateExtra(){
  renderCouncil();renderLanes();
 }
 function renderProjection(){
+ const trace=mapFocus?selectedDecision():null;
+ const foot=document.querySelector('.projectionFoot');
+ foot.hidden=Boolean(trace);
+ if(trace){
+  const a=agents[selected];
+  $('treeSubject').textContent=a.name;
+  $('runId').textContent=trace.goals?'On arrival':'Selected path';
+  const help=trace.goals?'Gold shows the chosen task and its effect if completed at current stock levels.':
+   trace.motion!==undefined?'Gold shows the side this settler advocates. Percentages assume that side passes.':'Gold shows the ridge route. Percentages assume the cargo travels by ridge.';
+  $('resolution').textContent=help;
+  const downstream=trace.motion!==undefined?councilScenarios[trace.motion].effects.map((effect,i)=>effect+' '+councilScenarios[trace.motion].odds[trace.side][i]+'%').join(', '):trace.summary;
+  $('branches').setAttribute('aria-label',a.name+' · '+a.goal+'. '+downstream);
+  return;
+ }
  const j=activeMotion;
  if(j>=0){
   const forecast=projectCouncil(j,contentionBallots(j));
