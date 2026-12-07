@@ -37,7 +37,7 @@ function refresh(){
  renderRelays();
  updateExtra();
  $('events').innerHTML=record.slice(0,5).map(e=>'<div class="record"><time>'+e.time+'</time><span class="kind '+(e.kind==='POE'?'poe':e.kind==='MOIRAI'?'mind':'')+'">'+e.kind+'</span><span>'+e.message+'</span></div>').join('');
- stock.forEach((val,i)=>$('v'+i).textContent=val);showAgent();paintPlots();
+ stock.forEach((val,i)=>$('v'+i).textContent=val);showAgent();updateProfile();paintPlots();
 }
 function controls(){
  document.body.classList.toggle('paused',!running);$('pause').setAttribute('aria-label',running?'Pause simulation':'Resume simulation');$('status').textContent=running?'Simulation live':'Paused';
