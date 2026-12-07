@@ -13,7 +13,7 @@ function buildPanels(){
  $('motions').innerHTML=motions.map((m,j)=>'<div class="motion"><button class="motionButton" data-motion="'+j+'" aria-expanded="false" aria-controls="detail'+j+'"><span class="motionTitle"><strong>'+m.name+'</strong><small>'+m.issue+'</small></span><canvas id="trend'+j+'" aria-label="Division over the last hour"></canvas><span class="vote" id="vote'+j+'"></span></button><div hidden class="detail" id="detail'+j+'"></div></div>').join('');
  $('decisions').innerHTML=followed.map((i,l)=>'<button class="lane" data-lane="'+l+'"><span><strong></strong><time></time></span><small></small><i><em></em></i></button>').join('');
  $('motions').addEventListener('click',e=>{const btn=e.target.closest('[data-motion]');if(!btn)return;const j=Number(btn.dataset.motion);selectMotion(j);});
- $('decisions').addEventListener('click',e=>{const button=e.target.closest('[data-lane]');if(!button)return;selectSettler(followed[Number(button.dataset.lane)]);document.querySelector('.agent').scrollIntoView({block:'center'});});
+ $('decisions').addEventListener('click',e=>{const button=e.target.closest('[data-lane]');if(!button)return;selectSettler(followed[Number(button.dataset.lane)]);});
 }
 function renderLanes(){
  document.querySelectorAll('.lane').forEach((el,l)=>{
