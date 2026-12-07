@@ -38,17 +38,25 @@ $('profileContent').onclick=e=>{const b=e.target.closest('[data-person]');if(b){
 
 let identityDraft=null;
 register.addEventListener('close',endIdentityEdit);
-function endIdentityEdit(){identityDraft=null;}
+function endIdentityEdit(){identityDraft=null;register.classList.remove("editingIdentity");}
 function startIdentityEdit(){
  const profile=profiles[profileIndex];
  identityDraft={ocean:profile.ocean.slice(),values:profile.values.slice()};
  const editor=$('identityEditor');
  editor.hidden=false;
  $('editIdentity').hidden=true;
- editor.innerHTML='<h3>Test a profile change</h3><p>Simulation held at '+stamp()+'. Changes apply to this session.</p>'+
- personalityAxes.map((axis,k)=>'<label class="editAxis">'+axis+' <output>'+identityDraft.ocean[k]+'</output><input type="range" data-axis="'+k+'" min="0" max="100" value="'+identityDraft.ocean[k]+'"></label>').join('')+
- identityDraft.values.map((value,k)=>'<label class="editValue">'+(k?'Secondary':'Primary')+' value <select data-value="'+k+'">'+profileValues.map(v=>'<option '+(v===value?'selected':'')+'>'+v+'</option>').join('')+'</select></label>').join('')+
- '<label class="editValue">Inspect dispute <select id="inspectIssue">'+motions.map((m,j)=>'<option value="'+j+'">'+m.issue+'</option>').join('')+'</select></label><div id="identityPreview"></div><button id="applyIdentity">Apply changes</button> <button id="cancelIdentity">Cancel</button>';
+ register.classList.add('editingIdentity');
+ register.scrollTop=0;
+ editor.innerHTML=`<label class="issuePicker">Dispute <select id="inspectIssue">${motions.map((m,j)=>'<option value="'+j+'">'+m.issue+'</option>').join('')}</select></label>
+ <div class="profileSwitch"><button id="traitTab" aria-pressed="true">Traits</button><button id="valueTab" aria-pressed="false">Values</button><small>Held at ${stamp()}</small></div>
+ <div class="editScroll"><div id="traitControls">${personalityAxes.map((axis,k)=>'<label class="editAxis">'+axis+'<output>'+identityDraft.ocean[k]+'</output><input aria-label="'+axis+'" type="range" data-axis="'+k+'" min="0" max="100" value="'+identityDraft.ocean[k]+'"></label>').join('')}</div>
+ <div id="valueControls" hidden>${identityDraft.values.map((value,k)=>'<label class="editValue">'+(k?'Secondary':'Primary')+' value <select data-value="'+k+'">'+profileValues.map(v=>'<option '+(v===value?'selected':'')+'>'+v+'</option>').join('')+'</select></label>').join('')}<p id="valueHint"></p></div></div>
+ <div id="identityPreview" aria-live="polite"></div><div class="editActions"><button id="applyIdentity">Apply changes</button><button id="cancelIdentity">Cancel</button></div>`;
+ function switchControls(values){
+  $('valueControls').hidden=!values;$('traitControls').hidden=values;
+  $('traitTab').setAttribute('aria-pressed',String(!values));$('valueTab').setAttribute('aria-pressed',String(values));
+ }
+ $('traitTab').onclick=()=>switchControls(false);$('valueTab').onclick=()=>switchControls(true);
  $('inspectIssue').value=agents[profileIndex].focus;
  function preview(){
   const j=Number($('inspectIssue').value),i=profileIndex;
@@ -58,7 +66,17 @@ function startIdentityEdit(){
   });
   const row=rows[j],model=councilScenarios[j];
   const flips=motions.filter((_,k)=>rows[k].before[i]!==rows[k].after[i]).map(m=>m.issue);
-  $('identityPreview').innerHTML='<p><b>Votes changed</b> · '+(flips.join(', ')||'None')+'</p><dl>'+field('Settler vote',motions[j].sides[row.before[i]]+' → '+motions[j].sides[row.after[i]])+field('Profile preference',identityScore(profiles[i],j).toFixed(2)+' → '+identityScore(identityDraft,j).toFixed(2)+' · positive favors '+motions[j].sides[0]+'.')+field('Values in this dispute',issuePolicies[j].favor.join(' and ')+' favor '+motions[j].sides[0]+'. '+issuePolicies[j].oppose.join(' and ')+' favor '+motions[j].sides[1]+'.')+field('Votes for '+motions[j].sides[0],row.old.countA+' → '+row.next.countA)+field('POE outcome probabilities',model.labels.map((label,k)=>label+' · '+row.old.result[k]+'% → '+row.next.result[k]+'%').join('<br>'))+'</dl>';
+  const sides=motions[j].sides;
+  const split=count=>count+' : '+(agents.length-count);
+  $('valueHint').textContent=issuePolicies[j].favor.join(' and ')+' favor '+sides[0]+'. '+issuePolicies[j].oppose.join(' and ')+' favor '+sides[1]+'.';
+  const line=(label,before,after)=>'<tr><th scope="row">'+label+'</th><td>'+before+'</td><td>'+after+'</td></tr>';
+  $('identityPreview').innerHTML='<table><caption>'+motions[j].issue+' · Council &amp; POE</caption><thead><tr><th>Measure</th><th>Before</th><th>Preview</th></tr></thead><tbody>'+
+   line('Settler vote',sides[row.before[i]],sides[row.after[i]])+
+   line(sides.join(' / '),split(row.old.countA),split(row.next.countA))+
+   model.labels.map((label,k)=>line(label,row.old.result[k]+'%',row.next.result[k]+'%')).join('')+
+   '</tbody></table>';
+  $('identityPreview').title='Votes changed: '+(flips.join(', ')||'None')+'. Profile preference: '+identityScore(profiles[i],j).toFixed(2)+' to '+identityScore(identityDraft,j).toFixed(2);
+
  }
  editor.oninput=e=>{
   const el=e.target;
