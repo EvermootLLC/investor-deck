@@ -39,7 +39,8 @@ function assign(i){
  if(ballots.length && (a.seq+i)%7===0){
   goal=motions[a.focus].acts[ballots[a.focus][i]];place='hall';
  }
- a.goal=goal;a.place=place;a.dx=places[place][0]+(random()-.5)*.035;a.dy=places[place][1]+(random()-.5)*.04;
+ a.goal=goal;a.place=place;[a.dx,a.dy]=places[place];
+ a.workMinutes=0;
  a.legDistance=Math.hypot(a.dx-a.x,a.dy-a.y);
  addDecision(i,goal);
 }
@@ -72,7 +73,12 @@ function tick(){
  for(const [i,a] of agents.entries()){
   const dx=a.dx-a.x,dy=a.dy-a.y,d=Math.hypot(dx,dy),move=.013+(i%4)*.002;
   a.px=a.x;a.py=a.y;
-  if(d<=move){a.x=a.dx;a.y=a.dy;complete(i);}else{a.x+=dx/d*move;a.y+=dy/d*move;}
+  if(d<=move){
+   a.x=a.dx;a.y=a.dy;
+   if(++a.workMinutes>=3)complete(i);
+  }else{
+   a.x+=dx/d*move;a.y+=dy/d*move;
+  }
  }
  if(minute%3===0)stock[0]=Math.max(0,stock[0]-2);
  if(minute%7===0)cohesion=clamp(cohesion-(risk?.7:.3),48,96);

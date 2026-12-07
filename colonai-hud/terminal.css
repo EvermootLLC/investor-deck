@@ -89,3 +89,7 @@
  #mapCard{padding:6px 9px}.mapFacts{gap:15px}.mapFacts dd{font-size:12px}
  .outlook #resolution{line-height:1.35;display:block}
 }
+
+/* Keep the map coordinate space independent of changing telemetry row heights. */
+.atlas .mapstage{flex:none;min-height:0;height:clamp(190px,19vw,290px)}
+@media(max-width:620px){.atlas .mapstage{height:clamp(166px,46vw,210px)}}
