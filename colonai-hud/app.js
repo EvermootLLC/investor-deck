@@ -6,7 +6,7 @@ if(reduced)running=false;
 function showAgent(){
  renderMapCard();$('mapRoster').value=mapFocus?String(selected):'';
  const a=agents[selected];$('agent').value=selected;
- $('identity').className='identity';$('identity').textContent=[a.role.name,a.race,a.culture,'Ideology: '+a.creed,'Faith: '+a.faith,'Morale '+Math.round(a.morale),a.equity+' coins'].join(' · ');
+ $('identity').className='identity';$('identity').textContent=[a.role.name,a.race,a.culture,'Ideology: '+a.creed,'Faith: '+a.faith,'Morale '+Math.round(a.morale),'Wealth '+a.wealth+' coins'].join(' · ');
  $('intent').textContent=a.goal+'.';$('memory').textContent=a.memory;
  $('traitname').textContent='Cargo and personal caution';$('traitval').textContent=a.caution+' / 100';
 }

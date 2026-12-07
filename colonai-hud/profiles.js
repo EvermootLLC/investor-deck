@@ -5,7 +5,7 @@ function rosterView(){
  profileIndex=null;
  $('profileTitle').textContent='Colonists · '+agents.length;
  $('profileBack').hidden=true;
- $('profileContent').innerHTML='<div class="rosterGrid">'+agents.map((a,i)=>'<button data-person="'+i+'"><strong>'+a.name+'</strong><small>'+a.role.name+' · '+a.race+'</small></button>').join('')+'</div>';
+ $('profileContent').innerHTML='<div class="rosterGrid">'+agents.map((a,i)=>'<button data-person="'+i+'"><strong>'+a.name+'</strong><small>'+a.role.name+' · '+a.race+' · '+a.wealth+' coins</small></button>').join('')+'</div>';
 }
 function field(label,value){return '<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';}
 function showProfile(i){
@@ -15,7 +15,7 @@ function showProfile(i){
  $('profileTitle').textContent=a.name;
  $('profileBack').hidden=false;
  const kin=edges.filter(([u,v])=>u===i||v===i).map(([u,v,k])=>agents[u===i?v:u].name+' ('+(k?'kin':'coworker')+')');
- $('profileContent').innerHTML='<p>'+[a.role.name,a.race,a.culture,a.faith,a.creed].join(' · ')+'</p><h3>Personality</h3>'+p.ocean.map((v,j)=>'<div class="oceanRow"><span>'+personalityAxes[j]+'</span><meter min="0" max="100" value="'+v+'"></meter><b>'+v+'</b></div>').join('')+'<button class="profileBtn" id="editIdentity">Edit traits and values</button><section id="identityEditor" hidden></section><dl>'+field('Primary / shadow archetype',p.archetypes.join(' / '))+field('Values',p.values.join(' · '))+field('Motivation',p.motivation)+field('Cognition',p.cognition)+field('Behavioral tendency',p.tendency)+field('Relationships',kin.join(', '))+'</dl><h3>Live decision record</h3><dl id="profileLive"></dl>';
+ $('profileContent').innerHTML='<p>'+[a.role.name,a.race,a.culture,a.faith,a.creed].join(' · ')+'</p><h3>Personality</h3>'+p.ocean.map((v,j)=>'<div class="oceanRow"><span>'+personalityAxes[j]+'</span><meter min="0" max="100" value="'+v+'"></meter><b>'+v+'</b></div>').join('')+'<button class="profileBtn" id="editIdentity">Edit traits and values</button><section id="identityEditor" hidden></section><dl>'+field('Wealth',a.wealth+' coins')+field('Primary / shadow archetype',p.archetypes.join(' / '))+field('Values',p.values.join(' · '))+field('Motivation',p.motivation)+field('Cognition',p.cognition)+field('Behavioral tendency',p.tendency)+field('Relationships',kin.join(', '))+'</dl><h3>Live decision record</h3><dl id="profileLive"></dl>';
  $('editIdentity').onclick=startIdentityEdit;
  updateProfile();
 }

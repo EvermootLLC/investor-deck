@@ -62,7 +62,7 @@ function initCouncil(){
  profiles.push(...agents.map(makeProfile));
  for(const [i,a] of agents.entries()){
   a.creed=creeds[(i+Math.floor(i/5))%3];
-  a.temper=Array.from({length:5},()=>random()*2-1);a.morale=49+Math.round(random()*37);a.equity=3+Math.round(random()*18);a.focus=i%5;a.lastDecision=minute;
+  a.temper=Array.from({length:5},()=>random()*2-1);a.morale=49+Math.round(random()*37);a.wealth=3+Math.round(random()*18);a.focus=i%5;a.lastDecision=minute;
  }
  councilTick();
 }

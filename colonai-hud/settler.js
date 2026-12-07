@@ -61,6 +61,7 @@ function renderMapCard(){
  const a=agents[selected];
  $('mapName').textContent=a.name+' · '+a.role.name;
  for(const key of ['race','culture','faith'])$('map-'+key).textContent=a[key];
+ $('map-wealth').textContent=a.wealth+' coins';
  $('mapDecision').textContent=a.goal;
  $('mapImpact').textContent=selectedDecision().summary;
 }

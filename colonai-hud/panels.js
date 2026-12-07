@@ -2,6 +2,14 @@
 const disputeTones=['#d5b26c','#b8c9a3','#c5a6c0','#92bfca','#e0a06f'];
 const followed=[0,2,3,4];
 function buildPanels(){
+ const switcher=$('censusSwitch');
+ switcher.innerHTML=censusFields.map(([label,key])=>'<button data-census="'+key+'" aria-pressed="'+(key===censusField)+'">'+label+'</button>').join('');
+ switcher.onclick=e=>{
+  const button=e.target.closest('[data-census]');if(!button)return;
+  censusField=button.dataset.census;
+  for(const child of switcher.children)child.setAttribute('aria-pressed',String(child===button));
+  renderCensus();
+ };
  $('motions').innerHTML=motions.map((m,j)=>'<div class="motion"><button class="motionButton" data-motion="'+j+'" aria-expanded="false" aria-controls="detail'+j+'"><span class="motionTitle"><strong>'+m.name+'</strong><small>'+m.issue+'</small></span><canvas id="trend'+j+'" aria-label="Division over the last hour"></canvas><span class="vote" id="vote'+j+'"></span></button><div hidden class="detail" id="detail'+j+'"></div></div>').join('');
  $('decisions').innerHTML=followed.map((i,l)=>'<button class="lane" data-lane="'+l+'"><span><strong></strong><time></time></span><small></small><i><em></em></i></button>').join('');
  $('motions').addEventListener('click',e=>{const btn=e.target.closest('[data-motion]');if(!btn)return;const j=Number(btn.dataset.motion);selectMotion(j);});
@@ -57,7 +65,7 @@ function contentionBallots(j){
 function renderInspector(j){
  const detail=$('detail'+j),m=motions[j],votes=ballots[j],groups=new Map();
  agents.forEach((a,i)=>{
-  const name=a[supportField]||'Unrecorded';
+  const name=censusGroup(a,supportField);
   if(!groups.has(name))groups.set(name,[0,0]);
   groups.get(name)[votes[i]]++;
  });
@@ -74,7 +82,7 @@ function renderInspector(j){
   btn.innerHTML='<strong>'+name+'</strong><span>'+counts[0]+' / '+pct+'%</span><span>'+counts[1]+' / '+(100-pct)+'%</span>';
   btn.style.setProperty('--split',pct+'%');btn.setAttribute('aria-pressed',String(supportGroup===name));
  }
- const member=(i)=>!supportGroup || agents[i][supportField]===supportGroup;
+ const member=(i)=>!supportGroup || censusGroup(agents[i],supportField)===supportGroup;
  const bySide=[0,1].map(side=>agents.filter((_,i)=>member(i)&&votes[i]===side));
  detail.querySelector('.namesHeading strong').textContent=supportGroup||'All settlers';
  detail.querySelector('.allGroups').hidden=!supportGroup;
@@ -124,14 +132,19 @@ function drawTree(t){
  endNames.forEach((o,j)=>{dot(c,end,ys[j],2.6,tone[j]);c.fillStyle=tone[j];c.font=(narrow?'10':'12')+'px monospace';c.fillText(o,end+5,ys[j]+2);c.fillStyle='#e8e3d6';c.font='bold '+(narrow?'10':'12')+'px monospace';c.fillText(predictions[j]+'%',end+5,ys[j]+14);});
  dot(c,...root,3,'#e1c189');
 }
-const censusFields = [['Race', 'race'], ['Culture', 'culture'], ['Faith', 'faith']];
+const censusFields = [['Race', 'race'], ['Culture', 'culture'], ['Faith', 'faith'], ['Wealth', 'wealth']];
+function censusGroup(a,key){
+ if(key==='wealth')return a.wealth<8?'0–7 coins':a.wealth<16?'8–15 coins':'16+ coins';
+ return a[key] || 'Unrecorded';
+}
+let censusField='race';
 let previousCensus = '';
 
 function renderCensus(){
- const groups = censusFields.map(([title, field])=>{
+ const groups = censusFields.filter(([,key])=>key===censusField).map(([title, field])=>{
   const counts = new Map();
   for(const settler of agents){
-   const name = settler[field] || 'Unrecorded';
+   const name = censusGroup(settler,field);
    counts.set(name, (counts.get(name) || 0) + 1);
   }
   const ranked = [...counts].sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]));
@@ -146,7 +159,7 @@ function renderCensus(){
   const section = document.createElement('section');
   section.className = 'censusGroup';
   const heading = document.createElement('h3');
-  heading.textContent = title;
+  heading.textContent = title==='Wealth'?'Personal holdings · '+agents.reduce((sum,a)=>sum+a.wealth,0)+' coins':title;
   const list = document.createElement('dl');
   for(const [name, count] of ranked){
    const share = 100 * count / agents.length;
