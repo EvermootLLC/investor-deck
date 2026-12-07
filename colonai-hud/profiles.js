@@ -5,7 +5,7 @@ function rosterView(){
  profileIndex=null;
  $('profileTitle').textContent='Colonists · '+agents.length;
  $('profileBack').hidden=true;
- $('profileContent').innerHTML='<div class="rosterGrid">'+agents.map((a,i)=>'<button data-person="'+i+'"><strong>'+a.name+'</strong><small>'+a.role.name+' · '+a.race+' · '+a.wealth+' coins</small></button>').join('')+'</div>';
+ $('profileContent').innerHTML='<div class="rosterGrid">'+agents.map((a,i)=>'<button data-person="'+i+'"><strong>'+a.name+'</strong><small>'+a.role.name+' · '+a.race+' · '+a.wealth+' coins</small><small>'+a.ambition.title+'</small></button>').join('')+'</div>';
 }
 function field(label,value){return '<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';}
 function showProfile(i){
@@ -23,7 +23,7 @@ function updateProfile(){
  if(profileIndex===null||!register.open)return;
  const i=profileIndex,a=agents[i],forecast=selectedDecision();
  const nextClear=nextTask(i,false)[0],nextFlood=nextTask(i,true)[0];
- $('profileLive').innerHTML=field('Wealth',a.wealth+' coins')+field('Emotional state',Math.round(a.morale)+'/100 morale · '+(a.morale<50?'Strained':a.morale<72?'Steady':'High spirits'))+field('Current decision',a.goal)+field('Latest memory',a.memory)+field('POE',forecast.summary)+field('Decision policy · next assignment','Personal caution '+a.caution+'/100. With a clear-ford report: '+nextClear+'. With a flood warning: '+nextFlood+'.')+field('Council positions',motions.map((m,j)=>m.issue+': '+m.sides[ballots[j][i]]).join('<br>'));
+ $('profileLive').innerHTML=field('Job',a.role.name)+field('Ambition',a.ambition.title)+field('Work goal',a.role.goals[a.ambition.task][0]+' · '+a.ambition.done+' / '+a.ambition.target+' completed')+field('Wealth',a.wealth+' coins')+field('Emotional state',Math.round(a.morale)+'/100 morale · '+(a.morale<50?'Strained':a.morale<72?'Steady':'High spirits'))+field('Current decision',a.goal)+field('Latest memory',a.memory)+field('POE',forecast.summary)+field('Decision policy · next assignment','Personal caution '+a.caution+'/100. With a clear-ford report: '+nextClear+'. With a flood warning: '+nextFlood+'.')+field('Council positions',motions.map((m,j)=>m.issue+': '+m.sides[ballots[j][i]]).join('<br>'));
 }
 function openRegister(detail){
  register.showModal();

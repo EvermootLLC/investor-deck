@@ -35,6 +35,7 @@ function inform(i,from){
 }
 function nextTask(i,belief){
  const a=agents[i],seq=a.seq+1,choice=a.role.goals[a.seq%3];let [goal,place]=choice;
+ if(a.ambition && a.ambition.done<a.ambition.target && seq%3===0){[goal,place]=a.role.goals[a.ambition.task];}
  if(a.role.name==='Steward' && stock[0]<230){goal='Mill emergency rations';place='store';}
  if(a.role.name==='Forester' && stock[1]<75){goal='Restock the timber yard';place='grove';}
  if(belief && a.caution>=55 && seq%3!==0){
@@ -130,6 +131,10 @@ function complete(i){
   a.memory='At council I chose to '+a.goal.toLowerCase()+'.';
   addRecord('MOIRAI',a.name+' · '+a.goal.toLowerCase()+'.');
  }
+ if(paidWork && a.ambition && a.goal===a.role.goals[a.ambition.task][0] && a.ambition.done<a.ambition.target){
+  a.ambition.done++;
+  if(a.ambition.done===a.ambition.target)addRecord('MYNDSET',a.name+' achieved an ambition: '+a.ambition.title+'.');
+ }
  if(paidWork){
   if(treasury>=2)transferCoins(i,2,'Wage · '+a.goal);
   shopAfterWork(i);
@@ -166,3 +171,16 @@ function tick(){
 initCouncil();
 for(let i=0;i<24;i++)assign(i);
 while(minute<527)tick();
+
+const careerPaths={
+ Carrier:['Become a depot quartermaster','Master the grain route','Become the council courier'],
+ Scout:['Become a river surveyor','Map the ridge trails','Become the colony herald'],
+ Smith:['Become a master toolsmith','Keep the forge supplied','Equip the field crews'],
+ Grower:['Become a master barley grower','Build the winter grain reserve','Master field irrigation'],
+ Steward:['Become the colony auditor','Feed every household','Become the harvest assessor'],
+ Forester:['Become a master woodcutter','Build a winter timber reserve','Keep the forge burning']
+};
+for(const [i,a] of agents.entries()){
+ const profile=profiles[i],task=(profile.ocean[0]+profile.ocean[2]+i)%3;
+ a.ambition={title:careerPaths[a.role.name][task],task,target:3+Math.floor(profile.ocean[1]/20),done:0};
+}
