@@ -29,6 +29,7 @@ function dispatch(i){
  log(i,'Dispatch '+qty+' '+goods[k]+' to '+systems[r.b].name,'Of the available outbound spans, this destination has the lowest stores ('+state.stock[r.b]+' crates). The shipment leaves '+state.stock[i]+' in reserve.');
 }
 function advance(){
+ watchBegan=performance.now();subWatch=0;
  state.watch++;
  const handled=new Set();
  for(const f of [...state.flights]){
@@ -45,23 +46,74 @@ function advance(){
   if((state.watch+i)%4===0)state.stock[i]+=3;
   if(!handled.has(i)&&(state.watch+i)%3===1)dispatch(i);
  });
- save();render();
+ sampleWatch();save();render();
 }
 const svg=(tag,attrs)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
+const frameLength=6500;
+let watchBegan=performance.now(),subWatch=0;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function sampleWatch(){
+ state.telemetry??=[];
+ state.telemetry.push({watch:state.watch,flights:state.flights.length,cargo:state.flights.reduce((n,f)=>n+f.qty,0),stocks:state.stock.slice()});
+ if(state.telemetry.length>32)state.telemetry.shift();
+}
+function plotTraces(){
+ const samples=state.telemetry;
+ $('sampleRange').textContent='W'+samples[0].watch+' – W'+state.watch;
+ const metrics=[['Freighters','#81e8ec',v=>v.flights],['Cargo afloat','#e8c685',v=>v.cargo],['Local stock','#adaddd',v=>v.stocks[state.selected]]];
+ $('traces').replaceChildren(...metrics.map(([label,color,get])=>{
+  const vals=samples.map(get),peak=Math.max(1,...vals);
+  const pts=vals.map((v,n)=>[2+116*n/Math.max(1,vals.length-1),33-29*v/peak]);
+  const last=pts.at(-1),fig=document.createElement('figure'),caption=document.createElement('figcaption'),value=document.createElement('b');
+  fig.className='trace';caption.textContent=label;value.textContent=vals.at(-1);value.style.color=color;
+  const chart=svg('svg',{viewBox:'0 0 120 36',preserveAspectRatio:'none',role:'img','aria-label':label+' over '+vals.length+' watches, latest '+vals.at(-1)});
+  chart.append(svg('path',{d:'M0 8H120 M0 20H120 M0 33H120',stroke:'#29404b','stroke-width':.6}));
+  const points=pts.map(p=>p.join(',')).join(' ');
+  chart.append(svg('polygon',{points:'2,35 '+points+' '+last[0]+',35',fill:color,opacity:.09}),svg('polyline',{points,fill:'none',stroke:color,'stroke-width':1.6}),svg('circle',{cx:last[0],cy:last[1],r:2,fill:color}));
+  fig.append(caption,value,chart);return fig;
+ }));
+}
+function flightProgress(f){
+ return Math.min(.96,Math.max(0,(state.watch-f.depart+subWatch)/(f.due-f.depart)));
+}
+function drawShips(){
+ $('ships').replaceChildren(...state.flights.map(f=>{
+  const path=spans[f.route],length=path.getTotalLength(),pos=flightProgress(f)*length;
+  const here=path.getPointAtLength(pos),tail=path.getPointAtLength(Math.max(0,pos-8));
+  const group=svg('g',{class:'freighter'});
+  group.append(svg('line',{x1:tail.x,y1:tail.y,x2:here.x,y2:here.y,stroke:'#c89a57','stroke-width':1.6}),svg('path',{d:'M0 -2.7 2.7 0 0 2.7 -2.7 0Z',transform:'translate('+here.x+' '+here.y+')',fill:'#ffe3a0'}));
+  return group;
+ }));
+}
+function animationFrame(now){
+ if(!state.paused&&!document.hidden&&!reducedMotion.matches){
+  subWatch=Math.min(.98,(now-watchBegan)/frameLength);drawShips();
+ }
+}
 for(let i=1;i<=170;i++){
  const x=(i*147.753)%375,y=(i*i*11.413)%335;
  $('stars').append(svg('circle',{cx:x,cy:y,r:i%9===0?1:.55,fill:'#c0dae5',opacity:.25+i%6/10}));
 }
+// Project the stellar disk onto the holotable independently of navigable routes.
+for(let i=0;i<720;i++){
+ const radius=9+142*Math.sqrt((i*.61803399)%1),arm=i%3;
+ const theta=arm*2*Math.PI/3+radius*.023+Math.sin(i*37)*.3;
+ const x=radius*Math.cos(theta),y=radius*Math.sin(theta)*.43;
+ $('disc').append(svg('circle',{cx:180+x*.8+y*.6,cy:159-x*.6+y*.8,r:.45+(i%7)/9,fill:i%5?'#659fb7':'#bfd5e3',opacity:.14+(i%4)*.08}));
+}
+for(const r of [46,94,140])$('disc').append(svg('circle',{cx:180,cy:160,r,fill:'none',stroke:'#447483','stroke-width':.6,'stroke-dasharray':'2 6',opacity:.65}));
 const spans=routes.map(r=>{
  const [x1,y1]=systems[r.a].point,[x2,y2]=systems[r.b].point;
- const l=svg('line',{x1,y1,x2,y2,'stroke-width':1,'stroke-dasharray':r.kind==='Optional charter'?'3 4':'none'});
+ const dx=x2-x1,dy=y2-y1;
+ const path='M'+x1+' '+y1+' Q'+((x1+x2)/2-dy*.15)+' '+((y1+y2)/2+dx*.15)+' '+x2+' '+y2;
+ const l=svg('path',{d:path,fill:'none','stroke-width':1.4,'stroke-dasharray':r.kind==='Optional charter'?'3 4':'none'});
  $('lanes').append(l);return l;
 });
 const nodes=systems.map((s,i)=>{
  const [x,y]=s.point,g=svg('g',{class:'node',role:'button',tabindex:0,'aria-label':'Inspect '+s.name});
  const marker=svg('circle',{cx:x,cy:y,r:4,stroke:'#afd6d7'}),label=svg('text',{x:x+(x>270?-8:8),y:y-7,'text-anchor':x>270?'end':'start'});
  label.textContent=s.name;const width=34+s.name.length*6;
- g.append(svg('rect',{x:x>270?x+17-width:x-17,y:y-21,width,height:42,fill:'transparent'}),marker,label);
+ g.append(svg('path',{class:'reticle',d:'M-10 -4v-6h6 M4 -10h6v6 M10 4v6H4 M-4 10h-6V4',transform:'translate('+x+' '+y+')',fill:'none',stroke:'#ecc680'}),svg('rect',{x:x>270?x+17-width:x-17,y:y-21,width,height:42,fill:'transparent'}),marker,label);
  const pick=()=>{state.selected=i;save();render()};
  g.onclick=pick;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}};
  $('nodes').append(g);return {g,marker};
@@ -73,16 +125,29 @@ function render(){
  $('system').textContent=s.name;$('systemID').textContent=s.id.toUpperCase();
  $('port').textContent=s.port||'Orbital freight interchange';
  $('stocks').textContent=state.stock[i]+' crates on hand · '+reserve(i)+' preferred reserve';
- $('factions').textContent=s.factions.map(f=>f[0]+' ('+f[1]+')').join(' · ');
+ $('factions').replaceChildren(...s.factions.map(f=>{const tag=document.createElement('span');tag.className='faction';tag.textContent=f[0]+' · '+f[1];return tag}));
  nodes.forEach(({g,marker},n)=>{g.setAttribute('aria-pressed',n===i);marker.setAttribute('fill',n===i?'#ffcf75':'#568c99');marker.setAttribute('r',n===i?6:4)});
- $('ships').replaceChildren();
- spans.forEach((l,k)=>{const r=routes[k];l.setAttribute('stroke',r.a===i||r.b===i?'#cfab68':'#3a6575')});
- for(const f of state.flights){
-  const r=routes[f.route],[x,y]=systems[r.a].point,[endX,endY]=systems[r.b].point;
-  const progress=Math.min(.94,(state.watch-f.depart+.3)/(f.due-f.depart));
-  const px=x+(endX-x)*progress,py=y+(endY-y)*progress;
-  $('ships').append(svg('path',{d:'M0 -3 3 0 0 3 -3 0Z',transform:'translate('+px+' '+py+')',fill:'#f7d68f'}));
- }
+ spans.forEach((l,k)=>{
+  const r=routes[k],selected=r.a===i||r.b===i,busy=state.flights.some(f=>f.route===k);
+  l.setAttribute('stroke',selected?'#e6bf74':busy?'#64bccb':'#365b6b');l.classList.toggle('laneGlow',selected||busy);
+ });
+ drawShips();plotTraces();
+ const net=$('linksNet');net.replaceChildren();
+ const hub=document.createElement('div');hub.className='netHub';hub.textContent=s.name;
+ const peers=document.createElement('div');peers.className='netPeers';net.append(hub,peers);
+ $('routeMatrix').replaceChildren();
+ routes.forEach((r,k)=>{
+  if(r.a!==i&&r.b!==i)return;
+  const f=state.flights.find(f=>f.route===k),row=document.createElement('div'),dest=document.createElement('span'),rail=document.createElement('span'),bar=document.createElement('i'),eta=document.createElement('span');
+  const next=r.a===i?r.b:r.a,peer=document.createElement('button');
+  peer.className='netPeer'+(f?' activeLane':'');peer.textContent=systems[next].name;
+  peer.setAttribute('aria-label','Inspect connected system '+systems[next].name);peer.onclick=()=>{state.selected=next;save();render()};
+  peers.append(peer);
+  row.className='track';dest.textContent=r.a===i?'To '+systems[r.b].name:'From '+systems[r.a].name;
+  rail.className='rail';bar.style.width=(f?100*flightProgress(f):0)+'%';rail.append(bar);eta.className='trackETA';
+  eta.textContent=f?(f.held?'HOLD':'ETA')+' W'+f.due:'CLEAR';
+  row.append(dest,rail,eta);$('routeMatrix').append(row);
+ });
  const pane=$('decisions');pane.replaceChildren();
  line(pane,s.actor+' · port dispatcher',true);line(pane,s.factions[0][0]+' liaison · '+values[i%3]+' · reserve target '+reserve(i));
  for(const e of state.logs[i].slice(0,2)){line(pane,'W'+e.watch+' · '+e.choice,true);line(pane,e.why)}
@@ -105,8 +170,9 @@ $('world').onchange=()=>{
  location.assign($('world').value);
 };
 $('step').onclick=advance;
-$('pause').onclick=()=>{state.paused=!state.paused;save();render()};
+$('pause').onclick=()=>{state.paused=!state.paused;watchBegan=performance.now()-subWatch*frameLength;save();render()};
 $('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems, cargo and decision history.')){state=initial();seedActivity()}};
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-if(state.watch===0)seedActivity();else render();
-setInterval(()=>{if(!state.paused&&!document.hidden)advance()},6500);
+if(state.watch===0)seedActivity();else{if(!state.telemetry?.length)sampleWatch();render();}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchBegan=performance.now()-subWatch*frameLength});
+setInterval(()=>{if(state.paused||document.hidden)return;const now=performance.now();if(now-watchBegan>=frameLength)advance();else animationFrame(now)},100);
