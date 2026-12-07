@@ -1,0 +1,84 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const colors={gold:'#dfbd7a',jade:'#83c9b7',rust:'#cd947c',violet:'#b1a0c0',grid:'#343a2e'};
+let seed=8374;
+function random(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const names=['Mara Vale','Orin Pike','Nell Ash','Ivo Reed','Tess Alder','Fen Moss','Sela Wren','Bram Hollis','Una Wick','Dain Vale','Rue Moss','Eli Reed','Nara Ash','Pip Wren','Ari Alder','Otto Pike','Etta Wick','Kit Hollis','Tala Reed','Rune Ash','Mika Wren','Ansel Vale','Lena Moss','Sol Alder'];
+const places={fields:[.33,.69],forge:[.50,.31],hall:[.43,.51],store:[.59,.59],bank:[.74,.43],grove:[.19,.40],ridge:[.60,.24]};
+const roles=[
+ {name:'Carrier',goals:[['Load grain','store'],['Haul the grain','fields'],['Deliver to the hall','hall']]},
+ {name:'Scout',goals:[['Inspect the river','bank'],['Walk the ridge','ridge'],['Report to the hall','hall']]},
+ {name:'Smith',goals:[['Shape tool heads','forge'],['Collect charcoal','store'],['Deliver tools','fields']]},
+ {name:'Grower',goals:[['Gather barley','fields'],['Store the harvest','store'],['Check irrigation','bank']]},
+ {name:'Steward',goals:[['Audit the stores','store'],['Distribute rations','hall'],['Inspect the crop','fields']]},
+ {name:'Forester',goals:[['Gather timber','grove'],['Stack cut logs','store'],['Supply the forge','forge']]}
+];
+const stockNames=['Rations','Timber','Tools','Grain'];
+const stock=[242,85,37,93], history=[],record=[],decisions=[],edges=[];
+const agents=names.map((name,i)=>({name,role:roles[i%6],caution:Math.round(45+random()*50),report:-1,memory:'The storehouse has room for another delivery.',goal:'Begin shift',place:'hall',x:.43+(random()-.5)*.23,y:.51+(random()-.5)*.22,dx:.43,dy:.51,seq:i%3}));
+for(let i=0;i<24;i++){edges.push([i,(i+1)%24,i%3===0]);if(i<18)edges.push([i,(i+6)%24,i%2===0]);if(i%3===0)edges.push([i,(i+11)%24,false]);}
+let minute=430, water=.87, risk=false, bulletin=0, selected=0, running=true,speed=1,phase=0,cohesion=72, probs=[70,22,8], priority=-1;
+function stamp(m=minute){return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+function addRecord(kind,message){record.unshift({kind,message,time:stamp()});record.length=Math.min(record.length,8);}
+function addDecision(i,goal){agents[i].lastDecision=minute;decisions.unshift({i,goal,time:stamp()});decisions.length=Math.min(decisions.length,10);}
+function inform(i,from){
+ const a=agents[i];if(a.report===bulletin)return;
+ a.report=bulletin;a.knowsFlood=risk;a.memory=(from<0?'Observed at the bank':agents[from].name.split(' ')[0]+' reported')+(risk?' rising water.':' a clear crossing.');
+ if(from>=0){cohesion=clamp(cohesion+.22,48,96);addRecord('MOIRAI',agents[from].name.split(' ')[0]+' told '+a.name.split(' ')[0]+(risk?' the river is rising.':' the crossing is clear.'));}
+}
+function assign(i){
+ const a=agents[i],choice=a.role.goals[a.seq++%3];let [goal,place]=choice;
+ if(a.role.name==='Steward' && stock[0]<230){goal='Mill emergency rations';place='store';}
+ if(a.role.name==='Forester' && stock[1]<75){goal='Restock the timber yard';place='grove';}
+ if(a.knowsFlood && a.caution>=55 && a.seq%3!==0){
+  if(a.role.name==='Carrier'){goal='Reroute via the ridge';place='ridge';}
+  if(a.role.name==='Scout'){goal='Relay the flood warning';place='hall';}
+  if(a.role.name==='Grower'){goal='Move grain to cover';place='store';}
+ }
+ if(ballots.length && (a.seq+i)%7===0){
+  goal=motions[a.focus].acts[ballots[a.focus][i]];place='hall';
+ }
+ a.goal=goal;a.place=place;a.dx=places[place][0]+(random()-.5)*.035;a.dy=places[place][1]+(random()-.5)*.04;
+ a.legDistance=Math.hypot(a.dx-a.x,a.dy-a.y);
+ addDecision(i,goal);
+}
+function complete(i){
+ const a=agents[i];
+ if(a.goal==='Gather barley')stock[3]+=4;
+ if(a.goal==='Gather timber'||a.goal==='Restock the timber yard')stock[1]+=3;
+ if(a.goal==='Shape tool heads'&&stock[1]>1){stock[2]+=2;stock[1]-=2;addRecord('GAIA',a.name.split(' ')[0]+' forged two tool heads for the fields.');}
+ if((a.goal==='Distribute rations'||a.goal==='Mill emergency rations')&&stock[3]>2){stock[0]+=6;stock[3]-=3;}
+ if(a.goal==='Move grain to cover'){stock[3]+=1;addRecord('GAIA',a.name.split(' ')[0]+' secured a sack of grain.');}
+ if(a.goal==='Reroute via the ridge')addRecord('AION',a.name.split(' ')[0]+' reached the ridge with the cargo dry.');
+ if(a.place==='hall' && motions[a.focus].acts.includes(a.goal)){
+  a.memory='At council I chose to '+a.goal.toLowerCase()+'.';
+  addRecord('MOIRAI',a.name+' · '+a.goal.toLowerCase()+'.');
+ }
+ if(a.place==='bank')inform(i,-1);
+ assign(i);
+}
+function tick(){
+ minute++;
+ water=1.28+.52*Math.sin((minute-482)/17)+.06*Math.sin(minute/4);
+ const nowRisk=water>=1.42;
+ if(nowRisk!==risk||minute===431){risk=nowRisk;bulletin++;const scout=agents.reduce((best,a,i)=>Math.hypot(a.x-.74,a.y-.43)<Math.hypot(agents[best].x-.74,agents[best].y-.43)?i:best,0);inform(scout,-1);priority=scout;addRecord('GAIA',risk?'The river rose above the ford marker.':'Water receded below the ford marker.');}
+ if(minute%2===0){
+  const links=edges.filter(([i,j])=>(agents[i].report===bulletin)!==(agents[j].report===bulletin));
+  if(links.length){let [i,j]=links[Math.floor(random()*links.length)];if(agents[j].report===bulletin)[i,j]=[j,i];inform(j,i);priority=j;}
+ }
+ councilTick();
+ if(priority>=0){assign(priority);priority=-1;}
+ for(const [i,a] of agents.entries()){
+  const dx=a.dx-a.x,dy=a.dy-a.y,d=Math.hypot(dx,dy),move=.013+(i%4)*.002;
+  a.px=a.x;a.py=a.y;
+  if(d<=move){a.x=a.dx;a.y=a.dy;complete(i);}else{a.x+=dx/d*move;a.y+=dy/d*move;}
+ }
+ if(minute%3===0)stock[0]=Math.max(0,stock[0]-2);
+ if(minute%7===0)cohesion=clamp(cohesion-(risk?.7:.3),48,96);
+ forecastRun();
+ history.push({stock:stock.slice(),probs:probs.slice(),council:ballots.map((votes,j)=>projectCouncil(j,votes).result),pressure:pressure.slice()});if(history.length>61)history.shift();
+}
+initCouncil();
+for(let i=0;i<24;i++)assign(i);
+while(minute<527)tick();
