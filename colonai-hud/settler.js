@@ -29,6 +29,11 @@ const taskEffects={
 };
 const specialSlot={'Reroute via the ridge':1,'Relay the flood warning':2,'Move grain to cover':1,'Mill emergency rations':1,'Restock the timber yard':0};
 function workEffect(goal){
+ const recipe=craftRecipes[goal];
+ if(recipe){
+  if(recipe.input>=0 && stock[recipe.input]<recipe.cost)return ['Wait','Shortage','Insufficient '+stockNames[recipe.input].toLowerCase()+' for this assignment.'];
+  return ['Work',stockNames[recipe.out]+' +'+recipe.yield,(recipe.cost?'Use '+recipe.cost+' '+stockNames[recipe.input].toLowerCase()+' to add ':'Add ')+recipe.yield+' '+stockNames[recipe.out].toLowerCase()+' to colony stores.'];
+ }
  if(goal.startsWith('Build '))return ['Build','Construction','Finish one of three construction shifts.'];
  if(goal.startsWith('Operate '))return ['Produce','Wholesale','Sell four units to colony stores if inputs and treasury funds are available.'];
  if(goal==='Shape tool heads' && stock[1]<2)return ['Forge','No timber','Insufficient timber to forge tools.'];

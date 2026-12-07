@@ -12,8 +12,67 @@ const roles=[
  {name:'Smith',goals:[['Shape tool heads','forge'],['Collect charcoal','store'],['Deliver tools','fields']]},
  {name:'Grower',goals:[['Gather barley','fields'],['Store the harvest','store'],['Check irrigation','bank']]},
  {name:'Steward',goals:[['Audit the stores','store'],['Distribute rations','hall'],['Inspect the crop','fields']]},
- {name:'Forester',goals:[['Gather timber','grove'],['Stack cut logs','store'],['Supply the forge','forge']]}
+ {name:'Forester',goals:[['Gather timber','grove'],['Stack cut logs','store'],['Supply the forge','forge']]},
+{"name":"Fisher","goals":[["Fish the shallows","bank"],["Set sheltered fish traps","bank"],["Land the catch","store"]]},
+{"name":"Miller","goals":[["Mill barley","store"],["Grind reserve grain","store"],["Pack flour rations","hall"]]},
+{"name":"Carpenter","goals":[["Carve tool handles","forge"],["Make depot hand tools","store"],["Make field implements","fields"]]}
 ];
+const craftRecipes={
+ "Fish the shallows": {
+  "input": -1,
+  "cost": 0,
+  "out": 0,
+  "yield": 3
+ },
+ "Set sheltered fish traps": {
+  "input": -1,
+  "cost": 0,
+  "out": 0,
+  "yield": 2
+ },
+ "Land the catch": {
+  "input": -1,
+  "cost": 0,
+  "out": 0,
+  "yield": 2
+ },
+ "Mill barley": {
+  "input": 3,
+  "cost": 2,
+  "out": 0,
+  "yield": 4
+ },
+ "Grind reserve grain": {
+  "input": 3,
+  "cost": 3,
+  "out": 0,
+  "yield": 6
+ },
+ "Pack flour rations": {
+  "input": 3,
+  "cost": 1,
+  "out": 0,
+  "yield": 2
+ },
+ "Carve tool handles": {
+  "input": 1,
+  "cost": 1,
+  "out": 2,
+  "yield": 1
+ },
+ "Make depot hand tools": {
+  "input": 1,
+  "cost": 2,
+  "out": 2,
+  "yield": 1
+ },
+ "Make field implements": {
+  "input": 1,
+  "cost": 2,
+  "out": 2,
+  "yield": 2
+ }
+};
 const stockNames=['Rations','Timber','Tools','Grain'];
 const stock=[242,85,37,93], history=[],record=[],decisions=[],edges=[];
 const agents=names.map((name,i)=>({name,role:roles[i%6],caution:Math.round(45+random()*50),report:-1,memory:'The storehouse has room for another delivery.',goal:'Begin shift',place:'hall',x:.43+(random()-.5)*.23,y:.51+(random()-.5)*.22,dx:.43,dy:.51,seq:i%3}));
@@ -79,6 +138,9 @@ function nextTask(i,belief,a=agents[i],side=ballots[a.focus]?.[i]){
   const productive=v.site.good!==0||stock[3]>=2;
   if(v.progress<3||productive){goal=(v.progress<3?'Build ':'Operate ')+v.site.name;place=v.site.place;}
  }
+ if(a.role.name==='Fisher' && belief){goal='Set sheltered fish traps';place='bank';}
+ if(a.role.name==='Miller' && stock[0]<80 && stock[3]>=3){goal='Grind reserve grain';place='store';}
+ if(a.role.name==='Carpenter' && stock[2]<30 && stock[1]>=2){goal='Make field implements';place='fields';}
  if(ballots.length && (seq+i)%7===0){
   goal=motions[a.focus].acts[side];place='hall';
  }
@@ -155,7 +217,12 @@ function transferCoins(i,amount,item,reason=null){
 }
 function complete(i){
  const a=agents[i];
- const paidWork=!motions[a.focus].acts.includes(a.goal)
+ const recipe=craftRecipes[a.goal],supplied=!recipe||recipe.input<0||stock[recipe.input]>=recipe.cost;
+ if(recipe && supplied){
+  if(recipe.input>=0)stock[recipe.input]-=recipe.cost;
+  stock[recipe.out]+=recipe.yield;
+ }
+ const paidWork=supplied && !motions[a.focus].acts.includes(a.goal)
   && !(a.goal==='Shape tool heads'&&stock[1]<2)
   && !(['Distribute rations','Mill emergency rations'].includes(a.goal)&&stock[3]<3);
  if(a.goal==='Gather barley')stock[3]+=4;
@@ -249,6 +316,9 @@ for(let i=0;i<24;i++)assign(i);
 while(minute<527)tick();
 
 const careerPaths={
+Fisher:["Teach the next generation of river fishers","Establish a flood-season fishery","Keep fresh fish on every household table"],
+Miller:["Found a school of millers","Build a mill that survives lean harvests","Keep bread affordable for every household"],
+Carpenter:["Pass joinery skills to apprentices","Build durable workshops for the settlement","Equip every grower with reliable implements"],
  Carrier:['Build a depot that can provision the next generation','Establish a dependable trade road between colonies','Earn the trust of every settlement as a courier'],
  Scout:['Teach future scouts to read the river','Chart a safe passage beyond the ridge','Build a warning network that reaches every household'],
  Smith:['Found a school for apprentice smiths','Build a forge that can endure lean winters','Make reliable tools accessible to every field crew'],
@@ -263,7 +333,10 @@ const vocations=[
  [['Mastery','Tradition'],[.5,1,-.5,0,-.1]],
  [['Stewardship','Security'],[-.3,.6,-.4,.8,.3]],
  [['Fairness','Loyalty'],[-.2,.8,.6,.7,.4]],
- [['Stewardship','Tradition'],[.3,.2,-1,.2,-.5]]
+ [['Stewardship','Tradition'],[.3,.2,-1,.2,-.5]],
+[["Independence","Security"],[0.45,0.4,-0.65,-0.15,0.45]],
+[["Mastery","Security"],[-0.3,1,-0.3,0.35,0.4]],
+[["Mastery","Stewardship"],[0.6,0.8,-0.35,0.4,-0.1]]
 ];
 const aspirationPatterns=[
  {types:['Sage','Creator','Magician','Ruler'],weights:[.5,1,.2,.1,-.1]},
@@ -278,7 +351,7 @@ function chooseVocation(p){
  a.role=roles[job];
  const task=favorite(aspirationPatterns.map(({types,weights})=>traitFit(p,weights)+(types.includes(p.archetypes[0])?1.9:0)+(types.includes(p.archetypes[1])?.8:0)));
  const aligned=p.values.filter(v=>vocations[job][0].includes(v));
- a.careerReason='Chose '+a.role.name+' after weighing personality fit across six jobs'+(aligned.length?' and the values '+aligned.join(' and '):'')+'.';
+ a.careerReason='Chose '+a.role.name+' after weighing personality fit across all jobs'+(aligned.length?' and the values '+aligned.join(' and '):'')+'.';
  a.ambitionReason=p.archetypes[0]+' primary, '+p.archetypes[1]+' shadow, and OCEAN scores shaped this preference.';
  a.ambition={title:careerPaths[a.role.name][task],task,target:3+Math.floor(p.ocean[1]/20),done:0,milestones:0};
  a.careerReason+=' OCEAN fit '+traitFit(p,vocations[job][1]).toFixed(2)+'.';
