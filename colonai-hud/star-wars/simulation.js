@@ -91,7 +91,7 @@ function dispatch(i){
 }
 function advance(){
  watchBegan=performance.now();subWatch=0;
- state.watch++;
+ state.watch++;resolveCover();
  const handled=new Set();
  for(const f of [...state.flights]){
   if(f.due>state.watch)continue;
@@ -100,6 +100,7 @@ function advance(){
    f.held=true;f.due++;if(f.id===state.charter?.id){state.charter.due=f.due;state.charter.status='Approach hold'}broadcast('HOLD',f);log(i,'Hold freight at the approach fix','The berth is occupied. '+systems[r.a].name+' freight receives a revised clearance for watch '+f.due+'.');handled.add(i);continue;
   }
   if(f.id===state.charter?.id)state.charter.status='Docked';
+  if(f.id===state.coverJob?.snapshot.id)state.coverJob.arrived=state.watch;
   broadcast('DOCKED',f);state.stock[i]+=f.qty;state.flights.splice(state.flights.indexOf(f),1);handled.add(i);
   log(i,'Clear '+f.qty+' '+goods[f.route]+' for unloading','The approach window is open. The port has taken custody of the shipment from '+systems[r.a].name+'.');
  }
@@ -258,7 +259,7 @@ function render(){
   const r=routes[k],selected=r.a===i||r.b===i,busy=state.flights.some(f=>f.route===k);
   l.setAttribute('stroke',selected?'#e6bf74':busy?'#64bccb':'#365b6b');l.classList.toggle('laneGlow',selected||busy);
  });
- spans[charter].classList.add('charterLane');convoyView();renderInstruments();drawShips();plotTraces();
+ spans[charter].classList.add('charterLane');convoyView();renderInstruments();if($('registry').open)inspectShip();drawShips();plotTraces();
  const net=$('linksNet');net.replaceChildren();
  const hub=document.createElement('div');hub.className='netHub';hub.textContent=s.name;
  const peers=document.createElement('div');peers.className='netPeers';net.append(hub,peers);
@@ -297,6 +298,12 @@ $('world').onchange=()=>{
  if(!save()){alert('Unable to save Star Wars in this browser. Your session is still open.');$('world').value='./';return}
  location.assign($('world').value);
 };
+$('applyDelay').onclick=applyCharterDelay;
+$('caseStep').onclick=advanceCase;
+$('registryHull').replaceChildren(...[...fleet,localHull].map((h,k)=>new Option(h[0],k)));
+$('registryHull').onchange=inspectShip;
+$('inspectHull').onclick=()=>{$('registryHull').value=tracked?.route??charter;inspectShip();$('registry').showModal()};
+$('closeRegistry').onclick=()=>$('registry').close();
 $('step').onclick=advance;
 $('pause').onclick=()=>{state.paused=!state.paused;watchBegan=performance.now()-subWatch*frameLength;save();render()};
 $('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems, cargo and decision history.')){compareDelay=false;pinnedCharter=null;state=initial();seedActivity()}};
