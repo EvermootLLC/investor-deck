@@ -128,3 +128,25 @@ function frame(now){
 buildPanels();refresh();controls();
 new ResizeObserver(()=>{paintPlots();drawMap(elapsed,phase);drawTree(elapsed);}).observe(document.querySelector('.board'));
 requestAnimationFrame(frame);
+
+const colonyNameKey='colonai.hud.colonyName';
+function displayColonyName(name){
+ $('colonyName').textContent=name;
+ $('map').setAttribute('aria-label','Animated overhead map of '+name+' and its working colonists');
+}
+try{displayColonyName(localStorage.getItem(colonyNameKey)?.trim()||'Everhome');}catch{}
+$('colonyName').onclick=()=>{
+ $('newName').value=$('colonyName').textContent;
+ $('newName').setCustomValidity('');
+ $('renameColony').showModal();$('newName').focus();$('newName').select();
+};
+$('cancelName').onclick=()=>$('renameColony').close();
+$('newName').oninput=()=>$('newName').setCustomValidity('');
+$('renameForm').onsubmit=e=>{
+ e.preventDefault();
+ const name=$('newName').value.trim();
+ if(!name){$('newName').setCustomValidity('Enter a colony name.');$('newName').reportValidity();return;}
+ displayColonyName(name);
+ try{localStorage.setItem(colonyNameKey,name);}catch{}
+ $('renameColony').close();
+};
