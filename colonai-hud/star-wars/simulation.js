@@ -18,7 +18,8 @@ function save(){try{localStorage.setItem(key,JSON.stringify(state));return true}
 function log(i,choice,why){
  const events=state.logs[i];events.unshift({watch:state.watch,choice,why});events.length=Math.min(4,events.length);
 }
-const callsign=f=>'GX-'+String(f.id).padStart(3,'0');
+const callsign=f=>fleet[f.route][0];
+$('delayTest').onclick=()=>{compareDelay=!compareDelay;pinnedCharter=compareDelay?{...state.charter}:null;convoyView()};
 function broadcast(type,f){
  state.messages??=[];
  state.messages.unshift({type,id:f.id,route:f.route,qty:f.qty,watch:state.watch,due:f.due});
@@ -41,6 +42,11 @@ function renderInstruments(){
  $('contact').disabled=!tracked;$('followPort').hidden=!tracked;
  if(tracked)$('contact').value=tracked.id;
  const r=tracked&&routes[tracked.route];
+ const hull=tracked&&fleet[tracked.route];
+ $('shipHull').replaceChildren();
+ if(hull)$('shipHull').append(svg('path',{d:hull[5]}),svg('path',{d:'M0 -8v17m-4-11h8',stroke:'#f3c778'}));
+ $('shipBio').textContent=hull?hull[0]+' · '+hull[1]+' · '+hull[2]+' · Capt. '+hull[3]+'. '+hull[4]:'';
+
  $('flightPath').textContent=r?systems[r.a].name+' → '+systems[r.b].name:'No active contacts';
  $('manifest').textContent=r?tracked.qty+' crates · '+goods[tracked.route]:'Awaiting the next dispatch';
  $('arrival').textContent=r?'ETA W'+tracked.due:'';
@@ -79,6 +85,7 @@ function dispatch(i){
  state.stock[i]-=qty;
  const delayed=k===interference();
  const flight={id:++state.sequence,route:k,qty,depart:state.watch,due:state.watch+duration(r)+(delayed?1:0),held:false};
+ if(k===charter)recordCharter(flight);
  state.flights.push(flight);broadcast(delayed?'ION DELAY':'DEPART',flight);
  log(i,'Dispatch '+qty+' '+goods[k]+' to '+systems[r.b].name,'Of the available outbound spans, this destination has the lowest stores ('+state.stock[r.b]+' crates). The shipment leaves '+state.stock[i]+' in reserve.');
 }
@@ -90,8 +97,9 @@ function advance(){
   if(f.due>state.watch)continue;
   const r=routes[f.route],i=r.b;
   if(!f.held&&(handled.has(i)||(state.watch+i)%5===0)){
-   f.held=true;f.due++;broadcast('HOLD',f);log(i,'Hold freight at the approach fix','The berth is occupied. '+systems[r.a].name+' freight receives a revised clearance for watch '+f.due+'.');handled.add(i);continue;
+   f.held=true;f.due++;if(f.id===state.charter?.id){state.charter.due=f.due;state.charter.status='Approach hold'}broadcast('HOLD',f);log(i,'Hold freight at the approach fix','The berth is occupied. '+systems[r.a].name+' freight receives a revised clearance for watch '+f.due+'.');handled.add(i);continue;
   }
+  if(f.id===state.charter?.id)state.charter.status='Docked';
   broadcast('DOCKED',f);state.stock[i]+=f.qty;state.flights.splice(state.flights.indexOf(f),1);handled.add(i);
   log(i,'Clear '+f.qty+' '+goods[f.route]+' for unloading','The approach window is open. The port has taken custody of the shipment from '+systems[r.a].name+'.');
  }
@@ -136,7 +144,7 @@ function drawShips(){
   const path=spans[f.route],length=path.getTotalLength(),pos=flightProgress(f)*length;
   const here=path.getPointAtLength(pos),tail=path.getPointAtLength(Math.max(0,pos-8));
   const group=svg('g',{class:'freighter'});
-  group.append(svg('line',{x1:tail.x,y1:tail.y,x2:here.x,y2:here.y,stroke:'#c89a57','stroke-width':1.6}),svg('path',{d:'M0 -2.7 2.7 0 0 2.7 -2.7 0Z',transform:'translate('+here.x+' '+here.y+')',fill:'#ffe3a0'}));
+  group.append(svg('line',{x1:tail.x,y1:tail.y,x2:here.x,y2:here.y,stroke:'#c89a57','stroke-width':1.6}),svg('path',{d:fleet[f.route][5],transform:'translate('+here.x+' '+here.y+') scale(.22)',fill:'#ffe3a0'}));
   if(f.id===tracked?.id)group.append(svg('circle',{cx:here.x,cy:here.y,r:6,fill:'none',stroke:'#b0f7e7','stroke-dasharray':'4 3'}));
   return group;
  }));
@@ -250,7 +258,7 @@ function render(){
   const r=routes[k],selected=r.a===i||r.b===i,busy=state.flights.some(f=>f.route===k);
   l.setAttribute('stroke',selected?'#e6bf74':busy?'#64bccb':'#365b6b');l.classList.toggle('laneGlow',selected||busy);
  });
- renderInstruments();drawShips();plotTraces();
+ spans[charter].classList.add('charterLane');convoyView();renderInstruments();drawShips();plotTraces();
  const net=$('linksNet');net.replaceChildren();
  const hub=document.createElement('div');hub.className='netHub';hub.textContent=s.name;
  const peers=document.createElement('div');peers.className='netPeers';net.append(hub,peers);
@@ -281,6 +289,7 @@ function render(){
  });
 }
 function seedActivity(){
+ dispatch(7);
  systems.forEach((s,i)=>log(i,'Review local obligations','Opening stock is '+state.stock[i]+' crates. '+s.actor+' reserves '+reserve(i)+' before releasing freight.'));
  advance();
 }
@@ -290,8 +299,8 @@ $('world').onchange=()=>{
 };
 $('step').onclick=advance;
 $('pause').onclick=()=>{state.paused=!state.paused;watchBegan=performance.now()-subWatch*frameLength;save();render()};
-$('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems, cargo and decision history.')){state=initial();seedActivity()}};
+$('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems, cargo and decision history.')){compareDelay=false;pinnedCharter=null;state=initial();seedActivity()}};
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-if(state.watch===0)seedActivity();else{if(!state.telemetry?.length)sampleWatch();render();}
+if(state.watch===0)seedActivity();else{if(!state.charter){const old=state.flights.find(f=>f.route===charter);if(old)recordCharter(old);else dispatch(7);save();}if(!state.telemetry?.length)sampleWatch();render();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchBegan=performance.now()-subWatch*frameLength});
 setInterval(()=>{if(state.paused||document.hidden)return;const now=performance.now();if(now-watchBegan>=frameLength)advance();else animationFrame(now)},100);
