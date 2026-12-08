@@ -23,7 +23,7 @@
    const offset=k===charter?(charterSample<.12?-1:charterSample<.74?0:charterSample<.94?1:2):slip;
    const late=eta+offset-target;onTime+=late<=0;branches.push({late,u,wiggle:random(i+518)});
   }
-  $('arrivalChance').textContent=active?(k===charter?berthForecast(eta,target)[0]:Math.round(onTime/128*100))+'% est. by W'+target:'No pending arrival';
+  $('arrivalChance').textContent=active?'Arrive by Watch '+target+' · '+(k===charter?berthForecast(eta,target)[0]:Math.round(onTime/128*100))+'%':'No pending arrival';
   chartGrid(arrival);
   for(const b of branches){
    const y=Math.max(4,Math.min(60,28+b.late*10+(b.u-.5)*12));

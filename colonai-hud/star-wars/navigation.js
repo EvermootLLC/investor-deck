@@ -34,13 +34,13 @@ export function corridors(){
   const flow=new T.Points(geo,mat);flow.frustumCulled=false;group.add(flow);streams.push({flow,rail});
  });
  function update(clock,pixel,quality){
-  const selected=state.mapHull??charter,ion=interference();
+  const selected=state.inspector==='system'?-1:(state.mapHull??charter),ion=interference();
   streams.forEach(({flow,rail},k)=>{
    const local=k===routes.length,job=state.coverJob,f=state.flights.find(v=>v.route===k);
    const active=local?job&&!job.delivered:f,held=!!(f?.held||f?.beaconWatch===state.watch),hazard=held||k===ion;
    const color=hazard?0xffa452:local&&active?0x7dffad:k===selected?0xffcf79:0x89d9ee;
    flow.visible=!!active;rail.visible=!local||!!active||k===selected;
-   rail.material.color.setHex(color);rail.material.opacity=active?.44:k===selected?.32:.14;
+   rail.material.color.setHex(color);rail.material.opacity=k===selected?.94:active?.35:.14;
    const u=flow.material.uniforms;u.phase.value=clock*(held?.012:.074);u.px.value=pixel;u.hazard.value=Number(hazard);u.tint.value.setHex(color);
    flow.geometry.setDrawRange(0,Math.floor((135+Math.min(5,(f||job)?.qty||1)*45)*quality));
   });

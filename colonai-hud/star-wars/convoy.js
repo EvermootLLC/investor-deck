@@ -119,17 +119,6 @@ function coverProgress(job){
  const launch=job.launchPhase||0;
  return Math.max(0,Math.min(.99,(state.watch+subWatch-(job.coverDue-1)-launch)/(1-launch)));
 }
-function renderMapOrder(){
- const job=state.coverJob,k=state.mapHull??charter;
- const current=state.flights.find(f=>f.id===state.charter?.id);
- $('mapOrderName').textContent=job?(job.delivered?'Cloudward Kite delivered':'Eris booked Cloudward Kite'):k===fleet.length?'Cloudward Kite':fleet[k][0];
- $('mapOrderDetail').textContent=job?'Lantern W'+(job.finalETA??job.eta)+' · '+job.qty+' crates · '+job.cost+' cr · '+(job.delivered?'Bespin W'+job.delivered:'Cover ETA W'+job.coverDue):k===charter?(current?'Sullust to Bespin · ETA W'+current.due:'Awaiting Sullust dispatch'):k===fleet.length?'On call at the Tibanna platform':systems[routes[k].a].name+' to '+systems[routes[k].b].name;
- if(state.charter?.decision){
-  const d=state.charter.decision;
-  $('mapOrderName').textContent=job?(job.delivered?'Cloudward Kite delivered':'Cloudward Kite in flight'):state.charter.status==='Docked'?'Last Lantern docked':d.kes?.action==='request confirmation'&&!d.eris?'Last Lantern · requesting a fix':d.hold&&d.watch===state.watch?'Last Lantern · navigation hold':'Last Lantern · proceeding';
-  $('mapOrderDetail').textContent=d.reason;
- }
-}
 function positionContacts(){
  const job=state.coverJob, last=job?.snapshot||state.charter;
  const f=state.flights.find(f=>f.id===last?.id);
