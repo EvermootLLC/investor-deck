@@ -150,8 +150,9 @@ const captainTraits=[
  ['Guardian','Service',82,91],['Explorer','Initiative',40,78],['Guardian','Crew safety',86,81],
  ['Provider','Reliability',65,76],['Caregiver','Service',62,88]
 ];
-function captainAssessment(k,qty,item,docked,flight,localOrder){
- const [archetype,value,caution,duty]=captainTraits[k];
+function captainAssessment(k,qty,item,docked,flight,localOrder,traits){
+ const [archetype,value,baseCaution,baseDuty]=captainTraits[k];
+ const [caution,duty]=traits??(k===charter?state.kesTraits:null)??[baseCaution,baseDuty];
  const ion=!!flight&&interference()===k,held=flight?.held;
  const fragile=/medical|coaxium/.test(item);
  let actions,condition;

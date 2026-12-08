@@ -153,6 +153,7 @@ function drawShips(){
  }
  positionContacts();
 }
+let traitDraft=null;
 function renderFlightDeck(){
  const k=state.mapHull??charter,local=k===fleet.length,h=local?localHull:fleet[k],j=state.coverJob;
  const f=state.flights.find(f=>f.route===k);
@@ -168,7 +169,10 @@ function renderFlightDeck(){
  const briefing=captainAssessment(k,qty,item,docked,tracked,local&&j&&!j.delivered);
  $('shipHull').replaceChildren(svg('path',{d:h[5]}));
  $('captain').textContent='Capt. '+h[3]+' ›';
- renderMindGraph(briefing,k);
+ const assess=traits=>captainAssessment(k,qty,item,docked,tracked,local&&j&&!j.delivered,traits);
+ $('kesEditor').hidden=k!==charter;
+ const preview=k===charter?renderTraitEditor(briefing,assess):briefing;
+ renderMindGraph(preview,k);
  $('identity').textContent=briefing.identity;
  $('evidence').textContent=cargo+' · '+briefing.condition;
  $('chosen').textContent=briefing.action;$('alternative').textContent=briefing.other;
@@ -179,6 +183,28 @@ function renderFlightDeck(){
  $('deckDecision').textContent=briefing.action;
  spans.forEach((p,i)=>p.classList.toggle('focusLane',i===k));
  $('localLane').classList.toggle('focusLane',local);
+}
+function renderTraitEditor(live,assess){
+ const applied=state.kesTraits??captainTraits[charter].slice(2);
+ const traits=traitDraft??applied,preview=assess(traits);
+ $('editCaution').value=$('cautionValue').textContent=traits[0];
+ $('editDuty').value=$('dutyValue').textContent=traits[1];
+ const rows=live.actions.map((action,i)=>{
+  const row=document.createElement('tr');
+  for(const [n,v] of [action,live.scores[i]+'%',preview.scores[i]+'%'].entries()){
+   const cell=document.createElement(n?'td':'th');cell.textContent=v;
+   if((n===1&&i===live.winner)||(n===2&&i===preview.winner))cell.className='favored';
+   row.append(cell);
+  }
+  return row;
+ });
+ $('editOdds').replaceChildren(...rows);
+ let threshold=100;
+ while(threshold>=0&&assess([threshold,traits[1]]).winner===0)threshold--;
+ const trigger=threshold<0?'Precaution leads at every Caution setting.':threshold===100?'Schedule leads at every Caution setting.':'Schedule leads at Caution '+threshold+' or lower.';
+ $('crossover').textContent='Preview: '+preview.action+'. '+trigger;
+ $('applyTraits').disabled=traits.every((v,i)=>v===applied[i]);
+ return preview;
 }
 let previousMind=null;
 function renderMindGraph(model,k){
@@ -361,6 +387,9 @@ $('deckPicker').onchange=e=>selectMapShip(Number(e.target.value));
 $('deckRegistry').onclick=()=>openContact(state.mapHull??charter);
 $('applyDelay').onclick=applyCharterDelay;
 $('caseStep').onclick=advanceCase;
+for(const id of ['editCaution','editDuty'])$(id).oninput=()=>{traitDraft=[+$('editCaution').value,+$('editDuty').value];renderFlightDeck()};
+$('applyTraits').onclick=()=>{if(!traitDraft||state.mapHull!==charter&&state.mapHull!=null)return;state.kesTraits=traitDraft;traitDraft=null;save();render()};
+
 $('mindStep').onclick=advance;
 $('registryHull').replaceChildren(...[...fleet,localHull].map((h,k)=>new Option(h[0],k)));
 $('registryHull').onchange=inspectShip;
@@ -368,7 +397,7 @@ $('captain').onclick=()=>{const brief=$('captainBrief');brief.hidden=!brief.hidd
 $('closeRegistry').onclick=()=>$('registry').close();
 $('step').onclick=advance;
 $('pause').onclick=()=>{state.paused=!state.paused;watchBegan=performance.now()-subWatch*frameLength;save();render()};
-$('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems, cargo and decision history.')){compareDelay=false;pinnedCharter=null;state=initial();seedActivity()}};
+$('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems, cargo and decision history.')){compareDelay=false;pinnedCharter=null;traitDraft=null;state=initial();seedActivity()}};
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 if(state.watch===0)seedActivity();else{if(!state.charter){const old=state.flights.find(f=>f.route===charter);if(old)recordCharter(old);else dispatch(7);save();}if(!state.telemetry?.length)sampleWatch();render();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchBegan=performance.now()-subWatch*frameLength});
