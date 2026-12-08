@@ -12,17 +12,16 @@ const fleet = [
  ['Sandglass','Desert lighter','Brassfin skiff','Uma Rin','Flies condenser components to isolated moisture farms.','M-12-21 0-12 12-21 10-3 18 11 6 17 0 13-6 17-18 11-10-3Z']
 ];
 const charter=8;
-let compareDelay=false, pinnedCharter=null;
+
 function recordCharter(f){
+ if(state.coverJob?.arrived&&state.coverJob.delivered)delete state.coverJob;
  state.charter={id:f.id,depart:f.depart,due:f.due,qty:f.qty,stock:state.stock[10],remaining:state.stock[7],deadline:f.due,status:'In transit'};
 
 }
 function convoyView(){
  const job=state.coverJob;
- const c=job?.snapshot||pinnedCharter||state.charter;
+ const c=state.charter||job?.snapshot;
  $('receipt').hidden=!job;
- $('applyDelay').hidden=!!job;
- $('delayTest').hidden=!!job;
  if(job){
   renderPair(job);
   $('booking').textContent='Eris booked Cloudward Kite · '+job.qty+' crates · '+job.cost+' credits paid · treasury '+state.bespinCredits+' cr. '+(job.delivered?'Cover delivered W'+job.delivered: 'Cover ETA W'+job.coverDue)+'.';
@@ -31,38 +30,46 @@ function convoyView(){
   $('verdict').textContent=job.arrived?'Last Lantern docked W'+job.arrived+' · '+labels[actual]+' ('+job.odds[actual]+'%). '+(job.odds[actual]===Math.max(...job.odds)?'Matched':'Differed from')+' POE’s leading forecast.':'Last Lantern · revised ETA W'+(state.flights.find(f=>f.id===c.id)?.due??job.eta)+' · awaiting berth.';
   $('caseStep').textContent=job.arrived&&job.delivered?'Follow current charter':'Advance one watch';
  }
- if(!c){$('applyDelay').disabled=true;$('charterStatus').textContent='Awaiting dispatch';$('reasons').textContent='Sullust is holding its port reserve. The next available cargo will open the charter.';$('comparison').replaceChildren();$('terms').textContent='';$('delayTest').disabled=true;return}
- $('delayTest').disabled=false;
- $('applyDelay').disabled=!state.flights.some(f=>f.id===c.id);
- const active=state.flights.find(f=>f.id===c.id);
- const eta=job?c.due:pinnedCharter?c.due:(active?.due??c.due);
- $('charterStatus').textContent=(job?.arrived?'Docked':active?.held?'Approach hold':c.status)+' · departed W'+c.depart;
- $('reasons').textContent=systems[7].actor+' releases '+c.qty+' crates to meet the lifting crew’s order. Capt. Kes Varo wants a beacon check after a failed approach. The port retains '+c.remaining+' crates left after loading.';
- $('terms').textContent='Cloud City receiving slot W'+c.deadline+' · Cargo: '+c.qty+' crates';
- // Illustrative berth timing distribution: early, on time, one or two watches late.
- const base=berthForecast(eta,c.deadline),alt=job?.odds||berthForecast(eta+1,c.deadline);
- const comparing=compareDelay||!!job;
- const choice=p=>p[0]>=50?'Wait for charter':'Book local cover';
- $('comparison').innerHTML='<thead><tr><th>POE · berth model</th><th>ETA W'+eta+'</th><th>'+(comparing?'ETA W'+(eta+1):'+1 watch')+'</th></tr></thead><tbody>'+['Slot met','One watch late','Later arrival',systems[10].actor+' · buyer'].map((v,i)=>'<tr><th>'+v+'</th><td>'+(i<3?base[i]+'%':choice(base))+'</td><td>'+(comparing?(i<3?alt[i]+'%':choice(alt)):'·')+'</td></tr>').join('')+'</tbody>';
- $('delayTest').textContent=compareDelay?'Clear delay test':'Test one-watch delay';
- $('delayTest').setAttribute('aria-pressed',compareDelay);
+ $('shipmentWhatIf').hidden=!c;
+ if(!c){$('charterStatus').textContent='Awaiting dispatch';$('reasons').textContent='Sullust is holding its port reserve.';return}
+ $('charterStatus').textContent=c.status+' · departed W'+c.depart;
+ $('reasons').textContent=c.decision?.reason||'The Cloud City lifting crew is waiting for the Sullust shipment.';
+ $('terms').textContent='Receiving slot W'+c.deadline+' · '+c.qty+' crates · ETA W'+c.due;
+ $('comparison').innerHTML=timingComparison(c);
+
 }
 const localHull=['Cloudward Kite','Atmospheric lighter','Zephyr CT-4','Ril Anso','A former pressure-survey craft now linking the Tibanna platforms to Cloud City.','M0-23 6-5 22 3 15 11 5 8 0 20-5 8-15 11-22 3-6-5Z'];
-function applyCharterDelay(){
- const c=pinnedCharter||state.charter;
- const f=state.flights.find(f=>f.id===c?.id);
- if(!f||state.coverJob)return;
- const cost=90+45*f.qty, balance=state.bespinCredits??12000;
- if(balance<cost){$('mapOrderDetail').textContent=$('terms').textContent='Bespin needs '+cost+' credits for local cover; treasury holds '+balance+'.';return}
- const snapshot={...c,due:f.due};
- f.due++; state.charter.due=f.due;
- const odds=berthForecast(f.due,c.deadline);
- state.bespinCredits=balance-cost;
- state.coverJob={snapshot,eta:f.due,odds,qty:f.qty,cost,launchPhase:subWatch,coverDue:state.watch+1};
- broadcast('BEACON CHECK',f);
- log(10,'Book Cloudward Kite','Eris paid '+cost+' credits for '+f.qty+' supply crates from the local platform.');
- compareDelay=false;pinnedCharter=null;save();render();
-
+function buyerChoice(eta,c,watch,balance){
+ const odds=berthForecast(eta,c.deadline),cost=90+45*c.qty;
+ if(odds[0]>=50)return {book:false,why:'the charter has a '+odds[0]+'% chance of meeting the slot'};
+ if(balance<cost)return {book:false,why:'local cover exceeds the available '+balance+' credits'};
+ if(watch+1>c.deadline||watch+1>=eta)return {book:false,why:'local cover cannot rescue the receiving slot'};
+ return {book:true,why:'the slot chance fell to '+odds[0]+'% and local cover can reach Bespin by W'+(watch+1)};
+}
+function timingComparison(c){
+ const decision=c.decision,eta=decision?.originalETA??c.deadline;
+ const watch=decision?.watch??state.watch,balance=decision?.budget??state.bespinCredits??12000;
+ const row=(label,fn)=>'<tr><th>'+label+'</th>'+[eta,eta+1].map(v=>'<td>'+fn(v)+'</td>').join('')+'</tr>';
+ return '<thead><tr><th>Timing</th><th>Proceed</th><th>Check beacon</th></tr></thead><tbody>'+row('ETA',v=>'W'+v)+row('Meet slot',v=>berthForecast(v,c.deadline)[0]+'%')+row('Eris',v=>buyerChoice(v,c,watch,balance).book?'Book Kite':'Wait')+'</tbody>';
+}
+function decideCharter(){
+ const c=state.charter;
+ if(!c||c.decision||c.depart>=state.watch||state.coverJob?.snapshot.id===c.id)return;
+ const f=state.flights.find(v=>v.id===c.id);
+ if(!f||f.held||f.due<state.watch||f.due-state.watch>2)return;
+ const assessment=captainAssessment(charter,f.qty,goods[charter],false,f,false);
+ const hold=assessment.winner===0,originalETA=f.due,budget=state.bespinCredits??12000;
+ if(hold){f.beaconWatch=state.watch;c.due=++f.due;broadcast('BEACON CHECK',f)}
+ const choice=buyerChoice(f.due,c,state.watch,budget),cost=90+45*f.qty;
+ const kes='Kes '+(hold?'held for a beacon check':'kept the scheduled approach')+' because '+(hold?'his caution favored verifying the fix':'his duty to the receiving crew favored arriving on time')+' ('+assessment.scores[assessment.winner]+'% vs '+assessment.scores[1-assessment.winner]+'%).';
+ const reason=kes+' Eris '+(choice.book?'booked Kite for '+cost+' cr':'waited for Lantern')+' because '+choice.why+'.';
+ c.decision={watch:state.watch,originalETA,budget,hold,reason};
+ log(7,assessment.action,assessment.identity+'. '+assessment.condition);
+ log(10,choice.book?'Book Cloudward Kite':'Wait for Last Lantern',reason);
+ if(choice.book){
+  state.bespinCredits=budget-cost;
+  state.coverJob={snapshot:{...c,due:originalETA},eta:f.due,odds:berthForecast(f.due,c.deadline),qty:f.qty,cost,launchPhase:0,coverDue:state.watch+1};
+ }
 }
 function advanceCase(){
  const j=state.coverJob;
@@ -78,6 +85,8 @@ function inspectShip(){
  const k=Number($('registryHull').value),local=k===fleet.length,h=local?localHull:fleet[k],r=routes[k],j=state.coverJob;
  const f=state.flights.find(f=>f.route===k);
  const paired=j&&pairedReadouts(j).find(s=>s.index===k);
+ $('registryWhatIf').hidden=k!==charter||!state.charter;
+ if(k===charter&&state.charter)$('registryComparison').innerHTML=timingComparison(state.charter);
  const rows=[
  ['Command',h[3]],['Class / model',h[1]+' · '+h[2]],['Assignment',local?'Tibanna platforms → Cloud City':systems[r.a].name+' → '+systems[r.b].name],
  ['Manifest',paired?paired.qty+' supply crates':local?(j?j.qty+' supply crates':'Available for charter'):f?f.qty+' '+goods[k]:'No active consignment'],
@@ -123,11 +132,13 @@ function coverProgress(job){
 function renderMapOrder(){
  const job=state.coverJob,k=state.mapHull??charter;
  const current=state.flights.find(f=>f.id===state.charter?.id);
- const button=$('mapDelay');
- button.hidden=!!job||k!==charter;
- button.disabled=!current;
  $('mapOrderName').textContent=job?(job.delivered?'Cloudward Kite delivered':'Eris booked Cloudward Kite'):k===fleet.length?'Cloudward Kite':fleet[k][0];
  $('mapOrderDetail').textContent=job?'Lantern W'+(job.finalETA??job.eta)+' · '+job.qty+' crates · '+job.cost+' cr · '+(job.delivered?'Bespin W'+job.delivered:'Cover ETA W'+job.coverDue):k===charter?(current?'Sullust to Bespin · ETA W'+current.due:'Awaiting Sullust dispatch'):k===fleet.length?'On call at the Tibanna platform':systems[routes[k].a].name+' to '+systems[routes[k].b].name;
+ if(state.charter?.decision){
+  const d=state.charter.decision;
+  $('mapOrderName').textContent=job?(job.delivered?'Cloudward Kite delivered':'Cloudward Kite in flight'):state.charter.status==='Docked'?'Last Lantern docked':d.hold&&d.watch===state.watch?'Last Lantern · navigation hold':'Last Lantern · proceeding';
+  $('mapOrderDetail').textContent=d.reason;
+ }
 }
 function positionContacts(){
  const job=state.coverJob, last=job?.snapshot||state.charter;
@@ -186,6 +197,7 @@ function captainAssessment(k,qty,item,docked,flight,localOrder,traits){
   {label:'ROUTE',detail:docked?'Berth secured':held?'Approach hold':localOrder?'Cover authorized':ion?'Ion interference':flight?'Corridor clear':'Standby',delta:[routeRisk*.25,-routeRisk*.65+(localOrder?7:0)]}
  ];
  const score=(base,branch)=>Math.min(97,Math.max(8,Math.round(inputs.reduce((n,v)=>n+v.delta[branch],base))));
+ if(k===charter&&flight&&!held&&!docked&&state.stock[10]<=reserve(10)+2){inputs[1].delta[1]+=12;inputs[1].detail+=' · Bespin reserves low'}
  const p=score(66,0),q=score(69,1);
  const first=p>=q;
  return {inputs,actions,scores:[p,q],winner:first?0:1,identity:archetype+' · '+value+' · Caution '+caution+' · Duty '+duty,condition,
