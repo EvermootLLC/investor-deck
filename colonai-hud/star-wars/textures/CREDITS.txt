@@ -2,8 +2,12 @@ Galactic Empire and Rebel Alliance emblems use the Empire and Rebel icons from F
 https://fontawesome.com/license/free
 https://creativecommons.org/licenses/by/4.0/
 
-The species census uses original illustrative busts modeled for this Observatory. The WebP portraits are renders of the same models shown in the interactive viewer. Each viewer links to the corresponding Star Wars Databank reference. Fleet plates show the same procedural models as the transponder.
+The species census uses illustrative busts modeled for this Observatory. The WebP portraits are renders of the same models shown in the interactive viewer. Each viewer links to the corresponding Star Wars Databank reference. Fleet plates show the same procedural models as the transponder.
 
 Planetary references
 Coruscant, Corellia, Christophsis, Ryloth, Duro, Eriadu, Kessel, Savareen, Bespin and Tatooine have world entries in the Star Wars Databank at https://www.starwars.com/databank/ (search by world name).
 Sullust uses the volcanic environment depicted in Star Wars Battlefront. Brentaal's commercial setting follows its placement on major trade routes. Surface markings, orbits, infrastructure placement and activity in these surveys are illustrative. The government, trade and census panels retain the world workbook's simulation settings.
+
+Human and Twi’lek facial topology and palette-mapped skin textures adapt Infinite, 3D Head Scan by Lee Perry-Smith (triplegangers.com), licensed under CC BY 3.0. Changes include mesh simplification, trimming, palette remapping and character equipment.
+Source: https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf/LeePerrySmith
+License: https://creativecommons.org/licenses/by/3.0/
