@@ -2,7 +2,7 @@ Galactic Empire and Rebel Alliance emblems use the Empire and Rebel icons from F
 https://fontawesome.com/license/free
 https://creativecommons.org/licenses/by/4.0/
 
-Species portrait textures are color-graded crops of the existing Star Wars Databank reference images in ../portraits. Each species card links to its original reference. Fleet plates show the same procedural models as the transponder.
+The species census uses original illustrative busts modeled for this Observatory. The WebP portraits are renders of the same models shown in the interactive viewer. Each viewer links to the corresponding Star Wars Databank reference. Fleet plates show the same procedural models as the transponder.
 
 Planetary references
 Coruscant, Corellia, Christophsis, Ryloth, Duro, Eriadu, Kessel, Savareen, Bespin and Tatooine have world entries in the Star Wars Databank at https://www.starwars.com/databank/ (search by world name).
