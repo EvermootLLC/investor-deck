@@ -168,6 +168,7 @@ function renderFlightDeck(){
  const briefing=captainAssessment(k,qty,item,docked,tracked,local&&j&&!j.delivered);
  $('shipHull').replaceChildren(svg('path',{d:h[5]}));
  $('captain').textContent='Capt. '+h[3]+' ›';
+ renderMindGraph(briefing,k);
  $('identity').textContent=briefing.identity;
  $('evidence').textContent=cargo+' · '+briefing.condition;
  $('chosen').textContent=briefing.action;$('alternative').textContent=briefing.other;
@@ -178,6 +179,35 @@ function renderFlightDeck(){
  $('deckDecision').textContent=briefing.action;
  spans.forEach((p,i)=>p.classList.toggle('focusLane',i===k));
  $('localLane').classList.toggle('focusLane',local);
+}
+let previousMind=null;
+function renderMindGraph(model,k){
+ const plot=$('mindGraph'),signature=JSON.stringify([k,model.inputs,model.actions,model.scores]);
+ if(previousMind?.signature!==signature){
+  const before=previousMind?.k===k?previousMind:null;
+  plot.replaceChildren();
+  const label=(x,y,value,style)=>{const t=svg('text',{x,y,class:style});t.textContent=value;plot.append(t)};
+  model.inputs.forEach((input,i)=>{
+   const y=24+i*46;
+   input.delta.forEach((weight,b)=>{
+    const end=b?106:39,d='M126 '+y+' C164 '+y+' 174 '+end+' 208 '+end;
+    const color=weight<0?'#de997d':weight>0?'#78d9c5':'#47606c';
+    plot.append(svg('path',{d,fill:'none',stroke:color,'stroke-width':1+Math.min(4,Math.abs(weight)/4)}));
+    if(weight)plot.append(svg('path',{d,class:'mindPulse',fill:'none',stroke:'#f2e2ab','stroke-width':1.4,'stroke-dasharray':'3 88'}));
+   });
+   label(5,y-2,input.label,'mindKey');label(5,y+12,input.detail,'mindValue');
+  });
+  model.scores.forEach((odds,b)=>{
+   const y=b?106:39,change=before&&model.actions[b]===before.actions[b]?odds-before.scores[b]:0;
+   plot.append(svg('circle',{cx:209,cy:y,r:b===model.winner?5:3,fill:b===model.winner?'#ffcf82':'#8fb4bd'}));
+   label(221,y-9,b?'Schedule':'Precaution','mindValue');
+   label(221,y+12,odds+'%','mindOdds');
+   if(change)label(276,y+12,(change>0?'+':'')+change+' pp','mindKey');
+  });
+  previousMind={k,signature,actions:model.actions,scores:model.scores};
+ }
+ $('mindWatch').textContent='Watch '+state.watch+' · '+(state.paused?'Paused':'Live');
+ plot.setAttribute('aria-label',model.inputs.map(v=>v.label+' '+v.detail).join(', ')+'. '+model.actions.map((v,i)=>v+' '+model.scores[i]+' percent').join('; '));
 }
 function animationFrame(now){
  if(!state.paused&&!document.hidden&&!reducedMotion.matches){
@@ -331,6 +361,7 @@ $('deckPicker').onchange=e=>selectMapShip(Number(e.target.value));
 $('deckRegistry').onclick=()=>openContact(state.mapHull??charter);
 $('applyDelay').onclick=applyCharterDelay;
 $('caseStep').onclick=advanceCase;
+$('mindStep').onclick=advance;
 $('registryHull').replaceChildren(...[...fleet,localHull].map((h,k)=>new Option(h[0],k)));
 $('registryHull').onchange=inspectShip;
 $('captain').onclick=()=>{const brief=$('captainBrief');brief.hidden=!brief.hidden;$('captain').setAttribute('aria-expanded',String(!brief.hidden));if(!brief.hidden)brief.scrollIntoView({block:'nearest'})};

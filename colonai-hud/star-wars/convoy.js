@@ -159,11 +159,16 @@ function captainAssessment(k,qty,item,docked,flight,localOrder){
  else if(held){actions=['Repeat approach checks while holding','Monitor clearance in the holding lane'];condition='Berth occupied; approach clearance pending.'}
  else if(flight||localOrder){actions=localOrder?['Verify the platform beacon','Prioritize the prepaid delivery']:['Cross-check navigation fixes','Prioritize the scheduled arrival'];condition=localOrder?'Local platform approach; cover order prepaid.':ion?'Ion interference on the assigned lane.':'Assigned corridor clear.'}
  else{actions=['Run preflight diagnostics','Monitor the dispatch channel'];condition='No active consignment; awaiting orders.'}
- const risk=(ion?18:0)+(held?10:0)+(fragile&&qty?10:0);
- const clamp=n=>Math.min(97,Math.max(8,Math.round(n)));
- const p=clamp(66+(caution-50)*.32+risk*.25);
- const q=clamp(69+(duty-60)*.24-risk*.65-(qty>=3?3:0)+(localOrder?7:0));
+ const routeRisk=(ion?18:0)+(held?10:0);
+ const cargoRisk=fragile&&qty?10:0;
+ const inputs=[
+  {label:'MYNDSET',detail:'Caution '+caution+' / Duty '+duty,delta:[(caution-50)*.32,(duty-60)*.24]},
+  {label:'MANIFEST',detail:qty?qty+' · '+item:'Hold empty',delta:[cargoRisk*.25,-cargoRisk*.65-(qty>=3?3:0)]},
+  {label:'ROUTE',detail:docked?'Berth secured':held?'Approach hold':localOrder?'Cover authorized':ion?'Ion interference':flight?'Corridor clear':'Standby',delta:[routeRisk*.25,-routeRisk*.65+(localOrder?7:0)]}
+ ];
+ const score=(base,branch)=>Math.min(97,Math.max(8,Math.round(inputs.reduce((n,v)=>n+v.delta[branch],base))));
+ const p=score(66,0),q=score(69,1);
  const first=p>=q;
- return {identity:archetype+' · '+value+' · Caution '+caution+' · Duty '+duty,condition,
+ return {inputs,actions,scores:[p,q],winner:first?0:1,identity:archetype+' · '+value+' · Caution '+caution+' · Duty '+duty,condition,
  action:actions[first?0:1],other:actions[first?1:0],p:first?p:q,q:first?q:p};
 }
