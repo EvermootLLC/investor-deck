@@ -52,25 +52,6 @@ function timingComparison(c){
  const row=(label,fn)=>'<tr><th>'+label+'</th>'+[eta,eta+1].map(v=>'<td>'+fn(v)+'</td>').join('')+'</tr>';
  return '<thead><tr><th>Timing</th><th>Proceed</th><th>Check beacon</th></tr></thead><tbody>'+row('ETA',v=>'W'+v)+row('Meet slot',v=>berthForecast(v,c.deadline)[0]+'%')+row('Eris',v=>buyerChoice(v,c,watch,balance).book?'Book Kite':'Wait')+'</tbody>';
 }
-function decideCharter(){
- const c=state.charter;
- if(!c||c.decision||c.depart>=state.watch||state.coverJob?.snapshot.id===c.id)return;
- const f=state.flights.find(v=>v.id===c.id);
- if(!f||f.held||f.due<state.watch||f.due-state.watch>2)return;
- const assessment=captainAssessment(charter,f.qty,goods[charter],false,f,false);
- const hold=assessment.winner===0,originalETA=f.due,budget=state.bespinCredits??12000;
- if(hold){f.beaconWatch=state.watch;c.due=++f.due;broadcast('BEACON CHECK',f)}
- const choice=buyerChoice(f.due,c,state.watch,budget),cost=90+45*f.qty;
- const kes='Kes '+(hold?'held for a beacon check':'kept the scheduled approach')+' because '+(hold?'his caution favored verifying the fix':'his duty to the receiving crew favored arriving on time')+' ('+assessment.scores[assessment.winner]+'% vs '+assessment.scores[1-assessment.winner]+'%).';
- const reason=kes+' Eris '+(choice.book?'booked Kite for '+cost+' cr':'waited for Lantern')+' because '+choice.why+'.';
- c.decision={watch:state.watch,originalETA,budget,hold,reason};
- log(7,assessment.action,assessment.identity+'. '+assessment.condition);
- log(10,choice.book?'Book Cloudward Kite':'Wait for Last Lantern',reason);
- if(choice.book){
-  state.bespinCredits=budget-cost;
-  state.coverJob={snapshot:{...c,due:originalETA},eta:f.due,odds:berthForecast(f.due,c.deadline),qty:f.qty,cost,launchPhase:0,coverDue:state.watch+1};
- }
-}
 function advanceCase(){
  const j=state.coverJob;
  if(j?.arrived&&j.delivered){delete state.coverJob;save();render()}else advance();
@@ -94,6 +75,15 @@ function inspectShip(){
  ['Navigation',local?'Atmospheric approach through the platform beacon chain.':r.nav],['Clearance',local?'Cloud City freight control':r.authority],['Service history',h[4]]
  ];
  $('registryBody').innerHTML='<svg viewBox="-30 -30 60 60" aria-hidden="true"><path d="'+h[5]+'"/></svg><dl>'+rows.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>';
+ if((k===charter||local)&&state.charter){
+  const d=state.charter.decision,dl=$('registryBody').querySelector('dl');
+  for(const [label,entry] of [['Kes',d?.kes],['Eris',d?.eris]]){
+   const term=document.createElement('dt'),note=document.createElement('dd');term.textContent=label+' · decision source';
+   note.textContent=entry?'W'+entry.watch+' · '+entry.action+' · '+entry.source+(entry.issue?' ('+entry.issue+')':'')+'. '+entry.reason:d?.kes?'Message in transit':d||j?'Local policy · earlier shipment record':'Awaiting approach';
+   dl.append(term,note);
+  }
+  if(d?.confirmation){const reply=document.createElement('p');reply.textContent=d.confirmation;$('registryBody').append(reply)}
+ }
 }
 
  function berthForecast(due,deadline){
@@ -136,7 +126,7 @@ function renderMapOrder(){
  $('mapOrderDetail').textContent=job?'Lantern W'+(job.finalETA??job.eta)+' · '+job.qty+' crates · '+job.cost+' cr · '+(job.delivered?'Bespin W'+job.delivered:'Cover ETA W'+job.coverDue):k===charter?(current?'Sullust to Bespin · ETA W'+current.due:'Awaiting Sullust dispatch'):k===fleet.length?'On call at the Tibanna platform':systems[routes[k].a].name+' to '+systems[routes[k].b].name;
  if(state.charter?.decision){
   const d=state.charter.decision;
-  $('mapOrderName').textContent=job?(job.delivered?'Cloudward Kite delivered':'Cloudward Kite in flight'):state.charter.status==='Docked'?'Last Lantern docked':d.hold&&d.watch===state.watch?'Last Lantern · navigation hold':'Last Lantern · proceeding';
+  $('mapOrderName').textContent=job?(job.delivered?'Cloudward Kite delivered':'Cloudward Kite in flight'):state.charter.status==='Docked'?'Last Lantern docked':d.kes?.action==='request confirmation'&&!d.eris?'Last Lantern · requesting a fix':d.hold&&d.watch===state.watch?'Last Lantern · navigation hold':'Last Lantern · proceeding';
   $('mapOrderDetail').textContent=d.reason;
  }
 }
