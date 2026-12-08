@@ -73,9 +73,21 @@ function dispatch(i){
  state.flights.push(flight);broadcast(delayed?'ION DELAY':'DEPART',flight);
  log(i,'Dispatch '+qty+' '+goods[k]+' to '+systems[r.b].name,'Of the available outbound spans, this destination has the lowest stores ('+state.stock[r.b]+' crates). The shipment leaves '+state.stock[i]+' in reserve.');
 }
-function advance(){
+let pendingWatch=null;
+async function advance(){
+ const world=state;
+ if(pendingWatch===world)return;
+ const task=charterTask(state.watch+1);
+ let decision;
+ if(task){
+  pendingWatch=world;
+  try{decision=await inferChoice(task.brief,task.actions,task.local)}
+  finally{if(pendingWatch===world)pendingWatch=null}
+  if(world!==state)return;
+ }
+
  watchBegan=performance.now();subWatch=0;
- state.watch++;resolveCover();decideCharter();
+ state.watch++;resolveCover();if(task)applyJudgment(task,decision);
  const handled=new Set();
  for(const f of [...state.flights]){
   if(f.due>state.watch)continue;
