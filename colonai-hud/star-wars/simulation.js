@@ -379,7 +379,7 @@ function render(){
  $('port').textContent=s.port||'Orbital freight interchange';
  $('stocks').textContent=state.stock[i]+' crates on hand · '+reserve(i)+' preferred reserve';
  renderDossier();
- nodes.forEach(({g,marker},n)=>{g.setAttribute('aria-pressed',n===i);marker.setAttribute('fill',n===i?'#ffcf75':'#568c99');marker.setAttribute('r',n===i?6:4)});
+ nodes.forEach(({g,marker},n)=>{g.setAttribute('aria-pressed',n===i);marker.setAttribute('fill',n===i?'#ffcf75':'#568c99');marker.setAttribute('r',n===i?10:8)});
  spans.forEach((l,k)=>{
   const r=routes[k],selected=r.a===i||r.b===i,busy=state.flights.some(f=>f.route===k);
   l.setAttribute('stroke',selected?'#e6bf74':busy?'#64bccb':'#365b6b');l.classList.toggle('laneGlow',selected||busy);

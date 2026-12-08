@@ -76,25 +76,37 @@ export function stellarSurface(){
  'void main(){float granule=fbm(normalize(surface)*14.+clock*.07);gl_FragColor=vec4(vec3(1.,.43,.12)+vec3(.3,.61,.63)*granule+pow(max(normalize(facing).z,0.),.5)*.36,1.);}' }));
 }
 export function galaxyDust(){
- // A baked FBM field keeps atmospheric depth without evaluating noise across every screen pixel.
- const dustMap=new T.TextureLoader().load(new URL('./textures/nebula.webp',import.meta.url).href);
- dustMap.colorSpace=T.SRGBColorSpace;
- const material=new T.MeshBasicMaterial({map:dustMap,color:0xffffff,depthWrite:false,blending:T.AdditiveBlending,transparent:true});
- const dust=new T.Mesh(new T.PlaneGeometry(720,720),material);dust.position.z=-45;return dust;
+ // Keep the chart center dark, with broad, low-contrast spiral arms at its edges.
+ const c=document.createElement('canvas');c.width=c.height=768;
+ const g=c.getContext('2d');g.fillStyle='#07121e';g.fillRect(0,0,768,768);
+ const core=g.createRadialGradient(365,357,0,365,357,155);
+ core.addColorStop(0,'rgba(165,117,84,.18)');core.addColorStop(.3,'rgba(99,100,115,.12)');core.addColorStop(1,'rgba(16,37,53,0)');
+ g.fillStyle=core;g.fillRect(0,0,768,768);
+ g.translate(390,364);g.rotate(-.34);g.scale(1.2,.77);g.filter='blur(2.4px)';
+ for(let arm=0;arm<3;arm++){
+  for(let band=0;band<55;band++){
+   g.beginPath();g.strokeStyle=arm===1?'rgba(82,108,159,.031)':'rgba(63,143,154,.025)';
+   g.lineWidth=1.4+3*Math.pow(Math.sin(band*8.2),2);
+   for(let n=0;n<240;n++){
+    const r=28+n*1.7+band*.96;
+    const angle=n*.014+arm*2.094+Math.sin(n*.041+band*.06)*.06;
+    const x=Math.cos(angle)*r,y=Math.sin(angle)*r;
+    if(n)g.lineTo(x,y);else g.moveTo(x,y);
+   }
+   g.stroke();
+  }
+ }
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+ const dust=new T.Mesh(new T.PlaneGeometry(780,780),new T.MeshBasicMaterial({map,depthWrite:false}));
+ dust.position.z=-56;return dust;
 }
 export function starCloud(count){
  let seed=771913;const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
- const normal=()=>Math.sqrt(-2*Math.log(Math.max(.00001,rand())))*Math.cos(6.283*rand());
- const pos=[],color=[],size=[],phase=[];const temps=[0x9fc9ff,0xf3f1db,0xe9b486,0xb1c4d3,0xffd2a3];
+ const pos=[],color=[],size=[],phase=[];
  for(let i=0;i<count;i++){
-  let x,y,z;const type=rand();
-  if(type<.21){x=normal()*280;y=normal()*195;z=normal()*26-18}
-  else if(type<.43){const hub=systems[Math.floor(rand()*systems.length)].point,spread=3+rand()*8;x=hub[0]-187.5+normal()*spread;y=167.5-hub[1]+normal()*spread*.68;z=normal()*3-3;}
-  else{const r=Math.pow(rand(),1.38)*238,a=r*.033+Math.floor(rand()*3)*2.094+normal()*.32;
-   const u=r*Math.cos(a)+normal()*9,v=r*Math.sin(a)*.32+normal()*(3+r*.025);
-   x=u*.95-v*.31-11;y=u*.31+v*.95+8;z=normal()*4-6;}
-  pos.push(x,y,z);const c=new T.Color(temps[Math.floor(rand()*temps.length)]);color.push(c.r,c.g,c.b);
-  size.push(.52+Math.pow(rand(),5)*2.9);phase.push(rand()*6.283);
+  pos.push((rand()-.5)*620,(rand()-.5)*460,-8-rand()*36);
+  const v=.18+rand()*.34;color.push(v*.81,v*.92,v);
+  size.push(.55+Math.pow(rand(),5)*1.65);phase.push(rand()*6.283);
  }
  const geo=new T.BufferGeometry();for(const [name,array,n] of [['position',pos,3],['tint',color,3],['size',size,1],['phase',phase,1]])geo.setAttribute(name,new T.Float32BufferAttribute(array,n));
  const mat=new T.ShaderMaterial({uniforms:{clock:{value:0},pixels:{value:1}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
