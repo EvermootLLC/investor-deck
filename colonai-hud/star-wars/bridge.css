@@ -30,7 +30,7 @@
 .cautionTrack input{width:100%;margin-inline:0}
 #thresholdTick{position:absolute;bottom:0;transform:translateX(-50%);font:10px monospace;color:#f4cd89;pointer-events:none}
 #thresholdTick::before{content:'';display:block;width:1px;height:6px;margin:auto;background:currentColor}
-#previewOdds[hidden],#thresholdTick[hidden],#decisionWhy[hidden]{display:none}
+#mapOrder [hidden],#previewOdds[hidden],#thresholdTick[hidden],#decisionWhy[hidden]{display:none}
 .glMap #navTargets .shipTag{background:radial-gradient(circle,transparent 28%,#030b1566 51%,transparent 72%)}
 body[data-inspector=system] .chart .signalBank{display:none}
 .flightDeck,.stack>.panel{align-self:start}

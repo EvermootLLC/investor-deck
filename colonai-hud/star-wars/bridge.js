@@ -97,7 +97,7 @@ function bridge(){
   if(last&&!state.paused&&!reducedMotion.matches)time+=Math.min(.15,elapsed*.001);last=now;
   const k=state.mapHull??charter,i=state.selected;
   if(lastHull!==state.mapHull){if(ships[k].body.visible)focus(ships[k].body.position);lastHull=state.mapHull}
-  if(lastSystem!==i){focus(worlds[i].body.position);lastSystem=i}
+  if(lastSystem!==i){if(state.inspector==='system')focus(worlds[i].body.position);lastSystem=i}
   $('surveyCaption').textContent=systems[i].name+' · illustrative orbital survey';
   const ease=reducedMotion.matches?1:.19;center.lerp(aim,ease);zoom+=(targetZoom-zoom)*ease;
   tilt+=(targetTilt-tilt)*ease;
