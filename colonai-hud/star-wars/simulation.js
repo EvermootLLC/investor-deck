@@ -330,8 +330,8 @@ function renderDossier(){
   const remainder=1000-tenths.reduce((a,b)=>a+b,0);
   for(const {i} of ranked.slice(0,remainder))tenths[i]++;
   for(const [i,[name,count]] of population.entries()){
-   const sp=speciesGuide[name],item=document.createElement('article'),pic=document.createElement('img'),link=document.createElement('a'),text=document.createElement('div');
-   item.className='speciesCard';link.href=sp.source;link.setAttribute('aria-label',name+' reference, Star Wars Databank');
+   const sp=speciesGuide[name],item=document.createElement('article'),pic=document.createElement('img'),link=document.createElement('button'),text=document.createElement('div');
+   item.className='speciesCard';link.className='portraitButton';link.dataset.species=name;link.setAttribute('aria-haspopup','dialog');link.setAttribute('aria-label','Inspect '+name+' portrait');
    pic.src=sp.image;pic.alt=name+' representative';pic.width=68;pic.height=52;link.append(pic);
    const share=(tenths[i]/10).toFixed(1)+'%';
    line(text,name+' · '+share,true);
