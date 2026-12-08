@@ -14,8 +14,31 @@ body{background:radial-gradient(ellipse at 18% 0,#27312d 0,transparent 42rem),#0
 #crownDesk,#realmMeters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#101716;gap:1px;border-block:1px solid #534d3d}#crownDesk article,#realmMeters article{min-width:0;padding:5px 7px;background:linear-gradient(135deg,#222923,#111817);border-right:1px solid #444638}#crownDesk small,#realmMeters small,#wireLine b{font:9px monospace;text-transform:uppercase;letter-spacing:.05em;color:#d8c59a}#crownDesk strong,#realmMeters strong{display:block;font:18px Georgia;color:var(--t);font-variant-numeric:tabular-nums}#crownDesk canvas,#realmMeters canvas{display:block;width:100%;height:32px}#whispers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}.mapStandard{z-index:2}.mapMount:has(.enlarged) #whispers{display:none}#wireLine{display:flex;align-items:center;gap:8px;padding:6px 9px;font:12px Georgia;background:#291f1b;color:#ebd6b5;min-height:29px}#wireLine b{flex:none;color:#f2be83}@media(max-width:730px){#crownDesk article,#realmMeters article{padding:4px 6px}#crownDesk canvas,#realmMeters canvas{height:24px}#crownDesk strong,#realmMeters strong{font-size:16px}}
 .treatyPair{display:flex;justify-content:space-between;padding:4px 9px;background:#192220;border-bottom:1px solid #545445}.treatyPair .mapStandard{position:static;display:grid;grid-template-columns:24px auto;grid-template-rows:auto auto;text-align:left;justify-items:start;width:auto;column-gap:6px}.treatyPair .banner{grid-row:span 2;width:24px;height:29px}.mapStandard:after{display:none}.eastNames{font:italic 29px Georgia;fill:#312f24;pointer-events:none}.eastNames circle{fill:#332e23;stroke:#e2d1a6;stroke-width:3}.eastNames .continent{font:34px Georgia;letter-spacing:8px}.territory{opacity:.94;stroke-width:2}.realmLabels{font-size:20px;letter-spacing:1px}.seat text{font-size:30px}.layout>.card #mapFrame:not(.enlarged){max-height:none}.layout>.card #mapFrame:not(.enlarged) #atlas{width:100%;height:auto;min-height:0;aspect-ratio:1340/1540}.layout>.card #mapFrame.enlarged #atlas{width:max(100%,800px);height:auto;aspect-ratio:1340/1540}.mapMount{overflow:hidden}#atlas .sea{fill:#c2cdc0}
 #trafficKey{display:flex;justify-content:space-evenly;align-items:center;gap:3px;padding:6px 4px 3px;background:#172221}#trafficKey span{display:inline-flex;align-items:center;gap:4px;font:11px Georgia;color:#e4dcc9}#trafficKey svg{background:none;width:17px;height:17px;min-height:0}#journeyNotice{background:#172221;color:#d5caae;font:12px Georgia;padding:3px 10px 7px;text-align:center}
+
+@media(max-width:730px){
+ .atlasMast{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 9px;align-items:center}
+ .mastBrand{display:grid;gap:2px;font:600 13px/1 Georgia,serif;letter-spacing:.13em}
+ .mastBrand>span:last-child{font:9px/1.2 ui-monospace,monospace;letter-spacing:.12em}
+ .mastBrand .mastSlash,.atlasMast .worldPicker>span{display:none}
+ .atlasMast #worldSelect{height:44px;padding:0 5px 0 8px;border:0;background:transparent;color:#efdfb7;font:22px Georgia,serif}
+ main{padding-top:0}
+ main>.row>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ main>.row .controls{width:100%;gap:4px;grid-template-columns:minmax(62px,1fr) auto auto auto}
+ main>.row .controls button,#zoomMap{min-height:44px;padding:4px 9px;font-size:13px}
+ main>.row .controls button{background:transparent;border-color:transparent}
+ main>.row .controls button:active{background:#30382e}
+ .layout{margin-top:1px}
+ .layout>.card:first-child>.cap{padding:0 6px;gap:4px}
+ .layout>.card:first-child>.cap h2{font-size:clamp(17px,5vw,21px);line-height:1.05}
+ #zoomMap{padding-inline:6px;background:transparent;border-color:transparent;white-space:nowrap}
+ #crownDesk article{padding:3px 5px}
+ #crownDesk small{display:block;font-size:9px;line-height:1.3}
+ #crownDesk strong{font-size:clamp(13px,3.8vw,16px);line-height:1.2}
+ #crownDesk canvas{height:16px}
+ .treatyPair{padding:3px 6px}
+}
 </style>
-<header><span>EVERMOOT &nbsp;/&nbsp; AMP OBSERVATORY</span><label class="worldPicker">World <select id="worldSelect" aria-label="World"><option value="everhome">Everhome</option><option value="westeros" selected>Westeros</option><option value="star-wars">Star Wars</option></select></label></header>
+<header class="atlasMast"><span class="mastBrand">EVERMOOT <span class="mastSlash">/</span> <span>AMP OBSERVATORY</span></span><label class="worldPicker"><span>World</span> <select id="worldSelect" aria-label="World"><option value="everhome">Everhome</option><option value="westeros" selected>Westeros</option><option value="star-wars">Star Wars</option></select></label></header>
 <main><div class="row"><div><span class="kicker">Political atlas</span><h1>Westeros</h1></div><div class="controls"><span id="clock" class="minor"></span><button id="pause"></button><button type="button" id="restart">Restart</button><button id="step">Advance day</button></div></div>
 <div class="layout"><section class="card"><div class="cap"><h2>Atlas of the Narrow Sea</h2><button id="zoomMap" aria-label="Toggle detailed map scale">Zoom map</button></div><div id="crownDesk"></div><div class="treatyPair"><div id="mapOrigin" class="mapStandard"></div><div id="mapTarget" class="mapStandard"></div></div><div class="mapMount"><div id="mapFrame"><svg id="atlas" viewBox="-75 75 1340 1540" aria-label="Westeros, the Narrow Sea and western Essos"><defs><pattern id="waves" width="45" height="30" patternUnits="userSpaceOnUse"><path d="M2 18q6-3 12 0t12 0" fill="none" stroke="#598184" opacity=".24"/></pattern></defs><defs>
 <radialGradient id="seaInk"><stop stop-color="#567779"/><stop offset=".55" stop-color="#344f53"/><stop offset="1" stop-color="#223b43"/></radialGradient>
