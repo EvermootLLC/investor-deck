@@ -53,16 +53,16 @@ function applyCharterDelay(){
  const f=state.flights.find(f=>f.id===c?.id);
  if(!f||state.coverJob)return;
  const cost=90+45*f.qty, balance=state.bespinCredits??12000;
- if(balance<cost){$('terms').textContent='Bespin needs '+cost+' credits for local cover; treasury holds '+balance+'.';return}
+ if(balance<cost){$('mapOrderDetail').textContent=$('terms').textContent='Bespin needs '+cost+' credits for local cover; treasury holds '+balance+'.';return}
  const snapshot={...c,due:f.due};
  f.due++; state.charter.due=f.due;
  const odds=berthForecast(f.due,c.deadline);
  state.bespinCredits=balance-cost;
- state.coverJob={snapshot,eta:f.due,odds,qty:f.qty,cost,coverDue:state.watch+1};
+ state.coverJob={snapshot,eta:f.due,odds,qty:f.qty,cost,launchPhase:subWatch,coverDue:state.watch+1};
  broadcast('BEACON CHECK',f);
  log(10,'Book Cloudward Kite','Eris paid '+cost+' credits for '+f.qty+' supply crates from the local platform.');
  compareDelay=false;pinnedCharter=null;save();render();
- if(matchMedia("(max-width:680px)").matches)document.querySelector(".charterCard").scrollIntoView({block:"center"});
+
 }
 function advanceCase(){
  const j=state.coverJob;
@@ -115,13 +115,29 @@ function renderPair(job){
 }
 // Keep hit targets mounted while the underlying contacts move between watches.
 const contactMarkers=[];
+function coverProgress(job){
+ if(job.delivered)return 1;
+ const launch=job.launchPhase||0;
+ return Math.max(0,Math.min(.99,(state.watch+subWatch-(job.coverDue-1)-launch)/(1-launch)));
+}
+function renderMapOrder(){
+ const job=state.coverJob,k=state.mapHull??charter;
+ const current=state.flights.find(f=>f.id===state.charter?.id);
+ const button=$('mapDelay');
+ button.hidden=!!job||k!==charter;
+ button.disabled=!current;
+ $('mapOrderName').textContent=job?(job.delivered?'Cloudward Kite delivered':'Eris booked Cloudward Kite'):k===fleet.length?'Cloudward Kite':fleet[k][0];
+ $('mapOrderDetail').textContent=job?'Lantern W'+(job.finalETA??job.eta)+' · '+job.qty+' crates · '+job.cost+' cr · '+(job.delivered?'Bespin W'+job.delivered:'Cover ETA W'+job.coverDue):k===charter?(current?'Sullust to Bespin · ETA W'+current.due:'Awaiting Sullust dispatch'):k===fleet.length?'On call at the Tibanna platform':systems[routes[k].a].name+' to '+systems[routes[k].b].name;
+}
 function positionContacts(){
  const job=state.coverJob, last=job?.snapshot||state.charter;
  const f=state.flights.find(f=>f.id===last?.id);
  const path=spans[charter],port=systems[routes[charter].b].point;
  const lantern=last?path.getPointAtLength(path.getTotalLength()*(f?flightProgress(f):1)):null;
- const fraction=job?(job.delivered?1:Math.min(.95,Math.max(0,state.watch+subWatch-(job.coverDue-1)))):0;
- const points=[lantern,{x:port[0]+20*(1-fraction),y:port[1]+26*(1-fraction)}];
+ const route=$('localLane'),progress=job?coverProgress(job):0;
+ const kite=route.getPointAtLength(route.getTotalLength()*progress);
+ route.classList.toggle('coverActive',!!job&&!job.delivered);
+ const points=[lantern,kite];
  points.forEach((pt,i)=>{
   let marker=contactMarkers[i];
   if(!marker){
@@ -132,12 +148,14 @@ function positionContacts(){
    const tag=svg('rect',{x:0,y:-13,width:104,height:26,rx:4});
    const name=svg('text',{x:8,y:4});name.textContent=hull[0];
    const label=svg('g',{transform:'translate('+ (i?122:5)+' 316)'});label.append(tag,name);
-   g.append(wire,icon,label);g.onclick=()=>selectMapShip(index);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectMapShip(index)}};
-   $('charterContacts').append(g);marker=contactMarkers[i]={g,wire,icon};
+   const hit=svg('circle',{r:20,fill:'transparent'});
+   g.append(wire,icon,hit,label);g.onclick=()=>selectMapShip(index);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectMapShip(index)}};
+   $('charterContacts').append(g);marker=contactMarkers[i]={g,wire,icon,hit};
   }
   marker.g.setAttribute('aria-pressed',String((state.mapHull??charter)===(i?fleet.length:charter)));
   marker.g.style.display=pt?'':'none';if(!pt)return;
-  const x=pt.x+(i?5:-5),y=pt.y;
+  const x=pt.x+(job?.delivered&&job?.arrived?(i?5:-5):0),y=pt.y;
+  marker.hit.setAttribute('cx',x);marker.hit.setAttribute('cy',y);
   marker.wire.setAttribute('d','M'+x+' '+y+' L'+(i?165:53)+' 302');
   marker.icon.setAttribute('transform','translate('+x+' '+y+') scale(.32)');
   marker.g.classList.toggle('booked',!!job);
