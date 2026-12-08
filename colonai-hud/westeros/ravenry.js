@@ -31,12 +31,12 @@
    const length=path.getTotalLength();
    for(let j=0;j<(active?3:1);j++){
     const bird=j===1||lens>=4;
-    const shape=svg('path',{d:bird?raven:wagon,fill:bird?'#211e21':color,stroke:color,'stroke-width':2});
+    const shape=miniature(bird?'Raven':'Caravan',48);
     let marker=shape;
     if(i===0&&lens<2&&!bird){
      if(j>0)continue;
      marker=svg('g',{role:'button',tabindex:0,'aria-label':'Inspect Winterfell grain caravan'});
-     marker.append(svg('circle',{r:30,fill:'transparent'}),svg('circle',{r:15,fill:'#31271e',stroke:'#e9bc78','stroke-width':2}),shape);
+     marker.append(svg('circle',{r:30,fill:'transparent'}),shape);
      const inspect=()=>{inspecting=true;showCarrier();$('carrierBrief').scrollIntoView({block:'nearest'})};
      marker.onclick=inspect;marker.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inspect()}};
      $('wagonContact').append(marker);
@@ -81,7 +81,7 @@
    for(const v of paths){
     if(v.ring){const t=(time*.42)%1;v.ring.setAttribute('r',19+t*38);v.ring.setAttribute('opacity',1-t);continue}
     const t=(time*(v.bird?.085:.037)+v.offset)%1,progress=v.hold&&t>.35?Math.max(.35,(t-v.hold*.35)/(1-v.hold)-v.hold/(1-v.hold)*.65):t,pos=v.path.getPointAtLength(progress*v.length),ahead=v.path.getPointAtLength(Math.min(v.length,progress*v.length+1));
-    v.shape.setAttribute('transform','translate('+pos.x+' '+pos.y+') rotate('+Math.atan2(ahead.y-pos.y,ahead.x-pos.x)*180/Math.PI+') scale(1.25)');
+    v.shape.setAttribute('transform','translate('+pos.x+' '+pos.y+') scale('+(ahead.x<pos.x?-1.25:1.25)+' 1.25)');
    }
   }
   requestAnimationFrame(frame);

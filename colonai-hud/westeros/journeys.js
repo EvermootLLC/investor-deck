@@ -43,8 +43,18 @@
   const line=svg('path',{d,stroke:color,fill:'none','stroke-opacity':.66,'stroke-width':3,'stroke-dasharray':kind==='Raven'?'2 13':kind==='Galley'?'10 7':'5 7'});
   layer.prepend(line);const length=line.getTotalLength();
   return Array.from({length:perRoute[kind]},(_,n)=>{
-  const unit=svg('g',{'data-kind':kind});unit.append(svg('circle',{r:16,fill:'#132022',stroke:color,'stroke-width':1.8}),svg('path',{d:icon,fill:color,stroke:'#202326','stroke-width':1.6}));
-  layer.append(unit);return {kind,from,to,cargo,duration:duration*(1+n*.045),offset:offset+n/perRoute[kind]+(n%2),line,unit,length,trip:null};
+  const unit=svg('g',{'data-kind':kind});
+  const effect=svg('g',{'pointer-events':'none'});
+  if(kind==='Galley'){
+   effect.append(svg('path',{d:'M8 7Q-15 10-40 19M5 9Q-14 16-39 25',stroke:'#c1ebe2',fill:'none','stroke-width':2.4,'stroke-dasharray':'8 4'}));
+  }else if(kind==='Raven'){
+   effect.append(svg('ellipse',{cx:-4,cy:18,rx:14,ry:4,fill:'#141412',opacity:.4}));
+  }else{
+   for(let j=0;j<5;j++)effect.append(svg('circle',{cx:-14-j*5,cy:12+j%2*2,r:2+j*.8,fill:'#d2b18c',opacity:.46-j*.07}));
+  }
+  const art=miniature(kind,kind==='Galley'?65:kind==='Raven'?46:55);
+  unit.append(effect,art);
+  layer.append(unit);return {kind,from,to,cargo,duration:duration*(1+n*.045),effect,art,offset:offset+n/perRoute[kind]+(n%2),line,unit,length,trip:null};
   });
  });
  const notice=$('journeyNotice');notice.textContent='White Harbor galley · relief stores bound for Braavos';
@@ -55,7 +65,12 @@
    for(const f of fleet){
     const phase=now/f.duration+f.offset,trip=Math.floor(phase),back=trip%2===1;
     const p=f.line.getPointAtLength((back?1-phase%1:phase%1)*f.length);
-    f.unit.setAttribute('transform','translate('+p.x+' '+p.y+') scale(.94)');
+    const end=f.line.getPointAtLength(Math.min(f.length,(back?1-phase%1:phase%1)*f.length+1));
+    const face=(end.x>=p.x?1:-1)*(back?-1:1);
+    const beat=Math.sin(phase*110);
+    f.unit.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+face+' 1)');
+    f.effect.setAttribute('opacity',.67+.26*beat);
+    f.art.setAttribute('transform',f.kind==='Raven'?'scale(1 '+(.87+.13*beat)+')':'translate(0 '+beat*1.15+') rotate('+beat*(f.kind==='Galley'?3:1)+')');
     if(f.trip!==null&&trip!==f.trip)notice.textContent=f.kind+' reached '+(back?f.to:f.from)+' · '+f.cargo;
     f.trip=trip;
    }
