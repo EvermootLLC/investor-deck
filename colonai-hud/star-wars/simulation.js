@@ -54,7 +54,7 @@ function renderInstruments(){
 function updateScope(){
  const k=state.mapHull??charter,j=state.coverJob;
  const delivered=k===fleet.length?j?.delivered:k===charter&&j?j.arrived:!tracked&&state.messages?.some(m=>m.route===k&&m.type==='DOCKED');
- const fraction=delivered?1:k===fleet.length?(j?Math.min(.98,Math.max(0,state.watch+subWatch-j.coverDue+1)):0):tracked?flightProgress(tracked):0;
+ const fraction=delivered?1:k===fleet.length?(j?coverProgress(j):0):tracked?flightProgress(tracked):0;
  const pct=Math.floor(fraction*100);
  $('sweepProgress').setAttribute('stroke-dasharray',pct+' '+(100-pct));
  $('stage').textContent=delivered?'Docked':k===fleet.length&&j?'Local approach · '+pct+'%':!tracked?'Standby':tracked.held?'Approach hold':'Transit · '+pct+'%';
@@ -240,18 +240,6 @@ function animationFrame(now){
   subWatch=Math.min(.98,(now-watchBegan)/frameLength);drawShips();updateScope();
  }
 }
-for(let i=1;i<=170;i++){
- const x=(i*147.753)%375,y=(i*i*11.413)%335;
- $('stars').append(svg('circle',{cx:x,cy:y,r:i%9===0?1:.55,fill:'#c0dae5',opacity:.25+i%6/10}));
-}
-// Project the stellar disk onto the holotable independently of navigable routes.
-for(let i=0;i<720;i++){
- const radius=9+142*Math.sqrt((i*.61803399)%1),arm=i%3;
- const theta=arm*2*Math.PI/3+radius*.023+Math.sin(i*37)*.3;
- const x=radius*Math.cos(theta),y=radius*Math.sin(theta)*.43;
- $('disc').append(svg('circle',{cx:180+x*.8+y*.6,cy:159-x*.6+y*.8,r:.45+(i%7)/9,fill:i%5?'#659fb7':'#bfd5e3',opacity:.14+(i%4)*.08}));
-}
-for(const r of [46,94,140])$('disc').append(svg('circle',{cx:180,cy:160,r,fill:'none',stroke:'#447483','stroke-width':.6,'stroke-dasharray':'2 6',opacity:.65}));
 const spans=routes.map(r=>{
  const [x1,y1]=systems[r.a].point,[x2,y2]=systems[r.b].point;
  const dx=x2-x1,dy=y2-y1;
@@ -344,7 +332,7 @@ function render(){
   const r=routes[k],selected=r.a===i||r.b===i,busy=state.flights.some(f=>f.route===k);
   l.setAttribute('stroke',selected?'#e6bf74':busy?'#64bccb':'#365b6b');l.classList.toggle('laneGlow',selected||busy);
  });
- renderFlightDeck();convoyView();renderInstruments();if($('registry').open)inspectShip();drawShips();plotTraces();
+ renderFlightDeck();convoyView();renderMapOrder();renderInstruments();if($('registry').open)inspectShip();drawShips();plotTraces();
  const net=$('linksNet');net.replaceChildren();
  const hub=document.createElement('div');hub.className='netHub';hub.textContent=s.name;
  const peers=document.createElement('div');peers.className='netPeers';net.append(hub,peers);
@@ -386,6 +374,7 @@ $('world').onchange=()=>{
 $('deckPicker').onchange=e=>selectMapShip(Number(e.target.value));
 $('deckRegistry').onclick=()=>openContact(state.mapHull??charter);
 $('applyDelay').onclick=applyCharterDelay;
+$('mapDelay').onclick=()=>{pinnedCharter=null;applyCharterDelay()};
 $('caseStep').onclick=advanceCase;
 for(const id of ['editCaution','editDuty'])$(id).oninput=()=>{traitDraft=[+$('editCaution').value,+$('editDuty').value];renderFlightDeck()};
 $('applyTraits').onclick=()=>{if(!traitDraft||state.mapHull!==charter&&state.mapHull!=null)return;state.kesTraits=traitDraft;traitDraft=null;save();render()};

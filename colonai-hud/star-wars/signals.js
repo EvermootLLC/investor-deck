@@ -2,10 +2,28 @@
 (()=>{
  const field=$('signalField').getContext('2d'),arrival=$('arrivalPlot').getContext('2d'),load=$('loadPlot').getContext('2d');
  const random=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
- const clouds=systems.map((s,i)=>Array.from({length:36},(_,j)=>{
-  const angle=random(i*109+j)*Math.PI*2,r=4+random(i*301+j+9)*22;
-  return [s.point[0]+Math.cos(angle)*r,s.point[1]+Math.sin(angle)*r*.65];
- }));
+ // Cache the same curves used for ship positions and touch selection.
+ const paths=[...spans,$('localLane')].map(path=>{
+  const length=path.getTotalLength();
+  return Array.from({length:181},(_,n)=>path.getPointAtLength(length*n/180));
+ });
+ function sample(points,t){
+  const i=Math.max(0,Math.min(179.999,t*180)),a=points[Math.floor(i)],b=points[Math.floor(i)+1];
+  return [a.x+(b.x-a.x)*(i%1),a.y+(b.y-a.y)*(i%1)];
+ }
+ function stream(index,count,color,clock){
+  const points=paths[index];
+  field.strokeStyle=color;field.fillStyle=color;
+  for(let n=0;n<count;n++){
+   const t=(clock*(.7+random(n+23)*.6)+random(n+index*71))%1;
+   const [x,y]=sample(points,t),[px,py]=sample(points,Math.max(0,t-.055));
+   const drift=Math.sin(t*Math.PI)*2.4*(random(n+59)-.5);
+   field.globalAlpha=.20+.52*Math.sin(t*Math.PI);field.lineWidth=.45+random(n+10)*.6;
+   field.beginPath();field.moveTo(px,py+drift);field.lineTo(x,y+drift);field.stroke();
+   field.fillRect(x-.45,y+drift-.45,1.1,1.1);
+  }
+  field.globalAlpha=1;
+ }
  let lastKey='',phase=0,lastTime=0,lastPaint=-100,branches=[];
  function chartGrid(ctx){
   ctx.clearRect(0,0,280,64);ctx.strokeStyle='#27434e';ctx.lineWidth=.7;ctx.beginPath();
@@ -43,25 +61,24 @@
   const k=state.mapHull??charter,f=state.flights.find(v=>v.route===k),key=[state.watch,k,state.coverJob?.eta,state.coverJob?.arrived,state.paused].join('/');
   const changed=lastKey!==key;
   if(changed){refresh(k,f);lastKey=key}
-  if(!changed&&(state.paused||reducedMotion.matches||now-lastPaint<65)){lastTime=now;return}
+  if(!changed&&(state.paused||reducedMotion.matches||now-lastPaint<32)){return}
   if(!state.paused&&!reducedMotion.matches)phase+=Math.min(80,now-(lastTime||now))*.00016;
   lastTime=lastPaint=now;field.setTransform(2,0,0,2,0,0);field.clearRect(0,0,375,335);
-  clouds.forEach((points,i)=>{
-   const hot=(k===fleet.length?i===10:i===routes[k].b||i===routes[k].a);
-   points.forEach(([x,y],n)=>{
-    const pulse=.5+.5*Math.sin(phase*18+n*.7+i);
-    field.fillStyle=hot?'rgba(255,196,109,'+(.25+pulse*.6)+')':'rgba(103,197,203,'+(.13+pulse*.3)+')';
-    field.fillRect(x,y,hot?1.6:1,hot?1.6:1);
-    if(n%3===0){field.strokeStyle=hot?'#9b714c66':'#3c75854a';field.beginPath();field.moveTo(x,y);field.lineTo(...points[(n+7)%points.length]);field.stroke()}
-   });
+  state.flights.forEach(flight=>{
+   const selected=flight.route===k;
+   stream(flight.route,selected?32:14,selected?'#ffe7ab':'#98ddde',phase+flight.id*.13);
   });
-  state.flights.forEach(v=>{
-   const path=spans[v.route],len=path.getTotalLength();
-   for(let n=0;n<6;n++){
-    const p=path.getPointAtLength(len*((phase+n/6+v.id*.13)%1));
-    field.fillStyle=v.route===k?'#ffe4ad':'#81c6c7';field.fillRect(p.x-1,p.y-1,2,2);
-   }
-  });
+  const job=state.coverJob;
+  if(job&&!job.delivered){
+   const t=coverProgress(job),points=paths[spans.length];
+   stream(spans.length,32,'#b5ffbd',phase*1.4);
+   const [x,y]=sample(points,t);
+   const glow=field.createRadialGradient(x,y,0,x,y,12);
+   glow.addColorStop(0,'#d4ffb9');glow.addColorStop(.25,'#9cff9677');glow.addColorStop(1,'#92ff9600');
+   field.fillStyle=glow;field.fillRect(x-12,y-12,24,24);
+   if(t<.5){field.strokeStyle='rgba(177,255,190,'+(1-2*t)+')';field.beginPath();field.arc(points[0].x,points[0].y,3+30*t,0,Math.PI*2);field.stroke()}
+  }
  }
- paint(performance.now());setInterval(()=>paint(performance.now()),80);
+ function animate(now){paint(now);requestAnimationFrame(animate)}
+ requestAnimationFrame(animate);
 })();
