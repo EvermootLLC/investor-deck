@@ -44,7 +44,9 @@
  const fleet=routes.flatMap(([kind,from,to,cargo,d,duration,offset],i)=>{
   const [color,icon]=symbols[kind];
   const line=svg('path',{d,stroke:color,fill:'none','stroke-opacity':.66,'stroke-width':3,'stroke-dasharray':kind==='Raven'?'2 13':kind==='Galley'?'10 7':'5 7'});
-  layer.prepend(line);const length=line.getTotalLength();
+  layer.prepend(line);
+  const length=line.getTotalLength(),segments=Math.ceil(length/5);
+  const samples=Array.from({length:segments+1},(_,i)=>line.getPointAtLength(i*length/segments));
   return Array.from({length:counts[i]},(_,n)=>{
   const unit=svg('g',{'data-kind':kind});
   const effect=svg('g',{'pointer-events':'none'});
@@ -57,19 +59,26 @@
   }
   const art=miniature(kind,kind==='Galley'?65:kind==='Raven'?46:55);
   unit.append(effect,art);
-  layer.append(unit);return {kind,from,to,cargo,duration:duration*(1+n*.045),effect,art,offset:offset+n/counts[i]+(n%2),line,unit,length,trip:null};
+  layer.append(unit);return {kind,from,to,cargo,duration:duration*(1+n*.045),effect,art,offset:offset+n/counts[i]+(n%2),samples,segments,unit,trip:null};
   });
  });
  const notice=$('journeyNotice');notice.textContent='White Harbor galley · relief stores bound for Braavos';
  let last=-1;
  function draw(){
+  requestAnimationFrame(draw);
+  if(document.hidden)return;
   const now=state.day-1+(reduced.matches?0:fraction);
   if(now!==last){last=now;
    for(const f of fleet){
     const phase=now/f.duration+f.offset,trip=Math.floor(phase),back=trip%2===1;
-    const p=f.line.getPointAtLength((back?1-phase%1:phase%1)*f.length);
-    const end=f.line.getPointAtLength(Math.min(f.length,(back?1-phase%1:phase%1)*f.length+1));
-    const heading=Math.atan2(end.y-p.y,end.x-p.x)*180/Math.PI+(back?180:0);
+    const leg=phase-trip;
+    const travel=leg*leg*(3-2*leg);
+    const position=(back?1-travel:travel)*f.segments;
+    const i=Math.min(f.segments-1,Math.floor(position)),blend=position-i;
+    const a=f.samples[i],b=f.samples[i+1];
+    const p={x:a.x+(b.x-a.x)*blend,y:a.y+(b.y-a.y)*blend};
+    const turn=Math.min(1,leg/.065);
+    const heading=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+(back?180:0)-(trip>0?180*(1-turn*turn*(3-2*turn)):0);
     const beat=Math.sin(phase*110);
     f.unit.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+heading+')');
     if(f.kind==='Galley')f.effect.firstChild.setAttribute('stroke-dashoffset',-phase*165);
@@ -81,5 +90,5 @@
    }
   }
  }
- draw();setInterval(()=>{if(!document.hidden)draw()},100);
+ requestAnimationFrame(draw);
 })();

@@ -14,7 +14,7 @@
  const raven='M-17 -8Q-8 -7 0 0Q5 -12 18 -10L7 -2 4 4-2 5-8 10-5 2Z';
  function refresh(){
   const day=state.day,realm=houses[state.selected],color=data[lens][1];
-  key=[day,lens,state.selected].join('/');$('wagonContact').replaceChildren();layer.replaceChildren();paths=[];
+  lastFrame=-100;key=[day,lens,state.selected].join('/');$('wagonContact').replaceChildren();layer.replaceChildren();paths=[];
   Array.from($('lens').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===lens));
   showCarrier();
   const local=corridors.filter(c=>c[0]===realm||c[1]===realm);
@@ -75,7 +75,7 @@
  }
  function frame(now){
   if(key!==[state.day,lens,state.selected].join('/'))refresh();
-  if(!document.hidden&&now-lastFrame>=65){
+  if(!document.hidden&&(lastFrame<0||!state.paused&&!reduced.matches)){
    if(!state.paused&&!reduced.matches)time+=Math.min(.1,(now-previous)/1000);
    lastFrame=previous=now;
    for(const v of paths){
