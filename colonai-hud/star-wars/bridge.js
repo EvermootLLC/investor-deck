@@ -21,7 +21,7 @@ function surface(id,flag){
  enable(true);
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;enable(false)});
  canvas.addEventListener('webglcontextrestored',()=>{lost=false;enable(true);width=0});
- return {r,canvas,draw(camera,scene,quality){
+ return {r,canvas,get visible(){return visible&&!lost},draw(camera,scene,quality){
   if(!visible||lost)return;
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   const px=Math.min(devicePixelRatio,quality);
@@ -38,10 +38,10 @@ function dragModel(canvas){
 function bridge(){
  const main=surface('galacticGL','glMap');
  const scene=new T.Scene();scene.background=new T.Color(0x050910);lightRig(scene);
- const stars=starCloud(innerWidth<700?13500:24500);scene.add(galaxyDust(),stars);
+ const stars=starCloud(innerWidth<700?13500:24500),fullCount=stars.geometry.attributes.position.count;scene.add(galaxyDust(),stars);
  const lanes=corridors();scene.add(lanes.group);
  const survey=orbitalScene(),camera=new T.PerspectiveCamera(46,1,.1,2200);
- const center=new T.Vector2(),aim=new T.Vector2();let zoom=1,targetZoom=1,systemView=false;
+ const center=new T.Vector2(),aim=new T.Vector2();let zoom=1,targetZoom=1,tilt=0,targetTilt=0,systemView=false;
  const labels=$('navTargets'),stage=labels.parentElement;
  function tag(name,klass,fn){
   const b=document.createElement('button');b.type='button';b.className=klass;b.setAttribute('aria-label',name);b.title=name;b.onclick=fn;labels.append(b);return b;
@@ -66,7 +66,7 @@ function bridge(){
   vector.copy(p).project(camera);const w=main.canvas.clientWidth,h=main.canvas.clientHeight;
   b.style.transform='translate('+((vector.x+1)*w/2+x).toFixed(1)+'px,'+((1-vector.y)*h/2+y).toFixed(1)+'px)';
  }
- function overview(){systemView=false;aim.set(0,0);targetZoom=1;$('orbitalMode').textContent='System view';labels.hidden=false}
+ function overview(){systemView=false;aim.set(0,0);targetZoom=1;targetTilt=0;$('orbitalMode').textContent='System view';labels.hidden=false}
  $('resetCamera').onclick=overview;
  $('orbitalMode').onclick=()=>{if(systemView){overview();return}systemView=true;labels.hidden=true;$('orbitalMode').textContent='Galaxy view'};
  const pointers=new Map();let distance=0,moved=false;
@@ -76,31 +76,36 @@ function bridge(){
   const p=pointers.get(e.pointerId);if(!p)return;
   const dx=e.clientX-p.x,dy=e.clientY-p.y;p.set(e.clientX,e.clientY);
   if(pointers.size===2){const d=span();if(distance>0)targetZoom=T.MathUtils.clamp(targetZoom*d/distance,.65,4);distance=d;moved=true}
+  else if(e.shiftKey){targetTilt=T.MathUtils.clamp(targetTilt+dy*.006,-.48,.48);moved=true}
   else if(Math.abs(dx)+Math.abs(dy)>0){const scale=370/(main.canvas.clientHeight*zoom);aim.x-=dx*scale;aim.y+=dy*scale;moved=true}
  });
  for(const ev of ['pointerup','pointercancel','pointerleave'])stage.addEventListener(ev,e=>pointers.delete(e.pointerId));
  stage.addEventListener('click',e=>{if(moved&&!e.target.closest('#mapTools')){e.preventDefault();e.stopPropagation()}},true);
- main.canvas.onwheel=e=>{e.preventDefault();targetZoom=T.MathUtils.clamp(targetZoom*Math.exp(-e.deltaY*.0015),.65,4)};main.canvas.addEventListener('wheel',main.canvas.onwheel,{passive:false});main.canvas.onwheel=null;
+ main.canvas.addEventListener('wheel',e=>{e.preventDefault();targetZoom=T.MathUtils.clamp(targetZoom*Math.exp(-e.deltaY*.0015),.65,4)},{passive:false});
  const orbitCamera=localCamera.clone();
  const drawers=[];
  for(const [id,flag,create] of [['orbGL','glOrb',orbitalScene],['hullGL','glHull',hullScene]]){
-  try{const view=surface(id,flag),model=create(),yaw=dragModel(view.canvas);drawers.push((t,q)=>{model.update(id==='orbGL'?state.selected:state.mapHull??charter,t,yaw(),0);view.draw(localCamera,model.scene,q)})}catch(e){console.warn(id,e)}
+  try{const view=surface(id,flag),model=create(),yaw=dragModel(view.canvas);drawers.push((t,q)=>{if(!view.visible)return;model.update(id==='orbGL'?state.selected:state.mapHull??charter,t,yaw(),0);view.draw(localCamera,model.scene,q)})}catch(e){console.warn(id,e)}
  }
  let time=0,last=0,quality=1.5,slow=0,lastHull=state.mapHull,lastSystem=state.selected;
  function frame(now){
   requestAnimationFrame(frame);if(document.hidden){last=0;return}
-  const interval=reducedMotion.matches||state.paused?110:quality===1?45:32;
+  const interval=reducedMotion.matches||state.paused?110:quality<.9?45:32;
   const elapsed=now-last;if(elapsed<interval)return;
-  if(last&&elapsed>85&&!state.paused&&!reducedMotion.matches){if(++slow>12)quality=1}else slow=Math.max(0,slow-1);
+  if(last&&elapsed>85&&!state.paused&&!reducedMotion.matches){if(++slow>8){quality=Math.max(.65,quality-.2);slow=0}}else slow=Math.max(0,slow-1);
   if(last&&!state.paused&&!reducedMotion.matches)time+=Math.min(.15,elapsed*.001);last=now;
   const k=state.mapHull??charter,i=state.selected;
   if(lastHull!==state.mapHull){if(ships[k].body.visible)focus(ships[k].body.position);lastHull=state.mapHull}
   if(lastSystem!==i){focus(worlds[i].body.position);lastSystem=i}
   $('surveyCaption').textContent=systems[i].name+' · illustrative orbital survey';
   const ease=reducedMotion.matches?1:.19;center.lerp(aim,ease);zoom+=(targetZoom-zoom)*ease;
-  camera.position.set(center.x,center.y,Math.max(360,370*main.canvas.clientHeight/Math.max(1,main.canvas.clientWidth))/(2*Math.tan(23*Math.PI/180)*zoom));camera.updateMatrixWorld();
+  tilt+=(targetTilt-tilt)*ease;
+  const distance=Math.max(360,370*main.canvas.clientHeight/Math.max(1,main.canvas.clientWidth))/(2*Math.tan(23*Math.PI/180)*zoom);
+  camera.position.set(center.x,center.y+distance*Math.sin(tilt),distance*Math.cos(tilt));
+  camera.lookAt(center.x,center.y,0);camera.updateMatrixWorld();
+  stars.geometry.setDrawRange(0,Math.floor(fullCount*Math.min(1,quality*.93)));
   stars.material.uniforms.clock.value=time;stars.material.uniforms.pixels.value=Math.min(devicePixelRatio,quality);
-  lanes.update(time,Math.min(devicePixelRatio,quality),quality===1?.62:1);
+  lanes.update(time,Math.min(devicePixelRatio,quality),Math.min(1,quality*.9));
   worlds.forEach(({body,b},n)=>{body.rotation.y=time*.055;body.material.uniforms.clock.value=time;b.setAttribute('aria-pressed',i===n);});
   ships.forEach(({body,b,trail},n)=>{
    const f=state.flights.find(v=>v.route===n),local=n===fleet.length,job=state.coverJob;
@@ -119,7 +124,7 @@ function bridge(){
    b.setAttribute('aria-pressed',n===k);
   });
   const msg=state.messages?.[0],report=state.charter?.decision;
-  const message=report?.eris?.watch===state.watch?'Bespin · '+report.eris.action:report?.kes?.watch===state.watch?'Kes Varo · '+report.kes.action:
+  const message=systemView?systems[i].name+' · '+state.stock[i]+' crates · '+state.flights.filter(f=>routes[f.route].b===i).length+' inbound':report?.eris?.watch===state.watch?'Bespin · '+report.eris.action:report?.kes?.watch===state.watch?'Kes Varo · '+report.kes.action:
    msg?'W'+msg.watch+' · '+fleet[msg.route][0]+' · '+msg.type:'Awaiting departure';
   const entry=report?.eris||report?.kes;
   const eventKey=entry?[state.charter.id,entry.watch,entry.action,!!report.eris].join('/'):'';

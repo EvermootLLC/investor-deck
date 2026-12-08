@@ -1,6 +1,6 @@
 // Display sampled arrival paths for the selected hull using the live lane and clearance state.
 (()=>{
- const arrival=$('arrivalPlot').getContext('2d'),load=$('loadPlot').getContext('2d');
+ const arrival=$('arrivalPlot').getContext('2d',{willReadFrequently:true}),load=$('loadPlot').getContext('2d');
  const random=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
  let lastKey='',branches=[];
  function chartGrid(ctx){
