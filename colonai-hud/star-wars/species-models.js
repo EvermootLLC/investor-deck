@@ -3,7 +3,29 @@ import * as T from './vendor/three.module.min.js';
 
 export const speciesIDs={'Human':'human','Twi’lek':'twilek','Jawa':'jawa','Rodian':'rodian','Sullustan':'sullustan','Tusken':'tusken','Duros':'duros','Pyke':'pyke','Ugnaught':'ugnaught'};
 
-export function speciesBust(id){
+import {vertices as faceData,indices as faceIndex} from './portrait-topology.js';
+const gradient=new T.DataTexture(new Uint8Array([54,54,54,255,111,111,111,255,204,204,204,255,250,250,250,255]),4,1);
+gradient.magFilter=gradient.minFilter=T.NearestFilter;gradient.needsUpdate=true;
+function cel(options){return new T.MeshToonMaterial({gradientMap:gradient,...options})}
+const maps=new Map();
+export async function preparePortrait(id){
+ if(!['human','twilek'].includes(id))return;
+ if(!maps.has(id)){
+  const job=new T.TextureLoader().loadAsync(new URL('portraits/'+id+'-ink.webp',import.meta.url).href).then(map=>{
+   map.colorSpace=T.SRGBColorSpace;map.flipY=true;return map;
+  }).catch(e=>{maps.delete(id);throw e});maps.set(id,job);
+ }
+ return maps.get(id);
+}
+function sculptedFace(texture){
+ const unpack=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer;
+ const v=new Float32Array(unpack(faceData)),idx=new Uint16Array(unpack(faceIndex)),pos=[],uv=[],faces=[];
+ for(let j=0;j<v.length;j+=5){pos.push(v[j]*.276,v[j+1]*.259-.155,v[j+2]*.243-.082);uv.push(v[j+3],v[j+4])}
+ for(let j=0;j<idx.length;j+=3){if(Math.min(v[idx[j]*5+1],v[idx[j+1]*5+1],v[idx[j+2]*5+1])>-1.7)faces.push(idx[j],idx[j+1],idx[j+2])}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(faces);g.computeVertexNormals();
+ return new T.Mesh(g,cel({map:texture}));
+}
+export function speciesBust(id,texture){
  const positions=[],colors=[],tint=new T.Color();
  function add(shape,color,x=0,y=0,z=0,sx=1,sy=1,sz=1,rz=0,rx=0){
   shape.scale(sx,sy,sz);shape.rotateX(rx);shape.rotateZ(rz);shape.translate(x,y,z);
@@ -35,6 +57,16 @@ export function speciesBust(id){
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setIndex(ix);add(g,c);
  }
+ // Tailored strips follow the brow, shoulders and chest through each turn.
+ function strip(color,upper,lower){
+  const vertices=[],indices=[];
+  upper.forEach((p,i)=>{vertices.push(...p,...lower[i]);if(i){const a=2*i;indices.push(a-2,a-1,a,a,a-1,a+1)}});
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);add(g,color);
+ }
+ function visor(upper,lower,color){
+  const arch=[[-.49,-.015],[-.44,.235],[-.31,.398],[-.165,.483],[0,.516],[.165,.483],[.31,.398],[.44,.235],[.49,-.015]];
+  strip(color,arch.map(([x,z],i)=>[x,upper[i],z]),arch.map(([x,z],i)=>[x,lower[i],z+.014]));
+ }
  const skin={human:0x955d46,twilek:0x4aa991,rodian:0x629653,sullustan:0xc29981,duros:0x508f91,pyke:0x899e92,ugnaught:0xc58d74}[id];
  const cloth={human:0x365469,twilek:0x594452,jawa:0x865334,rodian:0x99754a,sullustan:0x52657a,tusken:0x998466,duros:0x4c5467,pyke:0x364759,ugnaught:0x62574d}[id];
  const dark=0x242227,ivory=0xefe1c5,steel=0x728184;
@@ -44,31 +76,41 @@ export function speciesBust(id){
   cord(cloth,[[s*.26,-.36,.11],[s*.42,-.48,.27],[s*.36,-.68,.39],[s*.16,-1.12,.46]],[.12,.12,.085,.022]);
  }
  if(skin)oval(skin,0,-.39,0,.24,.37,.24);
- const eyes=(x,y,z,w,h,color,tilt=0,iris=false)=>{
-  for(const s of [-1,1]){
-   oval(dark,s*x,y,z,w*1.12,h*1.16,.095,s*tilt);
-   oval(color,s*x,y,z+.055,w,h,.075,s*tilt);
-   if(iris)oval(0x32281e,s*x,y,z+.124,w*.43,h*.93,.025);
-   oval(0xf7eccf,s*x-.035,y+.035,z+(iris?.153:.128),.021,.021,.009);
+ // A swept almond surface sits in the skull with a narrow raised upper lid.
+ const eyes=(x,y,z,w,h,color,tilt=0)=>{
+  for(const side of [-1,1]){
+   const top=[],center=[],bottom=[],lid=[];
+   for(let i=0;i<=10;i++){
+    const u=(i-5)/5,arc=Math.sin(i*Math.PI/10),dx=w*u;
+    const base=[side*(x+dx),y+dx*tilt,z+.042-.55*dx-.042*u*u];
+    top.push([base[0],base[1]+arc*h,base[2]]);
+    center.push([base[0],base[1],base[2]+arc*.034]);
+    bottom.push([base[0],base[1]-arc*h*.82,base[2]]);
+    lid.push([base[0],base[1]+arc*(h+.025),base[2]-.009]);
+   }
+   strip(color,top,center);strip(color,center,bottom);strip(dark,lid,top);
+   const i=4;oval(0xc3cfd0,center[i][0],center[i][1]+h*.22,center[i][2]+.002,w*.12,h*.1,.006);
   }
  };
  const mouth=(y,z,w)=>cord(0x50383a,[[-w,y+.012,z-.038],[0,y-.021,z],[w,y+.012,z-.038]],[.012,.022,.012]);
  const brows=(c,x,y,z)=>{for(const s of [-1,1])cord(c,[[s*.07,y-.025,z],[s*x,y+.025,z+.025],[s*(x+.15),y+.015,z-.08]],[.031,.05,.024])};
  const ears=(c,w,y)=>{for(const s of [-1,1])oval(c,s*w,y,0,.09,.16,.10,-s*.22)};
- const humanHead=c=>shell(c,[[-.37,.15,.19,.04],[-.27,.31,.29,.04],[-.01,.46,.37],[.34,.50,.42],[.66,.45,.37],[.82,.29,.26],[.88,.03,.04]]);
  if(id==='human'||id==='twilek'){
-  humanHead(skin);ears(skin,.47,.13);eyes(.203,.25,.36,.121,.052,ivory,.05,true);brows(dark,.22,.365,.365);
-  cord(skin,[[0,.29,.365],[0,.105,.43],[0,.041,.477]],[.054,.073,.09]);mouth(-.126,.38,.173);
-  for(const s of [-1,1])oval(skin,s*.216,.027,.285,.191,.108,.085,s*.16);
   if(id==='human'){
-   shell(0x262227,[[.48,.50,.39,-.018],[.62,.52,.43,-.025],[.81,.46,.39,-.04],[.96,.27,.26,-.07],[.99,.025,.03,-.07]]);
-   for(const s of [-1,1])oval(0x33282b,s*.438,.38,.035,.058,.20,.085);
+   const ridge=[.32,.365,.40,.395,.386,.395,.40,.365,.32];
+   const brow=ridge.map(y=>y-.034);
+   visor(ridge,brow,0x778987);
+   visor(brow,[.25,.236,.18,.171,.216,.171,.18,.236,.25],0x1b353f);
+   // Compact flight headset with a recessed earpiece and jaw microphone.
+   oval(0x293741,.485,.14,-.035,.097,.162,.12);
+   oval(0x859597,.546,.16,-.028,.043,.105,.088);
+   cord(0x323941,[[.53,.123,.012],[.51,-.06,.18],[.34,-.18,.36],[.23,-.17,.395]],[.021,.021,.019,.030]);
   }else{
    for(const s of [-1,1]){
     cord(skin,[[s*.29,.68,-.08],[s*.46,.54,-.14],[s*.57,.15,-.16],[s*.64,-.31,-.12],[s*.72,-.62,.02],[s*.66,-.97,.2]],[.205,.208,.176,.14,.093,.016],12);
     oval(0x977747,s*.505,.43,-.14,.201,.052,.198,s*.22);
    }
-   shell(0x59414a,[[.50,.475,.393],[.565,.473,.395]]);oval(0xd0ac6a,0,.529,.399,.075,.062,.016);
+   shell(0x59414a,[[.51,.447,.483,-.01],[.59,.429,.472,-.01]]);oval(0xd0ac6a,0,.548,.473,.064,.047,.013);
   }
  }else if(id==='duros'||id==='pyke'){
   const pyke=id==='pyke';
@@ -123,6 +165,14 @@ export function speciesBust(id){
   oval(0x54483e,0,-.066,.369,.15,.171,.112);
   for(let j=-2;j<=2;j++)cord(steel,[[j*.044,-.157,.455],[j*.043,.02,.458]],[.012,.012]);
  }
+ if(['human','duros','sullustan','rodian','pyke','twilek','ugnaught'].includes(id)){
+  const trim={human:0x799699,duros:0x81809b,sullustan:0x919792,rodian:0xc58951,pyke:0x60777c,twilek:0x97566c,ugnaught:0xa88868}[id];
+  for(const side of [-1,1]){
+   const mirror=arr=>arr.map(([x,y,z])=>[side*x,y,z]);
+   strip(trim,mirror([[.31,-.46,.21],[.55,-.535,.275],[.79,-.64,.23],[.92,-.71,.15]]),
+    mirror([[.34,-.60,.335],[.54,-.68,.357],[.76,-.74,.29],[.98,-.835,.17]]));
+  }
+ }
  // Wardrobe details stay below the jaw so the species silhouette reads at census scale.
  if(id==='human'||id==='duros'||id==='sullustan'){
   add(new T.BoxGeometry(.34,.15,.05),0x2b3946,-.43,-.82,.406);
@@ -140,13 +190,15 @@ export function speciesBust(id){
   for(let j=0;j<3;j++)cord(j%2?0x927960:0xb9a488,[[-.53,-.47-j*.08,.13],[-.22,-.57-j*.08,.36],[.27,-.53-j*.08,.35],[.52,-.45-j*.08,.12]],[.084,.076,.085,.065]);
  }
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.computeVertexNormals();
- return new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.94,flatShading:true,side:T.DoubleSide}));
+ const model=new T.Mesh(geo,cel({vertexColors:true,side:T.DoubleSide}));
+ if(id==='human'||id==='twilek')model.add(sculptedFace(texture));
+ return model;
 }
 export function portraitStudio(){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-1.17,1.17,1.13,-1.13,.1,18);
  camera.position.set(0,.08,5);camera.lookAt(0,.03,0);
- scene.add(new T.HemisphereLight(0xfff1d7,0x58637e,1.55));
- for(const [color,intensity,x,y,z] of [[0xffe1bf,2.45,-3,4,5],[0x84cdf0,2.4,3,2,-2]]){
+ scene.add(new T.HemisphereLight(0xfff1d7,0x545f7d,.85));
+ for(const [color,intensity,x,y,z] of [[0xffe1bf,2.5,-3,3,4],[0x84cdf0,1.7,3,2,-2]]){
   const lamp=new T.DirectionalLight(color,intensity);lamp.position.set(x,y,z);scene.add(lamp);
  }
  return {scene,camera};

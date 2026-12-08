@@ -1,9 +1,9 @@
 import * as T from './vendor/three.module.min.js';
-import {speciesIDs,speciesBust,portraitStudio} from './species-models.js';
+import {speciesIDs,speciesBust,portraitStudio,preparePortrait} from './species-models.js?v=cel2';
 
 const dialog=$('speciesDialog'),canvas=$('portraitView'),still=$('portraitStill');
 const controls=dialog.querySelector('.portraitActions');
-let studio,renderer,bust,yaw=-.22,drag=null,lost=false;
+let studio,renderer,bust,yaw=-.36,drag=null,lost=false;
 
 function paint(){
  if(renderer&&dialog.open&&!lost){bust.rotation.y=yaw;renderer.render(studio.scene,studio.camera)}
@@ -13,20 +13,22 @@ function display3d(available){
 }
 function releaseBust(){
  if(!bust)return;
- studio.scene.remove(bust);bust.geometry.dispose();bust.material.dispose();bust=null;
+ studio.scene.remove(bust);bust.traverse(part=>{part.geometry.dispose();part.material.dispose()});bust=null;
 }
-$('dossier').addEventListener('click',event=>{
+$('dossier').addEventListener('click',async event=>{
  const button=event.target.closest('button[data-species]');if(!button)return;
  const name=button.dataset.species,reference=speciesGuide[name];
  $('portraitTitle').textContent=name;$('portraitTraits').textContent=reference.traits;
  $('portraitReference').href=reference.source;still.src=reference.image;still.alt=name+' portrait';
- display3d(false);dialog.showModal();yaw=-.22;
+ display3d(false);dialog.showModal();yaw=-.36;
  try{
   if(!renderer){
    renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
    renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(360,360,false);studio=portraitStudio();
   }
-  releaseBust();bust=speciesBust(speciesIDs[name]);studio.scene.add(bust);
+  const texture=await preparePortrait(speciesIDs[name]);
+  if(!dialog.open||$('portraitTitle').textContent!==name)return;
+  releaseBust();bust=speciesBust(speciesIDs[name],texture);studio.scene.add(bust);
   display3d(!lost);paint();
  }catch{display3d(false)}
 });

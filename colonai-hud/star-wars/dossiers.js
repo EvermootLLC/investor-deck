@@ -1,54 +1,54 @@
 const speciesGuide = {
   "Human": {
-    "image": "portraits/human-bust.webp",
+    "image": "portraits/human-cel.webp",
     "source": "https://www.starwars.com/databank/lando-calrissian",
     "traits": "Two-armed, bipedal humanoids with varied stature, hair and skin tones.",
     "speech": "Galactic Basic is widespread. Assign additional languages from upbringing."
   },
   "Twi’lek": {
-    "image": "portraits/twilek-bust.webp",
+    "image": "portraits/twilek-cel.webp",
     "source": "https://www.starwars.com/databank/twi-lek",
     "traits": "Humanoids with paired head-tails called lekku and varied skin coloration.",
     "speech": "Twi’leki and Galactic Basic are attested. Lekku movements can convey meaning."
   },
   "Jawa": {
-    "image": "portraits/jawa-bust.webp",
+    "image": "portraits/jawa-cel.webp",
     "source": "https://www.starwars.com/databank/jawa",
     "traits": "Small humanoids with luminous-looking eyes visible beneath robes. Robes are clothing.",
     "speech": "Jawaese. Trade partners may use a translator or negotiate through gestures."
   },
   "Rodian": {
-    "image": "portraits/rodian-bust.webp",
+    "image": "portraits/rodian-cel.webp",
     "source": "https://www.starwars.com/databank/greedo",
     "traits": "Large dark eyes, a tapered snout and paired antennae.",
     "speech": "Rodese and Basic"
   },
   "Sullustan": {
-    "image": "portraits/sullustan-bust.webp",
+    "image": "portraits/sullustan-cel.webp",
     "source": "https://www.starwars.com/databank/sullustan",
     "traits": "Recorded skin coloration: pale. Recorded eye coloration: black.",
     "speech": "Sullustese"
   },
   "Tusken": {
-    "image": "portraits/tusken-bust.webp",
+    "image": "portraits/tusken-cel.webp",
     "source": "https://www.starwars.com/databank/tusken-raiders",
     "traits": "Desert dwellers typically seen in coverings, masks and goggles. These are dress, while underlying anatomy is unconfirmed here.",
     "speech": "Tusken speech and Tusken Sign Language"
   },
   "Duros": {
-    "image": "portraits/duros-bust.webp",
+    "image": "portraits/duros-cel.webp",
     "source": "https://www.starwars.com/databank/duros",
     "traits": "Humanoids with smooth heads, large red eyes and blue or green skin.",
     "speech": "Durese"
   },
   "Pyke": {
-    "image": "portraits/pyke-bust.webp",
+    "image": "portraits/pyke-cel.webp",
     "source": "https://www.starwars.com/databank/pyke-syndicate",
     "traits": "Humanoids with narrow faces and elongated heads.",
     "speech": "Basic is attested. Set other language proficiency per character."
   },
   "Ugnaught": {
-    "image": "portraits/ugnaught-bust.webp",
+    "image": "portraits/ugnaught-cel.webp",
     "source": "https://www.starwars.com/databank/ugnaught",
     "traits": "Short humanoids with porcine faces.",
     "speech": "Ugnaught speech and Basic are attested."
