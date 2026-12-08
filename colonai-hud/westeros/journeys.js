@@ -46,7 +46,7 @@
   const unit=svg('g',{'data-kind':kind});
   const effect=svg('g',{'pointer-events':'none'});
   if(kind==='Galley'){
-   effect.append(svg('path',{d:'M8 7Q-15 10-40 19M5 9Q-14 16-39 25',stroke:'#c1ebe2',fill:'none','stroke-width':2.4,'stroke-dasharray':'8 4'}));
+   effect.append(svg('path',{d:'M8 -4Q-15 -6-43 -18M8 4Q-15 6-43 18 M-22 0l-23 0',stroke:'#c1ebe2',fill:'none','stroke-width':2.4,'stroke-dasharray':'8 4'}));
   }else if(kind==='Raven'){
    effect.append(svg('ellipse',{cx:-4,cy:18,rx:14,ry:4,fill:'#141412',opacity:.4}));
   }else{
@@ -66,9 +66,11 @@
     const phase=now/f.duration+f.offset,trip=Math.floor(phase),back=trip%2===1;
     const p=f.line.getPointAtLength((back?1-phase%1:phase%1)*f.length);
     const end=f.line.getPointAtLength(Math.min(f.length,(back?1-phase%1:phase%1)*f.length+1));
-    const face=(end.x>=p.x?1:-1)*(back?-1:1);
+    const heading=Math.atan2(end.y-p.y,end.x-p.x)*180/Math.PI+(back?180:0);
     const beat=Math.sin(phase*110);
-    f.unit.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+face+' 1)');
+    f.unit.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+heading+')');
+    if(f.kind==='Galley')f.effect.firstChild.setAttribute('stroke-dashoffset',-phase*165);
+    if(f.kind==='Caravan'||f.kind==='Envoy')f.effect.setAttribute('transform','translate('+(-3-3*beat)+' '+(1.4*beat)+') scale('+(1+.1*beat)+' 1)');
     f.effect.setAttribute('opacity',.67+.26*beat);
     f.art.setAttribute('transform',f.kind==='Raven'?'scale(1 '+(.87+.13*beat)+')':'translate(0 '+beat*1.15+') rotate('+beat*(f.kind==='Galley'?3:1)+')');
     if(f.trip!==null&&trip!==f.trip)notice.textContent=f.kind+' reached '+(back?f.to:f.from)+' · '+f.cargo;

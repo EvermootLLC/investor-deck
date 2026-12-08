@@ -81,7 +81,7 @@
    for(const v of paths){
     if(v.ring){const t=(time*.42)%1;v.ring.setAttribute('r',19+t*38);v.ring.setAttribute('opacity',1-t);continue}
     const t=(time*(v.bird?.085:.037)+v.offset)%1,progress=v.hold&&t>.35?Math.max(.35,(t-v.hold*.35)/(1-v.hold)-v.hold/(1-v.hold)*.65):t,pos=v.path.getPointAtLength(progress*v.length),ahead=v.path.getPointAtLength(Math.min(v.length,progress*v.length+1));
-    v.shape.setAttribute('transform','translate('+pos.x+' '+pos.y+') scale('+(ahead.x<pos.x?-1.25:1.25)+' 1.25)');
+    v.shape.setAttribute('transform','translate('+pos.x+' '+pos.y+') rotate('+Math.atan2(ahead.y-pos.y,ahead.x-pos.x)*180/Math.PI+') scale(1.25)');
    }
   }
   requestAnimationFrame(frame);
