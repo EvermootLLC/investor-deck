@@ -36,3 +36,10 @@ body[data-inspector=system] .chart .signalBank{display:none}
 .flightDeck,.stack>.panel{align-self:start}
 #mapOrder #arrivalChance{flex:0 0 auto;max-width:35%;font:600 12px/1.4 system-ui;color:#97dfce;text-align:right}
 #branchActions{font:12px/1.4 system-ui;color:#cbd7d9}
+
+.glMap .galaxyStage #galacticGL,#navTargets button{touch-action:pan-y pinch-zoom}
+#navTargets .portTag{padding-left:13px;min-width:32px;height:26px;font-size:11px;font-weight:600;color:#deebef}
+#navTargets .portTag::before{content:'';position:absolute;inset:0 0 0 -12px}
+.legend{flex-wrap:wrap}.civilKey{color:#b9afd2;font-size:10px}
+.civilKey::before{content:'';display:inline-block;margin-right:4px;width:12px;height:2px;background:linear-gradient(to right,transparent,#b9afd2)}
+#mapTools button{min-height:32px}
