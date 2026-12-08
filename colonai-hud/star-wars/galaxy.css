@@ -42,3 +42,6 @@ header select{appearance:none;-webkit-appearance:none;color:#f0d9a2;background:#
 #mapOrder strong,#mapOrder span{display:block}#mapOrder strong{color:#f6d49e;font:600 13px system-ui}#mapOrder span{color:#b3c7c8;font:11px/1.5 monospace}
 #mapOrder button{min-height:44px;max-width:48%;color:#ffe2ac;border:1px solid #84633d;background:#2c231c}
 .mapContact.booked+.mapContact{color:#aeffc0}
+
+/* Light passes above the chart; pointer events remain with the semantic map. */
+.galaxyStage #stellarDisk{z-index:0}.galaxyStage #map{z-index:1}.galaxyStage #signalField{z-index:2;mix-blend-mode:screen;pointer-events:none}.galaxyStage .laneGlow{opacity:.45}.galaxyStage .node text{stroke:#050a12;stroke-width:3.5px}
