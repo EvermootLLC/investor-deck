@@ -110,24 +110,32 @@ const eventPanel=$('colonyEvents'),eventLog=$('eventHistory'),logToggle=$('event
 let logOpen=false;
 function fitEventLog(){
  const pulseHeight=pulsePanel.querySelector('.cap').offsetHeight+pulsePanel.querySelector('.inner').scrollHeight;
- const controlsBottom=$('eventControls').getBoundingClientRect().bottom-eventPanel.getBoundingClientRect().top;
+ const controlsBottom=$('latestEvent').getBoundingClientRect().bottom-eventPanel.getBoundingClientRect().top;
  const overflow=eventLog.childElementCount>0 && controlsBottom+eventLog.scrollHeight+12>pulseHeight;
  if(!overflow)logOpen=false;
  logToggle.hidden=!overflow;
- logToggle.textContent=(logOpen?'Hide':'Show')+' event log ('+eventLog.childElementCount+')';
+ logToggle.textContent=(logOpen?'Hide':'Show')+' older events ('+eventLog.childElementCount+')';
  logToggle.setAttribute('aria-expanded',String(logOpen));
  eventLog.classList.toggle('logFolded',overflow&&!logOpen);
  eventLog.inert=overflow&&!logOpen;
 }
 logToggle.onclick=()=>{logOpen=!logOpen;fitEventLog()};
 const logObserver=new ResizeObserver(fitEventLog);
-for(const el of [pulsePanel.querySelector('.inner'),$('eventControls'),$('eventStatus')])logObserver.observe(el);
+for(const el of [pulsePanel.querySelector('.inner'),$('eventControls'),$('eventStatus'),$('latestEvent')])logObserver.observe(el);
 function renderEventLinks(){
- const markup=eventHistory.map((event,i)=>{
-  const links=event.delays.map((d,j)=>'<button type="button" class="shipmentLink" data-event-index="'+i+'" data-delay-index="'+j+'">'+d.route+' · '+d.cargo+' ›<span>ETA '+stamp(d.previousETA)+' → '+stamp(d.updatedETA)+'</span></button>').join('');
-  return '<div>'+event.note+(event.flood?(links||'<div>No shipments delayed yet.</div>'):'')+'</div>';
- }).join('');
- if(markup!==lastEventsMarkup){$('eventHistory').innerHTML=markup;lastEventsMarkup=markup;fitEventLog();}
+ const entries=eventHistory.map((event,i)=>{
+  const links=event.delays.map((d,j)=>'<button type="button" class="shipmentLink" data-event-index="'+i+'" data-delay-index="'+j+'">'+d.route+' · '+d.cargo+' ›<span>ETA '+stamp(d.previousETA)+' → '+stamp(d.updatedETA)+'</span></button>');
+  const rest=links.slice(1).join('');
+  const shipments=links.length?links[0]+(i===0&&rest?'<details><summary>More delayed shipments ('+(links.length-1)+')</summary>'+rest+'</details>':rest):'<div>No shipments delayed yet.</div>';
+  return '<div>'+event.note+(event.flood?shipments:'')+'</div>';
+ });
+ const markup=entries.join('');
+ if(markup!==lastEventsMarkup){
+  $('latestEvent').innerHTML=entries[0]||'';
+  eventLog.innerHTML=entries.slice(1).join('');
+  lastEventsMarkup=markup;
+  fitEventLog();
+ }
 }
 function renderReceipt(){
  const d=selectedDelay,c=d.partner,s=d.shipment,r=s.receipt;
@@ -144,7 +152,7 @@ function renderReceipt(){
  $('receiptRows').innerHTML=rows.map(([label,value])=>'<dt>'+label+'</dt><dd>'+value+'</dd>').join('');
  $('receiptReason').textContent=r?(r.reason|| (r.outcome==='Late'?'Delivered within the grace period.':'Delivered by the deadline.')):'Trust updates when this shipment resolves.';
 }
-$('eventHistory').onclick=e=>{
+eventPanel.onclick=e=>{
  const btn=e.target.closest('.shipmentLink');
  if(!btn)return;
  selectedDelay=eventHistory[Number(btn.dataset.eventIndex)].delays[Number(btn.dataset.delayIndex)];
