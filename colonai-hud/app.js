@@ -105,12 +105,29 @@ $('eventControls').onclick=e=>{const b=e.target.closest('[data-event]');if(b&&!a
 $('sheetSize').onclick=()=>{const expanded=$('mapCard').classList.toggle('expanded');$('sheetSize').setAttribute('aria-expanded',String(expanded));$('sheetSize').textContent=expanded?'Compact':'Details';};
 $('shipmentAlert').onclick=()=>{const i=Number($('shipmentAlert').dataset.partner);$('economyGroup').open=true;$('partner'+i)?.scrollIntoView({block:'center'});};
 let selectedDelay=null,lastEventsMarkup='';
+const pulsePanel=document.querySelector('.panel.vitals');
+const eventPanel=$('colonyEvents'),eventLog=$('eventHistory'),logToggle=$('eventLogToggle');
+let logOpen=false;
+function fitEventLog(){
+ const pulseHeight=pulsePanel.querySelector('.cap').offsetHeight+pulsePanel.querySelector('.inner').scrollHeight;
+ const controlsBottom=$('eventControls').getBoundingClientRect().bottom-eventPanel.getBoundingClientRect().top;
+ const overflow=eventLog.childElementCount>0 && controlsBottom+eventLog.scrollHeight+12>pulseHeight;
+ if(!overflow)logOpen=false;
+ logToggle.hidden=!overflow;
+ logToggle.textContent=(logOpen?'Hide':'Show')+' event log ('+eventLog.childElementCount+')';
+ logToggle.setAttribute('aria-expanded',String(logOpen));
+ eventLog.classList.toggle('logFolded',overflow&&!logOpen);
+ eventLog.inert=overflow&&!logOpen;
+}
+logToggle.onclick=()=>{logOpen=!logOpen;fitEventLog()};
+const logObserver=new ResizeObserver(fitEventLog);
+for(const el of [pulsePanel.querySelector('.inner'),$('eventControls'),$('eventStatus')])logObserver.observe(el);
 function renderEventLinks(){
  const markup=eventHistory.map((event,i)=>{
   const links=event.delays.map((d,j)=>'<button type="button" class="shipmentLink" data-event-index="'+i+'" data-delay-index="'+j+'">'+d.route+' · '+d.cargo+' ›<span>ETA '+stamp(d.previousETA)+' → '+stamp(d.updatedETA)+'</span></button>').join('');
   return '<div>'+event.note+(event.flood?(links||'<div>No shipments delayed yet.</div>'):'')+'</div>';
  }).join('');
- if(markup!==lastEventsMarkup){$('eventHistory').innerHTML=markup;lastEventsMarkup=markup;}
+ if(markup!==lastEventsMarkup){$('eventHistory').innerHTML=markup;lastEventsMarkup=markup;fitEventLog();}
 }
 function renderReceipt(){
  const d=selectedDelay,c=d.partner,s=d.shipment,r=s.receipt;

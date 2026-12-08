@@ -115,3 +115,4 @@
  #eventControls button{min-width:0;min-height:36px;padding:4px 2px}
  #eventStatus,#eventHistory{font-size:11px;line-height:1.35;margin:4px 0}
 }
+#eventHistory.logFolded{max-height:0;overflow:hidden;margin:0;visibility:hidden}#eventLogToggle[hidden]{display:none}#eventLogToggle{width:100%;text-align:left;margin:4px 0 0;color:#e5ca8d}#eventLogToggle:before{content:'▸ ';}#eventLogToggle[aria-expanded=true]:before{content:'▾ ';}#eventLogToggle[aria-expanded=true]+#eventHistory{max-height:45svh;overflow:auto}
