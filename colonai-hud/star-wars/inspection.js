@@ -36,9 +36,19 @@ export function hullScene(){
  const hulls=[...fleet,localHull].map((_,i)=>spacecraft(i));scene.add(...hulls);
  const grid=new T.GridHelper(6,18,0x274658,0x182b36);grid.rotation.x=.9;grid.position.z=-1.15;scene.add(grid);
  const sweep=circle(1.54,0x76e1d1,.55);scene.add(sweep);
+ const cells=new T.InstancedMesh(new T.BoxGeometry(.15,.085,.1),new T.MeshBasicMaterial({color:0xf7c77c}),12);
+ for(let n=0;n<12;n++)cells.setMatrixAt(n,new T.Matrix4().makeTranslation(-.87+n*.16,-1.33,.16));
+ cells.count=0;scene.add(cells);
+ const scan=new T.Mesh(new T.PlaneGeometry(3.05,.12),new T.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  vertexShader:'varying vec2 uv0;void main(){uv0=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec2 uv0;void main(){float a=(1.-abs(uv0.x*2.-1.))*(1.-uv0.y);gl_FragColor=vec4(.38,.84,.91,a*.39);}'
+ }));scan.position.z=1.;scene.add(scan);
  function update(i,t,yaw,pitch){
   hulls.forEach((g,k)=>g.visible=k===i);const g=hulls[i];g.rotation.set(-.59+pitch,.28*Math.sin(t*.27),yaw+t*.15-.54);
   const f=state.flights.find(v=>v.route===i);g.userData.exhaust.visible=!!f&&!f.held||i===fleet.length&&!!state.coverJob&&!state.coverJob.delivered;
+  cells.count=Math.min(12,f?.qty??(i===fleet.length&&state.coverJob&&!state.coverJob.delivered?state.coverJob.qty:0));
+  scan.position.y=Math.sin(t*.85)*1.2;
   sweep.rotation.set(.96,.24,.2);sweep.position.y=Math.sin(t*.85)*.62;
  }
  return {scene,update};

@@ -32,6 +32,7 @@ void main(){
  else if(kind==7.){emissive=pow(ridges,19.)*smoothstep(.4,.65,field);color*=.7;}
  else if(kind==2.){color*=.72+.45*step(.48,noise3(floor(p*7.)*.19));color+=lightTone*pow(ridges,10.)*.5;}
  else if(kind==1.||kind==9.){color=mix(vec3(.035,.17,.26),color,smoothstep(.46,.49,field));}
+ else if(kind==6.){color*=.58+.65*ridges;}
  else if(kind==3.||kind==11.){color*=.76+.26*ridges+.12*fine;}
  float sunlight=dot(v,normalize(vec3(-.78,.52,.62)));
  float light=max(.08,sunlight);
@@ -75,13 +76,11 @@ export function stellarSurface(){
  'void main(){float granule=fbm(normalize(surface)*14.+clock*.07);gl_FragColor=vec4(vec3(1.,.43,.12)+vec3(.3,.61,.63)*granule+pow(max(normalize(facing).z,0.),.5)*.36,1.);}' }));
 }
 export function galaxyDust(){
- const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexShader:'varying vec2 pos;void main(){pos=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 pos;'+noise+`
- void main(){vec2 p=mat2(.95,-.31,.31,.95)*(pos-vec2(-11.,8.));vec3 v=vec3(p*.018,4.3);float f=fbm(v+fbm(v*1.7)*2.4);
- float d=length(p/vec2(161.,40.));float gas=exp(-d*d*.8)*smoothstep(.26,.74,f);
- float core=exp(-length(p/vec2(28.,9.)));float fil=exp(-abs(f-.49)*30.)*gas;
- vec3 c=vec3(.027,.055,.092)*gas*2.+vec3(.22,.115,.07)*gas*gas+vec3(1.,.6,.27)*core*.77+vec3(.07,.107,.13)*fil;
- gl_FragColor=vec4(c,1.);}`});
- const dust=new T.Mesh(new T.PlaneGeometry(1600,1600),mat);dust.position.z=-45;return dust;
+ // A baked FBM field keeps atmospheric depth without evaluating noise across every screen pixel.
+ const dustMap=new T.TextureLoader().load(new URL('./textures/nebula.webp',import.meta.url).href);
+ dustMap.colorSpace=T.SRGBColorSpace;
+ const material=new T.MeshBasicMaterial({map:dustMap,color:0xffffff,depthWrite:false,blending:T.AdditiveBlending,transparent:true});
+ const dust=new T.Mesh(new T.PlaneGeometry(720,720),material);dust.position.z=-45;return dust;
 }
 export function starCloud(count){
  let seed=771913;const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);

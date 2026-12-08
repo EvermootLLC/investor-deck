@@ -3,3 +3,7 @@ https://fontawesome.com/license/free
 https://creativecommons.org/licenses/by/4.0/
 
 Species portrait textures are color-graded crops of the existing Star Wars Databank reference images in ../portraits. Each species card links to its original reference. Fleet plates show the same procedural models as the transponder.
+
+Planetary references
+Coruscant, Corellia, Christophsis, Ryloth, Duro, Eriadu, Kessel, Savareen, Bespin and Tatooine have world entries in the Star Wars Databank at https://www.starwars.com/databank/ (search by world name).
+Sullust uses the volcanic environment depicted in Star Wars Battlefront. Brentaal's commercial setting follows its placement on major trade routes. Surface markings, orbits, infrastructure placement and activity in these surveys are illustrative. The government, trade and census panels retain the world workbook's simulation settings.
