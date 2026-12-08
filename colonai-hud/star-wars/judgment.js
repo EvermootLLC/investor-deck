@@ -3,10 +3,14 @@ const llamaModel='@cf/meta/llama-3.2-11b-vision-instruct';
 async function inferChoice(brief,actions,local){
  const fallback=issue=>({...local,source:'Local policy',issue});
  if(!endpoint)return fallback('Worker not configured');
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
  try{
   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(brief),signal:controller.signal,credentials:'omit'});
-  if(!r.ok)return fallback('Worker returned '+r.status);
+  if(!r.ok){
+   const failure=await r.json().catch(()=>({}));
+   const known=['Model terms require acceptance','Inference unavailable','Invalid model response'];
+   return fallback(known.includes(failure?.issue)?failure.issue:'Worker returned '+r.status);
+  }
   const v=await r.json();
   if(v.model!==llamaModel||!actions.includes(v.action)||typeof v.reason!=='string'||!v.reason.trim()||v.reason.length>240)return fallback('Invalid model response');
   return {action:v.action,reason:v.reason,source:llamaModel};

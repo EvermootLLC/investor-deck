@@ -26,14 +26,23 @@ export default {
   if(!kes&&briefing.balance>=briefing.cost&&briefing.watch+1<=briefing.deadline&&briefing.watch+1<briefing.eta)actions.push('book cover');
   if(!(await env.LIMIT.limit({key:req.headers.get('CF-Connecting-IP')||'unknown'})).success)return reply({},429);
   const context=kes?'Cloud City reports clear. A platform pilot reports beacon drift. Warning age is in watches and trust is out of 100. Balance caution, duty, and time to obtain a second fix.':'You just received Kes’s message. OnTime is the percent chance the charter meets the slot. Local cover arrives next watch. Protect the lifting crew while conserving credits.';
+  const prompt='Decide as '+data.actor+'. '+context+' Choose exactly one of '+JSON.stringify(actions)+'. Return only JSON with two string fields: action and reason. In reason, explain your choice in one short factual sentence. Briefing: '+JSON.stringify(briefing);
+  let output;
   try{
-   const output=await env.AI.run(MODEL,{messages:[
-    {role:'system',content:'Decide as '+data.actor+'. '+context+' Choose exactly one of '+actions.join(', ')+'. Return only a JSON object with action and reason. Give one short factual sentence explaining the choice from the briefing.'},
-    {role:'user',content:JSON.stringify(briefing)}
-   ],max_tokens:110,temperature:.55});
-   const result=JSON.parse(output.response.trim().replace(/^\x60\x60\x60(?:json)?\s*|\s*\x60\x60\x60$/g,''));
-   if(!actions.includes(result.action)||typeof result.reason!=='string'||!result.reason.trim()||result.reason.length>240)return reply({},502);
-   return reply({action:result.action,reason:result.reason.trim(),model:MODEL});
-  }catch{return reply({},503)}
+   output=await env.AI.run(MODEL,{prompt,max_tokens:160,temperature:.55});
+  }catch(error){
+   const message=String(error);
+   if(/license|licence|acceptable use|agree to|accept.*terms/i.test(message))return reply({issue:'Model terms require acceptance'},503);
+   console.error('Bespin inference failed',message.slice(0,400));
+   return reply({issue:'Inference unavailable'},503);
+  }
+  const answer=output?.response;
+  if(typeof answer==='string'&&/agree to|accept.*license|accept.*terms/i.test(answer))return reply({issue:'Model terms require acceptance'},503);
+  let result;
+  try{
+   result=typeof answer==='string'?JSON.parse(answer.slice(answer.indexOf('{'),answer.lastIndexOf('}')+1)):answer;
+  }catch{return reply({issue:'Invalid model response'},502)}
+  if(!actions.includes(result?.action)||typeof result.reason!=='string'||!result.reason.trim()||result.reason.length>240)return reply({issue:'Invalid model response'},502);
+  return reply({action:result.action,reason:result.reason.trim(),model:MODEL});
  }
 };
