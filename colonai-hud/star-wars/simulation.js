@@ -371,6 +371,7 @@ $('dossierTabs').onclick=e=>{
 };
 
 function render(){
+ if(state.inspector!=='system')state.selected=routes[state.mapHull??charter]?.b??10;
  arrangeInspector();
  const i=state.selected,s=systems[i];
  $('clock').textContent='WATCH '+String(state.watch).padStart(3,'0');$('pause').textContent=state.paused?'Resume':'Pause';
