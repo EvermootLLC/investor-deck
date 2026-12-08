@@ -11,6 +11,7 @@
   const i=Math.max(0,Math.min(179.999,t*180)),a=points[Math.floor(i)],b=points[Math.floor(i)+1];
   return [a.x+(b.x-a.x)*(i%1),a.y+(b.y-a.y)*(i%1)];
  }
+ function selectedGlow(color){return color==='#ffe7ab'?5:2}
  function stream(index,count,color,clock){
   const points=paths[index];
   field.strokeStyle=color;field.fillStyle=color;
@@ -18,11 +19,11 @@
    const t=(clock*(.7+random(n+23)*.6)+random(n+index*71))%1;
    const [x,y]=sample(points,t),[px,py]=sample(points,Math.max(0,t-.055));
    const drift=Math.sin(t*Math.PI)*2.4*(random(n+59)-.5);
-   field.globalAlpha=.20+.52*Math.sin(t*Math.PI);field.lineWidth=.45+random(n+10)*.6;
+   field.globalAlpha=.18+.65*Math.sin(t*Math.PI);field.lineWidth=.35+random(n+10)*.85;field.shadowColor=color;field.shadowBlur=selectedGlow(color);
    field.beginPath();field.moveTo(px,py+drift);field.lineTo(x,y+drift);field.stroke();
    field.fillRect(x-.45,y+drift-.45,1.1,1.1);
   }
-  field.globalAlpha=1;
+  field.globalAlpha=1;field.shadowBlur=0;
  }
  let lastKey='',phase=0,lastTime=0,lastPaint=-100,branches=[];
  function chartGrid(ctx){
@@ -66,12 +67,12 @@
   lastTime=lastPaint=now;field.setTransform(2,0,0,2,0,0);field.clearRect(0,0,375,335);
   state.flights.forEach(flight=>{
    const selected=flight.route===k;
-   stream(flight.route,selected?32:14,selected?'#ffe7ab':'#98ddde',phase+flight.id*.13);
+   stream(flight.route,selected?65:30,selected?'#ffe7ab':'#98ddde',phase+flight.id*.13);
   });
   const job=state.coverJob;
   if(job&&!job.delivered){
    const t=coverProgress(job),points=paths[spans.length];
-   stream(spans.length,32,'#b5ffbd',phase*1.4);
+   stream(spans.length,55,'#b5ffbd',phase*1.4);
    const [x,y]=sample(points,t);
    const glow=field.createRadialGradient(x,y,0,x,y,12);
    glow.addColorStop(0,'#d4ffb9');glow.addColorStop(.25,'#9cff9677');glow.addColorStop(1,'#92ff9600');
