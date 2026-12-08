@@ -43,23 +43,29 @@
  const layer=$('worldTraffic'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const fleet=routes.flatMap(([kind,from,to,cargo,d,duration,offset],i)=>{
   const [color,icon]=symbols[kind];
-  const line=svg('path',{d,stroke:color,fill:'none','stroke-opacity':.66,'stroke-width':3,'stroke-dasharray':kind==='Raven'?'2 13':kind==='Galley'?'10 7':'5 7'});
+  const line=svg('path',{d,stroke:color,fill:'none','stroke-opacity':.25,'stroke-width':3,'stroke-dasharray':kind==='Raven'?'2 13':kind==='Galley'?'10 7':'5 7'});
   layer.prepend(line);
   const length=line.getTotalLength(),segments=Math.ceil(length/5);
   const samples=Array.from({length:segments+1},(_,i)=>line.getPointAtLength(i*length/segments));
   return Array.from({length:counts[i]},(_,n)=>{
   const unit=svg('g',{'data-kind':kind});
   const effect=svg('g',{'pointer-events':'none'});
-  if(kind==='Galley'){
-   effect.append(svg('path',{d:'M8 -4Q-15 -6-43 -18M8 4Q-15 6-43 18 M-22 0l-23 0',stroke:'#c1ebe2',fill:'none','stroke-width':2.4,'stroke-dasharray':'8 4'}));
-  }else if(kind==='Raven'){
-   effect.append(svg('ellipse',{cx:-4,cy:18,rx:14,ry:4,fill:'#141412',opacity:.4}));
-  }else{
-   for(let j=0;j<5;j++)effect.append(svg('circle',{cx:-14-j*5,cy:12+j%2*2,r:2+j*.8,fill:'#d2b18c',opacity:.46-j*.07}));
+  const trail=svg('g',{'pointer-events':'none'});
+  layer.append(trail);
+  const sea=kind==='Galley';
+  if(sea){
+   trail.append(svg('path',{fill:'none',stroke:'#c1e6df','stroke-width':2,opacity:.65}));
+   for(const side of [-1,1]){
+    const oars=svg('path',{d:[-12,-6,0,6,12].map(x=>'M'+x+' '+side*6+'l-6 '+side*10).join(' '),stroke:'#c0a67d','stroke-width':1.8,fill:'none'});
+    effect.append(oars);
+   }
+  }else if(kind!=='Raven'){
+   for(let j=0;j<4;j++)trail.append(svg('circle',{fill:'#d3b894',opacity:0}));
   }
-  const art=miniature(kind,kind==='Galley'?65:kind==='Raven'?46:55);
+  const art=miniature(kind,sea?65:kind==='Raven'?46:55);
   unit.append(effect,art);
-  layer.append(unit);return {kind,from,to,cargo,duration:duration*(1+n*.045),effect,art,offset:offset+n/counts[i]+(n%2),samples,segments,unit,trip:null};
+  layer.append(unit);
+  return {kind,from,to,cargo,duration:duration*(1+n*.045),effect,art,trail,history:[],stamp:-1,offset:offset+n/counts[i]+(n%2),samples,segments,unit,trip:null};
   });
  });
  const notice=$('journeyNotice');notice.textContent='White Harbor galley · relief stores bound for Braavos';
@@ -81,10 +87,30 @@
     const heading=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+(back?180:0)-(trip>0?180*(1-turn*turn*(3-2*turn)):0);
     const beat=Math.sin(phase*110);
     f.unit.setAttribute('transform','translate('+p.x+' '+p.y+') rotate('+heading+')');
-    if(f.kind==='Galley')f.effect.firstChild.setAttribute('stroke-dashoffset',-phase*165);
-    if(f.kind==='Caravan'||f.kind==='Envoy')f.effect.setAttribute('transform','translate('+(-3-3*beat)+' '+(1.4*beat)+') scale('+(1+.1*beat)+' 1)');
-    f.effect.setAttribute('opacity',.67+.26*beat);
-    f.art.setAttribute('transform',f.kind==='Raven'?'scale(1 '+(.87+.13*beat)+')':'translate(0 '+beat*1.15+') rotate('+beat*(f.kind==='Galley'?3:1)+')');
+    if(f.kind==='Galley'){
+     f.effect.setAttribute('transform','skewX('+(12*beat)+')');
+    }
+    const flap=Math.max(0,Math.sin(phase*15));
+    const stride=f.kind==='Envoy'?Math.abs(beat)*1.4:0;
+    f.art.setAttribute('transform',f.kind==='Raven'?'scale(1 '+(1-.28*flap*(1+beat)/2)+')':'translate(0 '+stride+')');
+    if(f.kind!=='Raven' && (now-f.stamp>=.018 || now<f.stamp)){
+     if(now-f.stamp>.2 || now<f.stamp)f.history.length=0;
+     f.stamp=now;
+     const angle=heading*Math.PI/180;
+     f.history.unshift({x:p.x-17*Math.cos(angle),y:p.y-17*Math.sin(angle),nx:-Math.sin(angle),ny:Math.cos(angle)});
+     f.history.length=Math.min(f.history.length,12);
+     if(f.kind==='Galley'){
+      const wake=[-1,1].map(side=>f.history.map((v,k)=>(k?'L':'M')+(v.x+v.nx*side*(3+k*.85))+' '+(v.y+v.ny*side*(3+k*.85))).join(' ')).join(' ');
+      f.trail.firstChild.setAttribute('d',wake);
+      f.trail.setAttribute('opacity',Math.min(1,4*leg*(1-leg)*1.3));
+     }else{
+      Array.from(f.trail.children).forEach((puff,k)=>{
+       const v=f.history[k*3];if(!v)return;
+       puff.setAttribute('cx',v.x+k);puff.setAttribute('cy',v.y-k);
+       puff.setAttribute('r',2+k);puff.setAttribute('opacity',(.48-k*.10)*4*leg*(1-leg));
+      });
+     }
+    }
     if(f.trip!==null&&trip!==f.trip)notice.textContent=f.kind+' reached '+(back?f.to:f.from)+' · '+f.cargo;
     f.trip=trip;
    }
