@@ -29,7 +29,7 @@ function interference(){
  return state.watch%7<3?(cycle*3+1)%routes.length:-1;
 }
 let tracked=null;
-$('followPort').onclick=()=>{const k=state.mapHull??charter;state.selected=k===fleet.length?10:routes[k].b;save();render();$('system').scrollIntoView({block:'center'})};
+$('followPort').onclick=()=>{const k=state.mapHull??charter;selectSystem(k===fleet.length?10:routes[k].b);$('system').scrollIntoView({block:'center'})};
 function renderInstruments(){
  $('contactCount').textContent=state.flights.length+' transponders';
  const held=state.flights.filter(f=>f.held).length;
@@ -142,7 +142,20 @@ function flightProgress(f){
  return Math.min(.96,Math.max(0,(state.watch-f.depart+subWatch)/(f.due-f.depart)));
 }
 const mapMarkers=new Map();
+const desktopLayout=matchMedia('(min-width:681px)');
+function arrangeInspector(){
+ const ship=state.inspector!=='system',deck=document.querySelector('.flightDeck');
+ const anchor=desktopLayout.matches&&ship?document.querySelector('.orbSurvey').closest('section'):document.querySelector('.charterCard');
+ if(deck.nextElementSibling!==anchor||deck.parentNode!==anchor.parentNode)anchor.before(deck);
+ document.body.dataset.inspector=ship?'ship':'system';
+}
+desktopLayout.addEventListener('change',arrangeInspector);
+function selectSystem(i){
+ state.inspector='system';state.selected=i;save();render();
+}
 function selectMapShip(k){
+ if(k!==state.mapHull)traitDraft=null;
+ state.inspector='ship';
  state.mapHull=k;
  const flight=state.flights.find(f=>f.route===k);
  if(flight)state.tracked=flight.id;
@@ -192,8 +205,21 @@ function renderFlightDeck(){
  renderMindGraph(preview,k);
  $('identity').textContent=briefing.identity;
  $('evidence').textContent=cargo+' · '+briefing.condition;
- $('chosen').textContent=briefing.action;$('alternative').textContent=briefing.other;
- $('pChosen').textContent=briefing.p+'%';$('pAlt').textContent=briefing.q+'%';
+ const decision=state.charter?.decision,kes=k===charter?decision?.kes:null;
+ const buyer=local&&j?j.snapshot.decision?.eris:null;
+ const entry=kes||buyer,systemFocus=state.inspector==='system';
+ $('mapOrderName').textContent=systemFocus?systems[state.selected].name:h[0];
+ $('mapOrderDetail').textContent=systemFocus?planetaryGuide[systems[state.selected].name].terrain:
+  (local?'Tibanna platforms':systems[routes[k].a].name)+' → '+destination+(eta!=null?' · ETA W'+eta:'');
+ $('mapChoice').textContent=systemFocus?state.stock[state.selected]+' crates on hand':
+  kes?'Kes Varo · '+kes.action:buyer?'Eris Vale · '+buyer.action:h[3]+' · '+briefing.action;
+ $('decisionWhy').hidden=systemFocus;
+ $('openSystem').hidden=!systemFocus;
+ $('arrivalChance').hidden=systemFocus;
+ $('branchActions').textContent='Precaution · '+preview.actions[0]+' / Schedule · '+preview.actions[1];
+ $('choiceReason').textContent=entry?entry.reason+' · '+entry.source:
+  briefing.condition+' '+briefing.inputs.map(v=>v.detail).join(' · ')+'. '+briefing.action+' has '+briefing.p+'% estimated task success, versus '+briefing.q+'% for '+briefing.other.toLowerCase()+'.';
+ $('transmission').textContent=k===charter&&kes?(decision.eris?'W'+decision.eris.watch+' · Eris chose to '+decision.eris.action+'. '+decision.eris.reason:'Kes sent his decision. Bespin receives it at watch '+decision.receive+'.'):'';
  const choices=new Set([k,...state.flights.map(f=>f.route),charter,fleet.length]);
  $('deckPicker').replaceChildren(...Array.from(choices,n=>new Option((fleet[n]||localHull)[0],n)));$('deckPicker').value=k;
  $('deckFields').textContent=destination+' · '+cargo+' · '+(eta==null?'Unscheduled':'ETA W'+eta);
@@ -219,8 +245,11 @@ function renderTraitEditor(live,assess){
  let threshold=100;
  while(threshold>=0&&assess([threshold,traits[1]]).winner===0)threshold--;
  const trigger=threshold<0?'Precaution leads at every Caution setting.':threshold===100?'Schedule leads at every Caution setting.':'Schedule leads at Caution '+threshold+' or lower.';
- $('crossover').textContent='Preview: '+preview.action+'. '+trigger;
- $('applyTraits').disabled=traits.every((v,i)=>v===applied[i]);
+ $('crossover').textContent=(traitDraft?'Preview · ':'Current · ')+preview.action+'. '+trigger;
+ const edited=traits.some((v,i)=>v!==applied[i]);
+ $('previewOdds').hidden=!edited;$('applyTraits').disabled=!edited;
+ const tick=$('thresholdTick');tick.hidden=threshold<0||threshold===100;
+ tick.textContent=threshold;tick.style.left='calc('+threshold+'% + '+(8-.16*threshold)+'px)';
  return preview;
 }
 let previousMind=null;
@@ -235,8 +264,8 @@ function renderMindGraph(model,k){
    input.delta.forEach((weight,b)=>{
     const end=b?106:39,d='M126 '+y+' C164 '+y+' 174 '+end+' 208 '+end;
     const color=weight<0?'#de997d':weight>0?'#78d9c5':'#47606c';
-    plot.append(svg('path',{d,fill:'none',stroke:color,'stroke-width':1+Math.min(4,Math.abs(weight)/4)}));
-    if(weight)plot.append(svg('path',{d,class:'mindPulse',fill:'none',stroke:'#f2e2ab','stroke-width':1.4,'stroke-dasharray':'3 88'}));
+    plot.append(svg('path',{d,fill:'none',stroke:color,opacity:b===model.winner?1:.42,'stroke-width':1+Math.min(4,Math.abs(weight)/4)}));
+    if(weight&&b===model.winner)plot.append(svg('path',{d,class:'mindPulse',fill:'none',stroke:'#f2e2ab','stroke-width':1.4,'stroke-dasharray':'3 88'}));
    });
    label(5,y-2,input.label,'mindKey');label(5,y+12,input.detail,'mindValue');
   });
@@ -269,7 +298,7 @@ const nodes=systems.map((s,i)=>{
  const marker=svg('circle',{cx:x,cy:y,r:4,stroke:'#afd6d7'}),label=svg('text',{x:x+(x>270?-8:8),y:y-7,'text-anchor':x>270?'end':'start'});
  label.textContent=s.name;const width=34+s.name.length*6;
  g.append(svg('path',{class:'reticle',d:'M-10 -4v-6h6 M4 -10h6v6 M10 4v6H4 M-4 10h-6V4',transform:'translate('+x+' '+y+')',fill:'none',stroke:'#ecc680'}),svg('rect',{x:x>270?x+17-width:x-17,y:y-21,width,height:42,fill:'transparent'}),marker,label);
- const pick=()=>{state.selected=i;save();render()};
+ const pick=()=>selectSystem(i);
  g.onclick=pick;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}};
  $('nodes').append(g);return {g,marker};
 });
@@ -342,6 +371,7 @@ $('dossierTabs').onclick=e=>{
 };
 
 function render(){
+ arrangeInspector();
  const i=state.selected,s=systems[i];
  $('clock').textContent='WATCH '+String(state.watch).padStart(3,'0');$('pause').textContent=state.paused?'Resume':'Pause';
  $('system').textContent=s.name;$('systemID').textContent=s.id.toUpperCase();
@@ -353,7 +383,7 @@ function render(){
   const r=routes[k],selected=r.a===i||r.b===i,busy=state.flights.some(f=>f.route===k);
   l.setAttribute('stroke',selected?'#e6bf74':busy?'#64bccb':'#365b6b');l.classList.toggle('laneGlow',selected||busy);
  });
- renderFlightDeck();convoyView();renderMapOrder();renderInstruments();if($('registry').open)inspectShip();drawShips();plotTraces();
+ renderFlightDeck();convoyView();renderInstruments();if($('registry').open)inspectShip();drawShips();plotTraces();
  const net=$('linksNet');net.replaceChildren();
  const hub=document.createElement('div');hub.className='netHub';hub.textContent=s.name;
  const peers=document.createElement('div');peers.className='netPeers';net.append(hub,peers);
@@ -402,6 +432,7 @@ $('mindStep').onclick=advance;
 $('registryHull').replaceChildren(...[...fleet,localHull].map((h,k)=>new Option(h[0],k)));
 $('registryHull').onchange=inspectShip;
 $('captain').onclick=()=>{const brief=$('captainBrief');brief.hidden=!brief.hidden;$('captain').setAttribute('aria-expanded',String(!brief.hidden));if(!brief.hidden)brief.scrollIntoView({block:'nearest'})};
+$('openSystem').onclick=()=>$('system').scrollIntoView({block:'start'});
 $('closeRegistry').onclick=()=>$('registry').close();
 $('step').onclick=advance;
 $('pause').onclick=()=>{state.paused=!state.paused;watchBegan=performance.now()-subWatch*frameLength;save();render()};

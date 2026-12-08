@@ -50,7 +50,7 @@ function bridge(){
  const worlds=systems.map((s,i)=>{
   const body=planet(i,false);body.position.set(s.point[0]-187.5,167.5-s.point[1],2);body.scale.setScalar(i===10?4.8:3.7);
   const glow=halo(i===7?0xff9b5a:0x91cfff,.76);glow.position.copy(body.position);glow.scale.setScalar(20);scene.add(glow,body);
-  const b=tag(s.name,'portTag',()=>{state.selected=i;save();render();focus(body.position)});b.textContent=s.name;return {body,b};
+  const b=tag(s.name,'portTag',()=>{selectSystem(i);focus(body.position)});b.textContent=s.name;return {body,b};
  });
  const ships=[...fleet,localHull].map((h,k)=>{
   const body=spacecraft(k);scene.add(body);body.scale.setScalar(4.4);
@@ -58,7 +58,8 @@ function bridge(){
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.BufferAttribute(new Float32Array(54),3));
   const trail=new T.Line(geometry,new T.LineBasicMaterial({color:0x91ced9,transparent:true,opacity:.72}));
-  trail.frustumCulled=false;scene.add(trail);return {body,b,trail};
+  const shade=halo(0x020710,.95);shade.material.blending=T.NormalBlending;shade.renderOrder=1;
+  trail.frustumCulled=false;scene.add(trail,shade);return {body,b,trail,shade};
  });
  const burst=halo(0xffcf84);scene.add(burst);let lastMessage=state.messages?.[0],burstTime=-10;
  const transmission=halo(0xffe29c);scene.add(transmission);let commTime=-8,commKey='',reverse=false;
@@ -68,7 +69,7 @@ function bridge(){
  }
  function overview(){systemView=false;aim.set(0,0);targetZoom=1;targetTilt=0;$('orbitalMode').textContent='System view';labels.hidden=false}
  $('resetCamera').onclick=overview;
- $('orbitalMode').onclick=()=>{if(systemView){overview();return}systemView=true;labels.hidden=true;$('orbitalMode').textContent='Galaxy view'};
+ $('orbitalMode').onclick=()=>{if(systemView){overview();return}selectSystem(state.inspector==='system'?state.selected:(routes[state.mapHull??charter]?.b??10));systemView=true;labels.hidden=true;$('orbitalMode').textContent='Galaxy view'};
  const pointers=new Map();let distance=0,moved=false;
  const span=()=>{const [a,b]=pointers.values();return b?a.distanceTo(b):0};
  stage.addEventListener('pointerdown',e=>{if(e.target.closest('#mapTools'))return;moved=false;pointers.set(e.pointerId,new T.Vector2(e.clientX,e.clientY));distance=span()});
@@ -106,14 +107,15 @@ function bridge(){
   stars.geometry.setDrawRange(0,Math.floor(fullCount*Math.min(1,quality*.93)));
   stars.material.uniforms.clock.value=time;stars.material.uniforms.pixels.value=Math.min(devicePixelRatio,quality);
   lanes.update(time,Math.min(devicePixelRatio,quality),Math.min(1,quality*.9));
-  worlds.forEach(({body,b},n)=>{body.rotation.y=time*.055;body.material.uniforms.clock.value=time;b.setAttribute('aria-pressed',i===n);});
-  ships.forEach(({body,b,trail},n)=>{
+  worlds.forEach(({body,b},n)=>{body.rotation.y=time*.055;body.material.uniforms.clock.value=time;b.setAttribute('aria-pressed',state.inspector==='system'&&i===n);});
+  ships.forEach(({body,b,trail,shade},n)=>{
    const f=state.flights.find(v=>v.route===n),local=n===fleet.length,job=state.coverJob;
    body.visible=!!f||local||n===charter&&!!state.charter;b.hidden=!body.visible;
-   trail.visible=body.visible;if(!body.visible)return;
+   shade.visible=trail.visible=body.visible;if(!body.visible)return;
+   body.scale.setScalar(Math.max(4.6,(n===k?7.8:6.2)*distance*2*Math.tan(23*Math.PI/180)/Math.max(1,main.canvas.clientHeight)));
    const t=local?(job?coverProgress(job):0):f?flightProgress(f):1;
    lanes.at(n,t,body.position);lanes.at(n,t>.99?t-.008:t+.008,direction).sub(body.position);if(t>.99)direction.negate();
-   body.rotation.z=Math.atan2(direction.y,direction.x)-Math.PI/2;body.position.z=6;
+   body.rotation.z=Math.atan2(direction.y,direction.x)-Math.PI/2;body.position.z=6;shade.position.copy(body.position);shade.position.z=2;shade.scale.setScalar(body.scale.x*6);
    body.userData.exhaust.visible=local?!!job&&!job.delivered:!!f&&!f.held;
    trail.visible=body.userData.exhaust.visible;
    if(trail.visible){
@@ -121,11 +123,14 @@ function bridge(){
     for(let j=0;j<attr.count;j++){lanes.at(n,Math.max(0,t-.075*j/(attr.count-1)),direction);attr.setXYZ(j,direction.x,direction.y,3)}
     attr.needsUpdate=true;trail.material.color.setHex(n===k?0xffd486:0x87c5dc);
    }
-   b.setAttribute('aria-pressed',n===k);
+   b.setAttribute('aria-pressed',state.inspector!=='system'&&n===k);
   });
   const msg=state.messages?.[0],report=state.charter?.decision;
-  const message=systemView?systems[i].name+' · '+state.stock[i]+' crates · '+state.flights.filter(f=>routes[f.route].b===i).length+' inbound':report?.eris?.watch===state.watch?'Bespin · '+report.eris.action:report?.kes?.watch===state.watch?'Kes Varo · '+report.kes.action:
-   msg?'W'+msg.watch+' · '+fleet[msg.route][0]+' · '+msg.type:'Awaiting departure';
+  const focusedMessage=state.messages?.find(m=>m.route===k);
+  const message=systemView||state.inspector==='system'?systems[i].name+' · '+state.stock[i]+' crates · '+state.flights.filter(f=>routes[f.route].b===i).length+' inbound':
+   k===charter&&report?.eris?'Bespin · '+report.eris.action:k===charter&&report?.kes?'Kes → Bespin · '+report.kes.action:
+   k===fleet.length?(state.coverJob?(state.coverJob.delivered?'Cover delivered':'Local cover authorized'):'Tibanna platform · on call'):
+   focusedMessage?'W'+focusedMessage.watch+' · '+fleet[k][0]+' · '+focusedMessage.type:fleet[k][0]+' · awaiting dispatch';
   const entry=report?.eris||report?.kes;
   const eventKey=entry?[state.charter.id,entry.watch,entry.action,!!report.eris].join('/'):'';
   if(eventKey!==commKey){commKey=eventKey;if(entry&&entry.watch===state.watch){commTime=time;reverse=!!report.eris}}
