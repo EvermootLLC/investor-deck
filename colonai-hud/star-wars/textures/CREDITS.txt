@@ -1,0 +1,5 @@
+Galactic Empire and Rebel Alliance emblems use the Empire and Rebel icons from Font Awesome Free Brands, by Fonticons, Inc., licensed under CC BY 4.0. Color and raster conversion for this display.
+https://fontawesome.com/license/free
+https://creativecommons.org/licenses/by/4.0/
+
+Species portrait textures are color-graded crops of the existing Star Wars Databank reference images in ../portraits. Each species card links to its original reference. Fleet plates show the same procedural models as the transponder.
