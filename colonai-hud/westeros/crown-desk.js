@@ -12,7 +12,7 @@
   return {ctx:el.lastChild.getContext('2d'),value:el.querySelector('strong'),color};
  });
  function wave(x,n){return .48+.18*Math.sin(x*.043+n)+.15*Math.cos(x*.107-n)+.075*Math.sin(x*.71+n*.4)+.065*Math.cos(x*.33)}
- const ink=$('whispers'),web=ink.getContext('2d');let tick=0,last=0,key='';
+ let tick=0,last=0,key="";
  function instruments(t){
   cells.forEach(({ctx:g,value,color},i)=>{
    const phase=t+state.selected*31+state.day*2+i*16,v=wave(phase,i);
@@ -29,27 +29,12 @@
   const index=(Math.floor(t/12)+state.day+state.selected)%dispatches.length;
   document.querySelector('#wireLine span').textContent=houses[state.selected].seat+' · '+dispatches[index];
  }
- function network(t){
-  const w=ink.clientWidth,h=ink.clientHeight;if(!w||!h)return;
-  if(ink.width!==w*2||ink.height!==h*2){ink.width=w*2;ink.height=h*2}
-  web.setTransform(2,0,0,2,0,0);web.clearRect(0,0,w,h);
-  // Confine the networks to the water margins, leaving the central atlas and hit targets clear.
-  const radius=Math.min((w-h*.5)*.23,62);if(radius<12)return;
-  for(let side=0;side<2;side++){
-   const x=side?w-radius-9:radius+9,y=h*(side?.40:.63),tone=side?'#cd9078':'#b7cbab';
-   web.save();web.translate(x,y);web.strokeStyle=tone+'55';web.lineWidth=.65;
-   for(let a=0;a<5;a++){web.beginPath();web.ellipse(0,0,radius,radius*(.16+a*.18),a*.43+t*.013,0,Math.PI*2);web.stroke()}
-   const pts=Array.from({length:22},(_,j)=>{const a=j*2.4+t*.045,r=radius*(.2+(j*7%19)/24);return [Math.cos(a)*r,Math.sin(a)*r]});
-   pts.forEach(([px,py],j)=>{const q=pts[(j+5)%pts.length];web.strokeStyle=tone+'32';web.beginPath();web.moveTo(px,py);web.lineTo(...q);web.stroke();web.fillStyle=j%4===0?'#ffe3a2':tone;web.fillRect(px-1,py-1,j%4?2:3,j%4?2:3)});
-   web.font='9px monospace';web.textAlign='center';web.fillStyle=tone;web.fillText(side?'OATHS':'RAVENS',0,radius+13);web.restore();
-  }
- }
- const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)");
  function draw(now){
-  const context=state.selected+'/'+state.day+'/'+ink.clientWidth+'/'+ink.clientHeight;
+  const context=state.selected+'/'+state.day;
   if(!document.hidden&&(context!==key||(!state.paused&&!reduced.matches&&now-last>=180))){
    if(!state.paused&&!reduced.matches)tick+=Math.min(250,now-last)*.003;
-   last=now;key=context;instruments(tick);network(tick);
+   last=now;key=context;instruments(tick);
   }
   requestAnimationFrame(draw);
  }
