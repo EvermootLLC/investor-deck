@@ -19,7 +19,6 @@ function log(i,choice,why){
  const events=state.logs[i];events.unshift({watch:state.watch,choice,why});events.length=Math.min(4,events.length);
 }
 const callsign=f=>fleet[f.route][0];
-$('delayTest').onclick=()=>{compareDelay=!compareDelay;pinnedCharter=compareDelay?{...state.charter}:null;convoyView()};
 function broadcast(type,f){
  state.messages??=[];
  state.messages.unshift({type,id:f.id,route:f.route,qty:f.qty,watch:state.watch,due:f.due});
@@ -76,7 +75,7 @@ function dispatch(i){
 }
 function advance(){
  watchBegan=performance.now();subWatch=0;
- state.watch++;resolveCover();
+ state.watch++;resolveCover();decideCharter();
  const handled=new Set();
  for(const f of [...state.flights]){
   if(f.due>state.watch)continue;
@@ -123,6 +122,11 @@ function plotTraces(){
 }
 function flightProgress(f){
  if(f.held)return .96;
+ if(f.beaconWatch!=null){
+  const elapsed=state.watch+subWatch-f.depart;
+  const stopped=Math.min(1,Math.max(0,state.watch+subWatch-f.beaconWatch));
+  return Math.max(0,Math.min(.96,(elapsed-stopped)/(f.due-f.depart-1)));
+ }
  return Math.min(.96,Math.max(0,(state.watch-f.depart+subWatch)/(f.due-f.depart)));
 }
 const mapMarkers=new Map();
@@ -373,8 +377,6 @@ $('world').onchange=()=>{
 };
 $('deckPicker').onchange=e=>selectMapShip(Number(e.target.value));
 $('deckRegistry').onclick=()=>openContact(state.mapHull??charter);
-$('applyDelay').onclick=applyCharterDelay;
-$('mapDelay').onclick=()=>{pinnedCharter=null;applyCharterDelay()};
 $('caseStep').onclick=advanceCase;
 for(const id of ['editCaution','editDuty'])$(id).oninput=()=>{traitDraft=[+$('editCaution').value,+$('editDuty').value];renderFlightDeck()};
 $('applyTraits').onclick=()=>{if(!traitDraft||state.mapHull!==charter&&state.mapHull!=null)return;state.kesTraits=traitDraft;traitDraft=null;save();render()};
@@ -386,7 +388,7 @@ $('captain').onclick=()=>{const brief=$('captainBrief');brief.hidden=!brief.hidd
 $('closeRegistry').onclick=()=>$('registry').close();
 $('step').onclick=advance;
 $('pause').onclick=()=>{state.paused=!state.paused;watchBegan=performance.now()-subWatch*frameLength;save();render()};
-$('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems, cargo and decision history.')){compareDelay=false;pinnedCharter=null;traitDraft=null;state=initial();seedActivity()}};
+$('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems, cargo and decision history.')){traitDraft=null;state=initial();seedActivity()}};
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 if(state.watch===0)seedActivity();else{if(!state.charter){const old=state.flights.find(f=>f.route===charter);if(old)recordCharter(old);else dispatch(7);save();}if(!state.telemetry?.length)sampleWatch();render();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchBegan=performance.now()-subWatch*frameLength});
