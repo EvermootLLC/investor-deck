@@ -33,16 +33,19 @@
   ['Raven','Pyke','Winterfell','a coastwatch report','M141 892 Q151 604 341 390',1.5,.2],
   ['Raven','King’s Landing','Braavos','a bank letter','M497 1093 Q808 993 921 652',1.4,.6]
  );
- const perRoute={Galley:6,Caravan:5,Envoy:4,Raven:3};
+ const perRoute={Caravan:5,Envoy:4,Raven:3};
+ const seaCounts=[2,2,1,1,1,1,2];
+ let seaIndex=0;
+ const counts=routes.map(([kind])=>kind==='Galley'?seaCounts[seaIndex++]:perRoute[kind]);
  for(const [label,[color,d]] of Object.entries(symbols)){
-  const node=document.createElement('span');node.innerHTML='<svg viewBox="-18 -18 36 36" aria-hidden="true"><path fill="'+color+'" d="'+d+'"/></svg>'+label+' '+(routes.filter(r=>r[0]===label).length*perRoute[label]);$('trafficKey').append(node);
+  const node=document.createElement('span');node.innerHTML='<svg viewBox="-18 -18 36 36" aria-hidden="true"><path fill="'+color+'" d="'+d+'"/></svg>'+label+' '+(routes.reduce((total,r,i)=>total+(r[0]===label?counts[i]:0),0));$('trafficKey').append(node);
  }
  const layer=$('worldTraffic'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const fleet=routes.flatMap(([kind,from,to,cargo,d,duration,offset])=>{
+ const fleet=routes.flatMap(([kind,from,to,cargo,d,duration,offset],i)=>{
   const [color,icon]=symbols[kind];
   const line=svg('path',{d,stroke:color,fill:'none','stroke-opacity':.66,'stroke-width':3,'stroke-dasharray':kind==='Raven'?'2 13':kind==='Galley'?'10 7':'5 7'});
   layer.prepend(line);const length=line.getTotalLength();
-  return Array.from({length:perRoute[kind]},(_,n)=>{
+  return Array.from({length:counts[i]},(_,n)=>{
   const unit=svg('g',{'data-kind':kind});
   const effect=svg('g',{'pointer-events':'none'});
   if(kind==='Galley'){
@@ -54,7 +57,7 @@
   }
   const art=miniature(kind,kind==='Galley'?65:kind==='Raven'?46:55);
   unit.append(effect,art);
-  layer.append(unit);return {kind,from,to,cargo,duration:duration*(1+n*.045),effect,art,offset:offset+n/perRoute[kind]+(n%2),line,unit,length,trip:null};
+  layer.append(unit);return {kind,from,to,cargo,duration:duration*(1+n*.045),effect,art,offset:offset+n/counts[i]+(n%2),line,unit,length,trip:null};
   });
  });
  const notice=$('journeyNotice');notice.textContent='White Harbor galley · relief stores bound for Braavos';
