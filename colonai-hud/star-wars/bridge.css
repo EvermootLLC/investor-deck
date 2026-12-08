@@ -1,0 +1,23 @@
+#galacticGL,#navTargets,#hullGL{display:none}
+.glMap .galaxyStage #map{visibility:hidden;pointer-events:none}
+.glMap #stellarDisk,.glMap #signalField,.glHull .lockScope{display:none}
+.glMap .galaxyStage #galacticGL{display:block;z-index:2;pointer-events:auto;touch-action:none}
+.glMap #navTargets{position:absolute;inset:0;z-index:3;display:block;pointer-events:none;overflow:hidden}
+#mapTools{position:absolute;z-index:4;right:7px;top:6px;gap:4px}
+#mapTools:not([hidden]){display:flex}
+#mapTools button{font:10px ui-monospace,monospace;padding:5px 7px;background:#091622dd;color:#d2dbe0;border:1px solid #58707a}
+#navTargets button{position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:transparent;min-width:22px;height:24px;pointer-events:auto;touch-action:none;color:#c3d5dd;font:10px system-ui;text-shadow:0 1px 2px #000,0 0 4px #000,0 0 4px #000;text-align:left;white-space:nowrap}
+#navTargets .shipTag{width:24px;text-align:center;border-radius:50%;height:24px}
+#navTargets .shipTag[aria-pressed=true]{outline:1px solid #ffdf9899}
+#navTargets button[aria-pressed=true]{color:#ffde9a}
+.orbSurvey{margin:0;position:relative;background:radial-gradient(ellipse at 50% 50%,#162737,#050c13 70%);border-bottom:1px solid #28404a}
+.orbSurvey canvas{width:100%;height:164px;display:block;touch-action:pan-y}
+.orbSurvey figcaption{position:absolute;bottom:5px;left:9px;color:#b5ccd2;font:10px ui-monospace,monospace}
+.glHull #hullGL{display:block;width:100%;height:134px;touch-action:pan-y;background:radial-gradient(#173441,#071019)}
+.speciesCard img{object-fit:cover;border-radius:4px}
+.affiliationSeal{width:26px;height:26px;margin:4px 8px 0 0}
+@media(max-width:600px){.glHull #hullGL{height:95px}}
+.glMap #navTargets[hidden]{display:none}
+#sectorReadout{display:none}.glMap #sectorReadout{display:block;position:absolute;bottom:6px;left:6px;max-width:85%;font:10px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em;color:#e5d5ac;background:#061019df;border-left:2px solid #cfac6b;padding:5px 7px;z-index:3;pointer-events:none}
+.shipTag[aria-pressed=true]::after,.shipTag:focus-visible::after{content:attr(data-name);position:absolute;left:100%;top:70%;background:#0a111dcc;border-bottom:1px solid #ab925a;font:10px system-ui;color:#ffde9a;padding:1px 3px}
+.registryPlate{width:100%;height:140px;object-fit:contain;background:radial-gradient(ellipse,#182c37,#081019 70%)}

@@ -149,6 +149,7 @@ function selectMapShip(k){
  save();render();
 }
 function drawShips(){
+ if(document.documentElement.classList.contains("glMap"))return;
  for(const [id,node] of mapMarkers){
   if(!state.flights.some(f=>f.id===id)){node.remove();mapMarkers.delete(id)}
  }
@@ -323,6 +324,10 @@ function renderDossier(){
   }
  }else if(page==='Security'){
   field('Government type',d.government);field('Affiliations present',system.factions.map(f=>f[0]+' · '+f[1]).join('\n'));
+  for(const [faction] of system.factions){
+   const seal={'Galactic Empire':'empire','Rebel Alliance':'alliance'}[faction];
+   if(seal){const img=new Image();img.src='textures/'+seal+'.webp';img.alt=faction;img.className='affiliationSeal';body.lastElementChild.append(img)}
+  }
   field('Reported port crime rate',d.crime+' incidents per 100 docking calls');
   field('Banned goods',d.banned);field('Military strength',d.patrol+' patrol craft · '+d.wings+' fighter wings');
  }else{

@@ -74,7 +74,7 @@ function inspectShip(){
  ['Flight record',paired?paired.status+' · ETA W'+paired.eta:local?(j?(j.delivered?'Delivered W'+j.delivered:'Due W'+j.coverDue)+' · '+j.cost+' credits':'On call'):f?'Flight '+f.id+' · departed W'+f.depart+' · ETA W'+f.due:'Standing by'],
  ['Navigation',local?'Atmospheric approach through the platform beacon chain.':r.nav],['Clearance',local?'Cloud City freight control':r.authority],['Service history',h[4]]
  ];
- $('registryBody').innerHTML='<svg viewBox="-30 -30 60 60" aria-hidden="true"><path d="'+h[5]+'"/></svg><dl>'+rows.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>';
+ $('registryBody').innerHTML='<img class="registryPlate" alt="" src="textures/hull-'+k+'.webp"><dl>'+rows.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>';
  if((k===charter||local)&&state.charter){
   const d=state.charter.decision,dl=$('registryBody').querySelector('dl');
   for(const [label,entry] of [['Kes',d?.kes],['Eris',d?.eris]]){
