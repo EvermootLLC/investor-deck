@@ -33,16 +33,13 @@
 #slide-9 .gaims-step text{font:700 33px system-ui,sans-serif;text-transform:uppercase;fill:#fff3d9}
 #slide-9.active .gaims-step rect{animation:gaimsStage 8s var(--delay) linear infinite}
 @keyframes gaimsStage{0%,16%{fill:#7440a4;stroke:#fce59f;stroke-width:6px}20%,100%{fill:#0a101e;stroke:transparent;stroke-width:0}}
-#slide-9 .station-light{fill:#080d20;fill-opacity:.22;stroke:transparent;stroke-width:5;stroke-linejoin:round}
 #slide-9 .screen-light{fill:#ffdc87;stroke:#fff3bb;stroke-width:5;opacity:0}
 #slide-9 .handoff{opacity:0;fill:#fff4b2;stroke:#603476;stroke-width:3}
-#slide-9.active .station-light{animation:stationLit 8s var(--delay) linear infinite}
 #slide-9.active .screen-light{animation:screenLit 8s var(--delay) linear infinite}
 #slide-9.active .handoff{animation:relayWork 8s var(--delay) linear infinite}
-@keyframes stationLit{0%,15%{fill:#ffd982;fill-opacity:.18;stroke:#ffe291}20%,100%{fill:#080d20;fill-opacity:.22;stroke:transparent}}
 @keyframes screenLit{0%,15%{opacity:.52}20%,100%{opacity:0}}
 @keyframes relayWork{0%,14%{opacity:0;transform:translateX(0)}15%{opacity:1;transform:translateX(0)}19.9%{opacity:1;transform:translateX(var(--travel))}20%,100%{opacity:0;transform:translateX(var(--travel))}}
-@media print,(prefers-reduced-motion:reduce){#slide-9.active .station-light,#slide-9.active .screen-light,#slide-9.active .handoff{animation:none}.station-light{display:none}}
+@media print,(prefers-reduced-motion:reduce){#slide-9.active .screen-light,#slide-9.active .handoff{animation:none}}
 @media print,(prefers-reduced-motion:reduce){#slide-9.active .gaims-step rect{animation:none}}
 </style><link rel="stylesheet" href="slide-02.css"><style>
 #slide-13 { position: relative; }
@@ -532,15 +529,15 @@
 <title>GAIMS workflow</title><desc>gaims.ai. Generative Agent Infrastructure Management System.</desc>
 <svg x="28" y="0" width="904" height="452" viewBox="0 0 1536 768">
 <image width="1536" height="768" xlink:href="assets/gaims-workflow.webp"/>
-<g aria-hidden="true" style="--delay:0s"><path class="station-light" d="M268 660 L274 588 292 568 Q275 525 302 501 Q325 476 355 483 L376 478 369 488 Q393 498 390 532 L381 564 370 580 396 600 381 660Z"/><path class="screen-light" d="M384 594H452L439 655H373Z"/></g>
+<g aria-hidden="true" style="--delay:0s"><path class="screen-light" d="M384 594H452L439 655H373Z"/></g>
 <path aria-hidden="true" class="handoff" style="--delay:0s;--travel:232px" d="M402 649h19v-8l15 14-15 14v-8h-19Z"/>
-<g aria-hidden="true" style="--delay:1.6s"><path class="station-light" d="M479 660 L485 606 508 586 Q480 574 490 538 Q495 496 535 491 Q570 489 591 517 Q627 528 622 556 Q619 583 584 588 L596 657Z"/><path class="screen-light" d="M613 594H688L675 655H601Z"/></g>
+<g aria-hidden="true" style="--delay:1.6s"><path class="screen-light" d="M613 594H688L675 655H601Z"/></g>
 <path aria-hidden="true" class="handoff" style="--delay:1.6s;--travel:223px" d="M634 649h19v-8l15 14-15 14v-8h-19Z"/>
-<g aria-hidden="true" style="--delay:3.2s"><path class="station-light" d="M700 660 L703 586 717 547 Q715 502 751 490 Q792 476 821 498 Q847 515 832 550 L820 583 849 602 837 660Z"/><path class="screen-light" d="M841 594H906L892 655H829Z"/></g>
+<g aria-hidden="true" style="--delay:3.2s"><path class="screen-light" d="M841 594H906L892 655H829Z"/></g>
 <path aria-hidden="true" class="handoff" style="--delay:3.2s;--travel:227px" d="M857 649h19v-8l15 14-15 14v-8h-19Z"/>
-<g aria-hidden="true" style="--delay:4.8s"><path class="station-light" d="M934 660 L944 593 960 574 961 547 942 535 951 522 944 514 967 504 971 491 992 494 1010 483 1010 491 1033 488 1033 497 1051 509 1045 517 1055 528 1043 546 1032 573 1018 581 1054 602 1046 660Z"/><path class="screen-light" d="M1069 594H1132L1120 655H1058Z"/></g>
+<g aria-hidden="true" style="--delay:4.8s"><path class="screen-light" d="M1069 594H1132L1120 655H1058Z"/></g>
 <path aria-hidden="true" class="handoff" style="--delay:4.8s;--travel:230px" d="M1084 649h19v-8l15 14-15 14v-8h-19Z"/>
-<g aria-hidden="true" style="--delay:6.4s"><path class="station-light" d="M1153 660 L1157 600 1174 576 Q1163 549 1172 524 Q1148 498 1175 480 Q1195 468 1210 490 Q1251 480 1272 510 L1288 539 1277 572 1265 581 1286 606 1276 660Z"/><path class="screen-light" d="M1297 594H1363L1350 655H1285Z"/></g>
+<g aria-hidden="true" style="--delay:6.4s"><path class="screen-light" d="M1297 594H1363L1350 655H1285Z"/></g>
 <g class="gaims-step" style="--delay:0s"><rect x="260" y="675" width="184" height="41" rx="8"/><text x="352" y="706" text-anchor="middle">Design</text></g>
 <g class="gaims-step" style="--delay:1.6s"><rect x="490" y="675" width="184" height="41" rx="8"/><text x="582" y="706" text-anchor="middle">Develop</text></g>
 <g class="gaims-step" style="--delay:3.2s"><rect x="718" y="675" width="184" height="41" rx="8"/><text x="810" y="706" text-anchor="middle">Deploy</text></g>
