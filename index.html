@@ -68,6 +68,16 @@
 @media print, (prefers-reduced-motion: reduce) {
   #slide-13 .gtm-fade { animation: none !important; opacity: 1 !important; }
 }
+</style><style>
+.capital-panels{display:grid;grid-template-columns:1fr 1.25fr;gap:1.5cqw;flex:1;min-height:0}
+.capital-panel{padding:2cqw;background:#191916;border:1px solid #514831;display:flex;flex-direction:column;justify-content:center}
+.capital-panel h2{margin:0 0 1.5cqw;font:400 3.25cqw/1.1 Georgia,serif;color:#eed397}
+.capital-panel dl{margin:0}.capital-panel dt{margin-top:1.8cqw;color:#ddc894;font-size:1.6cqw}.capital-panel dd{margin:.45cqw 0;font-size:2.45cqw;line-height:1.22}
+#slide-15 .fund-chart{display:block;position:static;width:100%;height:15cqw;flex:none}
+.capital-panel li{font-size:1.65cqw;align-items:center}.capital-panel li strong{font-size:2cqw}
+@media screen and (max-width:650px) and (orientation:portrait){
+.capital-panels{grid-template-columns:.9fr 1.1fr}.capital-panel h2{font-size:4.8cqw}.capital-panel dt,.capital-panel li{font-size:3.2cqw}.capital-panel dd{font-size:4cqw}.capital-panel dt{margin-top:4cqw}.capital-panel li{gap:1cqw}.capital-panel li strong{min-width:7cqw;font-size:3.2cqw}#slide-15 .fund-chart{height:29cqw}
+}
 </style></head><body><main><header><button id="toggle" aria-expanded="false" aria-controls="menu">Slides</button><small>Investor presentation · v2.1</small><span class="spacer"></span><button id="print">Print / PDF</button><button id="full">Present</button></header><nav id="menu" hidden aria-label="Slide navigation"></nav><div class="stage" id="stage"><section class="slide active" id="slide-1" aria-label="01 / Introduction"><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="100%" height="100%" viewBox="0 0 960.00949 540" role="img" aria-label="Introduction" preserveAspectRatio="xMidYMid meet">
 <defs>
 <clipPath id="s1_clip_1">
@@ -864,11 +874,15 @@
 <g text-anchor="middle"><text x="1252" y="624" font-size="38" font-weight="bold" fill="#edbe73">Scale the Ecosystem</text>
 <path d="M1057 650h390" stroke="#c7a256" stroke-width="1.5"/>
 <text font-family="Arial, sans-serif" font-size="28" fill="#f1ede5"><tspan x="1252" y="708">Expand through product</tspan> <tspan x="1252" y="748">diversification, technology licensing</tspan> <tspan x="1252" y="788">and strategic partnerships.</tspan> </text></g>
-</svg></section><section class="slide" id="slide-15" aria-label="15 / Currency"><div class="capital">
-<div class="capital-top"><span>Pre-seed</span><span>15 / Currency</span></div>
-<h1>Six-month capital allocation</h1>
-<div class="capital-breakdown"><svg viewBox="0 0 200 200" role="img" aria-label="Six-month allocation pie chart. Full breakdown follows."><path d="M100 100 L100.000 4.000 A96 96 0 0 1 100.000 196.000 Z" fill="#ebc978" stroke="#151413" stroke-width="1.6"/><text x="155.00" y="100.00" text-anchor="middle" dominant-baseline="central" fill="#191918" font-size="20" font-weight="700">50%</text><path d="M100 100 L100.000 196.000 A96 96 0 0 1 22.334 43.573 Z" fill="#97b9a9" stroke="#151413" stroke-width="1.6"/><text x="50.99" y="124.97" text-anchor="middle" dominant-baseline="central" fill="#191918" font-size="20" font-weight="700">35%</text><path d="M100 100 L22.334 43.573 A96 96 0 0 1 70.334 8.699 Z" fill="#b7a4c4" stroke="#151413" stroke-width="1.6"/><text x="55.33" y="38.51" text-anchor="middle" dominant-baseline="central" fill="#191918" font-size="14" font-weight="700">10%</text><path d="M100 100 L70.334 8.699 A96 96 0 0 1 100.000 4.000 Z" fill="#c78968" stroke="#151413" stroke-width="1.6"/><text x="88.11" y="24.94" text-anchor="middle" dominant-baseline="central" fill="#191918" font-size="11" font-weight="700">5%</text></svg><ul><li style="--slice:#ebc978"><strong>50%</strong><div><b>AI subscriptions &amp; tokens</b><small>Model subscriptions and metered development tokens.</small></div></li><li style="--slice:#97b9a9"><strong>35%</strong><div><b>Engineering &amp; production</b><small>Founder and contractor time for engineering and art.</small></div></li><li style="--slice:#b7a4c4"><strong>10%</strong><div><b>Infrastructure &amp; operations</b><small>Hosting, build tools, legal, and accounting.</small></div></li><li style="--slice:#c78968"><strong>5%</strong><div><b>Playtesting &amp; QA</b><small>Test recruitment, behavior checks, and regression testing.</small></div></li></ul></div>
-<div class="capital-goal"><b>Investment objective</b><p>Deliver playable Colonai builds that integrate the minimum AMP framework: ARK, MYNDSET, and POE.</p></div>
+</svg></section><section class="slide" id="slide-15" aria-label="15 / Funding"><div class="capital">
+<div class="capital-top"><span>Six-month funding plan</span><span>15 / Funding</span></div>
+<div class="capital-panels">
+<div class="capital-panel"><h2>Current Stage</h2><dl><dt>Investment</dt><dd>Pre-seed</dd><dt>Development</dt><dd>AMP Foundation Codebase and Technical Design</dd></dl></div>
+<div class="capital-panel"><h2>Capital Allocation</h2>
+<svg class="fund-chart" viewBox="0 0 200 200" role="img" aria-label="Capital allocation pie chart. Percentages listed below." stroke="#191916" stroke-width="2">
+<path fill="#ebc978" d="M100 100V4A96 96 0 0 1 100 196Z"/><path fill="#97b9a9" d="M100 100V196A96 96 0 0 1 43.573 22.334Z"/><path fill="#b7a4c4" d="M100 100L43.573 22.334A96 96 0 0 1 100 4Z"/></svg>
+<ul><li style="--slice:#ebc978"><strong>50%</strong> AI subscriptions &amp; development token costs</li><li style="--slice:#97b9a9"><strong>40%</strong> Engineering &amp; production</li><li style="--slice:#b7a4c4"><strong>10%</strong> Infrastructure &amp; operations</li></ul></div></div>
+<div class="capital-goal"><b>Investment Objective</b><p>Deliver playable Colonai builds that integrate the minimum AMP framework: ARK, MYNDSET, and POE.</p></div>
 <div class="capital-contact"><span>AMP code and documentation available for investor review.</span><a href="https://evermoot.com">evermoot.com</a><a href="mailto:hi@evermoot.com">hi@evermoot.com</a></div>
 </div></section></div><div id="progress"><div id="bar"></div></div><footer><button id="prev" aria-label="Previous slide">←</button><span id="counter" aria-live="polite">01 / 15</span><button id="next" aria-label="Next slide">→</button><span id="label">Introduction</span><span class="spacer"></span><span id="help">← → navigate · F present · Esc exit</span></footer></main><button id="exit">Exit presentation</button><noscript><style>html,body,main,.stage{height:auto;overflow:visible;display:block}.slide{display:block!important;width:100%;max-width:none;margin:12px auto}.slide svg text{animation:none!important}header,footer,#progress{display:none}</style><p style="padding:12px">Scroll to view all slides. Open in a browser for interactive controls.</p></noscript><script src="presentation-v2.js?v=currency"></script><style>
 .market-count { display: none }
