@@ -33,13 +33,10 @@
 #slide-9 .gaims-step text{font:700 33px system-ui,sans-serif;text-transform:uppercase;fill:#fff3d9}
 #slide-9.active .gaims-step rect{animation:gaimsStage 8s var(--delay) linear infinite}
 @keyframes gaimsStage{0%,16%{fill:#7440a4;stroke:#fce59f;stroke-width:6px}20%,100%{fill:#0a101e;stroke:transparent;stroke-width:0}}
-#slide-9 .screen-light{fill:#ffdc87;stroke:#fff3bb;stroke-width:5;opacity:0}
 #slide-9 .handoff{opacity:0;fill:#fff4b2;stroke:#603476;stroke-width:3}
-#slide-9.active .screen-light{animation:screenLit 8s var(--delay) linear infinite}
 #slide-9.active .handoff{animation:relayWork 8s var(--delay) linear infinite}
-@keyframes screenLit{0%,15%{opacity:.52}20%,100%{opacity:0}}
 @keyframes relayWork{0%,14%{opacity:0;transform:translateX(0)}15%{opacity:1;transform:translateX(0)}19.9%{opacity:1;transform:translateX(var(--travel))}20%,100%{opacity:0;transform:translateX(var(--travel))}}
-@media print,(prefers-reduced-motion:reduce){#slide-9.active .screen-light,#slide-9.active .handoff{animation:none}}
+@media print,(prefers-reduced-motion:reduce){#slide-9.active .handoff{animation:none}}
 @media print,(prefers-reduced-motion:reduce){#slide-9.active .gaims-step rect{animation:none}}
 </style><link rel="stylesheet" href="slide-02.css"><style>
 #slide-13 { position: relative; }
@@ -529,15 +526,10 @@
 <title>GAIMS workflow</title><desc>gaims.ai. Generative Agent Infrastructure Management System.</desc>
 <svg x="28" y="0" width="904" height="452" viewBox="0 0 1536 768">
 <image width="1536" height="768" xlink:href="assets/gaims-workflow.webp"/>
-<g aria-hidden="true" style="--delay:0s"><path class="screen-light" d="M384 594H452L439 655H373Z"/></g>
 <path aria-hidden="true" class="handoff" style="--delay:0s;--travel:232px" d="M402 649h19v-8l15 14-15 14v-8h-19Z"/>
-<g aria-hidden="true" style="--delay:1.6s"><path class="screen-light" d="M613 594H688L675 655H601Z"/></g>
 <path aria-hidden="true" class="handoff" style="--delay:1.6s;--travel:223px" d="M634 649h19v-8l15 14-15 14v-8h-19Z"/>
-<g aria-hidden="true" style="--delay:3.2s"><path class="screen-light" d="M841 594H906L892 655H829Z"/></g>
 <path aria-hidden="true" class="handoff" style="--delay:3.2s;--travel:227px" d="M857 649h19v-8l15 14-15 14v-8h-19Z"/>
-<g aria-hidden="true" style="--delay:4.8s"><path class="screen-light" d="M1069 594H1132L1120 655H1058Z"/></g>
 <path aria-hidden="true" class="handoff" style="--delay:4.8s;--travel:230px" d="M1084 649h19v-8l15 14-15 14v-8h-19Z"/>
-<g aria-hidden="true" style="--delay:6.4s"><path class="screen-light" d="M1297 594H1363L1350 655H1285Z"/></g>
 <g class="gaims-step" style="--delay:0s"><rect x="260" y="675" width="184" height="41" rx="8"/><text x="352" y="706" text-anchor="middle">Design</text></g>
 <g class="gaims-step" style="--delay:1.6s"><rect x="490" y="675" width="184" height="41" rx="8"/><text x="582" y="706" text-anchor="middle">Develop</text></g>
 <g class="gaims-step" style="--delay:3.2s"><rect x="718" y="675" width="184" height="41" rx="8"/><text x="810" y="706" text-anchor="middle">Deploy</text></g>
