@@ -37,6 +37,17 @@ for(const [house,seat] of Object.entries(northernSeats)){
  db.run("INSERT OR IGNORE INTO fact(id,config,subject,predicate,object,start,provenance) VALUES (?,'opening',?,'seated_at',?,'opening.seal',?)",
    ['seat.'+house+'.'+seat,'house.'+house,'place.'+seat,'Northern house seats · opening configuration']);
 }
+const profileAsset=await fetch('../westeros-court/profiles.json.gz');
+if(!profileAsset.ok)throw Error('Character profiles unavailable');
+const packed=await profileAsset.arrayBuffer();
+const stream=new Blob([packed]).stream();
+const personas=await new Response(new Uint8Array(packed)[0]===31?stream.pipeThrough(new DecompressionStream('gzip')):stream).json();
+function profileDossier(id){
+ const r=personas[id];if(!r)return '';
+ const signals=r.profile.signals;
+ const list=signals.map(s=>line(s.key,esc(s.value===null?'Unestablished':Array.isArray(s.value)?s.value.join(', '):s.value)+'<p>'+esc(s.explanation)+'</p>')).join('');
+ return '<section><h3>MYNDSET</h3><small>Audience interpretation · '+esc(r.weight)+'</small><p>'+esc(r.persona)+'</p><p>'+esc(r.source)+'</p><details><summary>Inspect 69 identity signals</summary>'+list+'</details></section>';
+}
 const world=loadWorld(db);db.close();
 const clock=await openClock(world.configurations,(config,hour)=>world.project(config,hour).events);
 let config='succession',module='MOIRAI',tab=tabs.MOIRAI[0],subject=stark,observer='',asOf=null,session,view,map,spatial;
@@ -112,6 +123,7 @@ function detail(){
  $('inspector').dataset.house=(house.match(/stark|lannister|baratheon|tyrell|greyjoy|tully|arryn|martell|targaryen/i)||[''])[0].toLowerCase();
  const r=view.reports.find(x=>x.id===subject),e=view.events.find(x=>x.id===subject);
  $('detail').innerHTML=r?reportDetail(r):observer?perspectiveSubject():e?eventDetail(e):entityDetail(subject);
+ if(!observer&&personas[subject])$('detail').querySelector('h2')?.insertAdjacentHTML('afterend',profileDossier(subject));
 }
 const tabGraph=['Social hierarchy','Dynasties','Relationships','Institutions','Government','Offices','Succession'];
 function graphFacts(){
