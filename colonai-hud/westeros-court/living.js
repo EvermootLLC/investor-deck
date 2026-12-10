@@ -23,8 +23,20 @@ const cast=['person.sansa_stark','person.robb_stark','person.jon_snow','person.d
 const SQL=await initSqlJs({locateFile:file=>'ark/vendor/'+file});
 const response=await fetch('ark/westeros.sqlite?v=freecities');if(!response.ok)throw Error('World database unavailable');
 const db=new SQL.Database(new Uint8Array(await response.arrayBuffer()));
-// Opening configuration: House Umber's seat is recorded separately from jurisdiction.
-db.run("INSERT OR IGNORE INTO fact(id,config,subject,predicate,object,start,provenance) VALUES ('seat.umber.last_hearth','opening','house.umber','seated_at','place.last_hearth','opening.seal','House Umber of Last Hearth · A Game of Thrones, Appendix')");
+// Complete the northern seat records for the opening configuration.
+for(const house of ['Tallhart','Dustin']){
+ db.run('INSERT OR IGNORE INTO entity(id,name,type,description) VALUES (?,?,?,?)',
+   ['house.'+house.toLowerCase(),'House '+house,'dynasty','Northern noble house']);
+ db.run("INSERT OR IGNORE INTO identity(id,kind,provenance,details) VALUES (?,'House','register',?)",
+   ['house.'+house.toLowerCase(),JSON.stringify({Classification:'dynasty'})]);
+}
+const northernSeats={umber:'last_hearth',bolton:'the_dreadfort',karstark:'karhold',
+ glover:'deepwood_motte',mormont:'bear_island',tallhart:'torrhen_s_square',
+ dustin:'barrowton',manderly:'white_harbor',reed:'greywater_watch'};
+for(const [house,seat] of Object.entries(northernSeats)){
+ db.run("INSERT OR IGNORE INTO fact(id,config,subject,predicate,object,start,provenance) VALUES (?,'opening',?,'seated_at',?,'opening.seal',?)",
+   ['seat.'+house+'.'+seat,'house.'+house,'place.'+seat,'Northern house seats · opening configuration']);
+}
 const world=loadWorld(db);db.close();
 const clock=await openClock(world.configurations,(config,hour)=>world.project(config,hour).events);
 let config='succession',module='MOIRAI',tab=tabs.MOIRAI[0],subject=stark,observer='',asOf=null,session,view,map,spatial;
