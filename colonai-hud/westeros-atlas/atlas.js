@@ -1,3 +1,5 @@
+import {network} from './network.js';
+import {miniature} from './engraving.js';
 import {tracks} from './traffic.js';
 import {diagram} from './graph.js';
 import {startMap} from './map.js';
@@ -74,7 +76,7 @@ function renderRegister(){
  let rows=isGraph?relevant.filter(e=>(!$('filter').value||e.p===$('filter').value)&&norm([entities.get(e.a).name,e.p,entities.get(e.b).name].join(' ')).includes(q)):[];
  let items=list().filter(e=>norm(e.name+' '+e.type).includes(q));
  if(q&&isGraph)items=names.filter(e=>['House','Character','Government','Institution','Office'].includes(e.type)&&norm(e.name).includes(q));
- $('records').innerHTML=diagram(tab,focus,rows,entities,button)+rows.map(e=>'<div class="graph">'+button(e.a,null,'node')+'<span class="edge" title="'+esc(e.source)+'">'+esc(e.p)+'</span>'+button(e.b,null,'node')+'</div>').join('')+'<div class="results">'+items.map(e=>button(e.id,null,'entry')).join('')+'</div>';
+ $('records').innerHTML=(tab==='Relationships'?network(focus,rows,entities,button):diagram(tab,focus,rows,entities,button))+rows.map(e=>'<div class="graph">'+button(e.a,null,'node')+'<span class="edge" title="'+esc(e.source)+'">'+esc(e.p)+'</span>'+button(e.b,null,'node')+'</div>').join('')+'<div class="results">'+items.map(e=>button(e.id,null,'entry')).join('')+'</div>';
  if(tab==='Population'&&items.length)$('records').insertAdjacentHTML('afterbegin','<div class="bars"><small>ILLUSTRATIVE HOUSEHOLDS</small>'+items.map(e=>'<div>'+button(e.id,e.fields.Region)+'<meter min="0" max="6700" value="'+(e.fields['Rural households']+e.fields['Urban households'])+'"></meter><b>'+(e.fields['Rural households']+e.fields['Urban households']).toLocaleString()+'</b></div>').join('')+'</div>');
  if(!rows.length&&!items.length)$('records').textContent=tab==='Population'?'Regional traditions are recorded. The source supplies no census counts or demographic shares.':tab==='Factions'?'No dated faction membership is recorded for this opening court.':'No matching records at this time.';
 }
@@ -82,7 +84,7 @@ function renderDetail(){
  const e=entities.get(selected),i=houses.findIndex(h=>h.id===e.id),linked=edges.filter(x=>x.a===e.id||x.b===e.id);
  const office=houses[i];const summary=office?'<div class="summary">'+(office.lord?'<div><small>HEAD OF COURT</small>'+button(office.lord)+'</div>':'')+(office.place?'<div><small>PRINCIPAL SEAT</small>'+button(office.place)+'</div>':'')+'</div>':'';
  const fields=Object.entries(e.fields).filter(([k])=>!(e.type==='Obligation'&&k==='Fulfillment and stock effect')).filter(([k,v])=>!['Entity ID','Stable ID','Name','Aliases','Alternate configuration','Type','Description','Family','Titles','Alliances','Succession','Record type'].includes(k)&&!String(v).startsWith('='));
- $('detail').innerHTML=(i>=0?'<div class="seal">'+crest(i)+'</div>':'')+'<small>'+esc(e.type.toUpperCase())+'</small><h2>'+esc(e.name)+'</h2><p>'+esc(e.fields.Description||e.fields.Jurisdiction||e.source)+'</p>'+summary+'<dl>'+fields.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl><small>LINKED RECORDS · '+linked.length+'</small>'+linked.map(x=>'<div class="line"><span title="'+esc(x.source)+'">'+esc(x.b===e.id?'← '+x.p:x.p+' →')+'</span>'+button(x.b===e.id?x.a:x.b)+'</div>').join('')+(e.type==='Chronicle'?'<button data-time="'+hour(e.fields['Day / hour'])+'">View world at this hour</button>':'')+'<p class="notice">'+esc(e.source)+'<br>'+esc(sourceNote)+'</p>';
+ $('detail').innerHTML=(i>=0?'<div class="seal">'+crest(i)+'</div>':miniature(e.id))+'<small>'+esc(e.type.toUpperCase())+'</small><h2>'+esc(e.name)+'</h2><p>'+esc(e.fields.Description||e.fields.Jurisdiction||e.source)+'</p>'+summary+'<dl>'+fields.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl><small>LINKED RECORDS · '+linked.length+'</small>'+linked.map(x=>'<div class="line"><span title="'+esc(x.source)+'">'+esc(x.b===e.id?'← '+x.p:x.p+' →')+'</span>'+button(x.b===e.id?x.a:x.b)+'</div>').join('')+(e.type==='Chronicle'?'<button data-time="'+hour(e.fields['Day / hour'])+'">View world at this hour</button>':'')+'<p class="notice">'+esc(e.source)+'<br>'+esc(sourceNote)+'</p>';
 }
 function inspect(id,open=true){if(!entities.has(id))return;selected=focus=id;renderDetail();renderRegister();map?.refresh();if(open&&innerWidth<=700)document.body.dataset.panel='inspector'}
 function navigation(){
