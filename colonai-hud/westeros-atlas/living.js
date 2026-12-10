@@ -1,5 +1,5 @@
 import {loadWorld} from './ark/project.mjs';
-import {openClock} from './ark/clock.mjs';
+import {openClock} from './ark/clock.mjs?v=2.1';
 import {cartography} from './ark/cartography.mjs';
 import {startMap} from './map.js?v=ark2';
 import {diagram} from './graph.js';

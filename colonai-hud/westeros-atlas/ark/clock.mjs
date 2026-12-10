@@ -14,8 +14,9 @@ export async function openClock(configurations,schedule){
       const tx=database.transaction(['sessions','receipts'],'readwrite'),store=tx.objectStore('sessions'),read=store.get(id);
       let state;
       read.onsuccess=()=>{
-        state=read.result||{hour:0,anchor:wall,paused:end===0,version:2};
-        const oldHour=read.result?.hour??-1;
+        const previous=read.result;
+        state=previous?{...previous}:{hour:0,anchor:wall,paused:end===0,version:2};
+        const oldHour=previous?.hour??-1;
         const reset=action==='restart'||!state.run;
         if(!state.paused){
           const ticks=Math.max(0,Math.floor((wall-state.anchor)/5000));
@@ -33,7 +34,7 @@ export async function openClock(configurations,schedule){
             tx.objectStore('receipts').put({event:e.id,hour:e.hour,sequence:e.seq,module:e.module,cause:e.cause},key);
           }
         }
-        if(!read.result||JSON.stringify(read.result)!==JSON.stringify(state))store.put(state,id);
+        if(!previous||JSON.stringify(previous)!==JSON.stringify(state))store.put(state,id);
       };
       tx.oncomplete=()=>resolve(Object.freeze(state));tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Clock update aborted'));
     });
