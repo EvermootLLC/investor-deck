@@ -2,7 +2,7 @@ import {marketBoard} from '../westeros-atlas/markets.mjs';
 import {loadWorld} from '../westeros-atlas/ark/project.mjs?v=freecities';
 import {openClock} from '../westeros-atlas/ark/clock.mjs?v=2.1';
 import {cartography} from '../westeros-atlas/ark/cartography.mjs';
-import {startMap} from './map.js';
+import {startMap} from './map.js?v=seat';
 import {diagram} from '../westeros-atlas/graph.js';
 import {network} from '../westeros-atlas/network.js';
 import {miniature} from '../westeros-atlas/engraving.js';
@@ -23,6 +23,8 @@ const cast=['person.sansa_stark','person.robb_stark','person.jon_snow','person.d
 const SQL=await initSqlJs({locateFile:file=>'ark/vendor/'+file});
 const response=await fetch('ark/westeros.sqlite?v=freecities');if(!response.ok)throw Error('World database unavailable');
 const db=new SQL.Database(new Uint8Array(await response.arrayBuffer()));
+// Opening configuration: House Umber's seat is recorded separately from jurisdiction.
+db.run("INSERT OR IGNORE INTO fact(id,config,subject,predicate,object,start,provenance) VALUES ('seat.umber.last_hearth','opening','house.umber','seated_at','place.last_hearth','opening.seal','House Umber of Last Hearth · A Game of Thrones, Appendix')");
 const world=loadWorld(db);db.close();
 const clock=await openClock(world.configurations,(config,hour)=>world.project(config,hour).events);
 let config='succession',module='MOIRAI',tab=tabs.MOIRAI[0],subject=stark,observer='',asOf=null,session,view,map,spatial;
@@ -81,6 +83,19 @@ function entityDetail(id){
  (view.events.some(x=>x.actor===id||x.place===id)?'<h3>Chronicle</h3>'+view.events.filter(x=>x.actor===id||x.place===id).map(x=>line(when(x.hour),eventLink(x.id))).join(''):'')+'<p class="notice">'+esc(id)+'</p>';
 }
 function detail(){
+ const district=world.districts.find(d=>d.entity_id===subject);
+ const card=$('placeCard');
+ card.hidden=!district||Boolean(observer);
+ if(!card.hidden){
+   const seat=first(subject,'seated_at')?.object;
+   const house=seat&&view.facts.find(f=>f.object===seat&&f.predicate==='seated_at'&&world.entities.get(f.subject)?.name.startsWith('House '));
+   const parent=first(subject,'political_subdivision_of')?.object;
+   card.innerHTML='<div><small>'+esc(district.view)+'</small><strong>'+esc(name(subject))+'</strong></div>'+
+     (parent?'<div><small>Realm</small>'+link(parent)+'</div>':'')+
+     (house?'<div><small>Holding house</small>'+link(house.subject)+'</div>':'')+
+     '<button data-open="inspector">Details</button>';
+ }
+
  const house=world.seats.find(s=>[s.house,s.place,s.region].includes(subject))?.house||subject;
  $('inspector').dataset.house=(house.match(/stark|lannister|baratheon|tyrell|greyjoy|tully|arryn|martell|targaryen/i)||[''])[0].toLowerCase();
  const r=view.reports.find(x=>x.id===subject),e=view.events.find(x=>x.id===subject);
@@ -201,7 +216,7 @@ function render(){
 }
 function inspect(id,open=true){
  document.body.classList.remove('full-inspection');$('full').textContent='Full screen';subject=id;detail();register();map?.refresh();
- if(open)document.body.dataset.panel='inspector';
+ if(open)document.body.dataset.panel=document.body.dataset.desk==='atlas'&&!$('placeCard').hidden?'':'inspector';
 }
 function setLens(id){observer=id;$('lens').value=id;subject=id||stark;if(id)document.body.dataset.panel='inspector';render()}
 document.addEventListener('click',e=>{

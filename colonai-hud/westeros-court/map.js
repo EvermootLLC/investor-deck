@@ -7,7 +7,7 @@ export async function startMap({districts,houses,crest,inspect,selected,now,elap
  const thematic=['Realms','Subrealms','Geographic territories'];
  const layers=[...thematic,'Feudal hierarchy','Dynastic influence','Culture','Faith','Population','Economy','Resources','Trade','Military presence','Transportation','Communication'];
  $('layer').innerHTML=layers.map(s=>'<option>'+s+'</option>').join('');
- let cx=680,cy=805,scale=.80,initialFrame=true,base,w,h,program,uniform={},raf=0;
+ let cx=0,cy=790,scale=1,base,w,h,program,uniform={},raf=0;
  const atlas=document.createElement('canvas');atlas.width=1400;atlas.height=1600;
  const pixels=atlas.getContext('2d',{willReadFrequently:true});pixels.drawImage(images[3],0,0);
  const indexed=new Map(districts.map(d=>[d.code,d]));
@@ -73,7 +73,7 @@ export async function startMap({districts,houses,crest,inspect,selected,now,elap
    const options=level()<3?districts.filter(shown):districts.filter(d=>d.view==='Realms');
    for(const d of options)sel.add(new Option(d.name,String(d.code)));
  }
- $('locate').onchange=()=>{const d=indexed.get(Number($('locate').value));if(!d)return;cx=d.x;cy=d.y;scale=level()===0?1.45:2.35;refresh();inspect(d.entity_id)};
+ $('locate').onchange=()=>{const d=indexed.get(Number($('locate').value));if(!d)return;focusDistrict(d);inspect(d.entity_id)};
  locator();
  const seas=[[735,786,'Narrow Sea'],[18,585,'Sunset Sea']];
  for(const t of seas){let l=document.createElement('span');l.className='seaName';l.textContent=t[2];if(t[2]===t[2].toUpperCase())l.classList.add('realmName');labels.append(l);t.push(l)}
@@ -83,14 +83,16 @@ export async function startMap({districts,houses,crest,inspect,selected,now,elap
  const z=base*scale;if(gl){gl.uniform2f(uniform.size,w,h);gl.uniform2f(uniform.center,cx,cy);gl.uniform1f(uniform.zoom,z);gl.uniform1f(uniform.mode,sourceLayer());gl.uniform1f(uniform.districtMode,level()<3?level():-1);gl.uniform1f(uniform.t,time/1000);gl.uniform1f(uniform.clock,now());gl.drawArrays(gl.TRIANGLE_STRIP,0,4);traffic(z)}
  else {canvas.style.backgroundImage='url('+fallbackTexture()+')';canvas.style.backgroundRepeat='no-repeat';canvas.style.backgroundSize=1400*z+'px '+1600*z+'px';canvas.style.backgroundPosition=(w/2-cx*z)+'px '+(h/2-cy*z)+'px'}
  }
- function refresh(){w=view.clientWidth;h=view.clientHeight;if(!w||!h)return;base=h<300?Math.min(w/760,h/470):Math.min(w/890,h/974);if(initialFrame){scale=Math.min(w/1340,h/1480)/base;initialFrame=false;}let d=Math.min(devicePixelRatio,1.75);const px=Math.round(w*d),py=Math.round(h*d);if(canvas.width!==px)canvas.width=px;if(canvas.height!==py)canvas.height=py;if(gl){gl.viewport(0,0,canvas.width,canvas.height);gl.uniform3fv(uniform.colors,palette(sourceLayer()))}
+ function refresh(){const rotated=w!==view.clientWidth;w=view.clientWidth;h=view.clientHeight;
+ if(rotated){const selectedDistrict=districts.find(d=>d.entity_id===selected());if(selectedDistrict)cy=selectedDistrict.y}
+ if(!w||!h)return;base=w/1321;cx=1321-w/(2*base);const half=h/(2*base);cy=half>=800?800:Math.max(half,Math.min(1600-half,cy));let d=Math.min(devicePixelRatio,1.75);const px=Math.round(w*d),py=Math.round(h*d);if(canvas.width!==px)canvas.width=px;if(canvas.height!==py)canvas.height=py;if(gl){gl.viewport(0,0,canvas.width,canvas.height);gl.uniform3fv(uniform.colors,palette(sourceLayer()))}
  const position=(el,x,y)=>{el.style.left=w/2+(x-cx)*base*scale+'px';el.style.top=h/2+(y-cy)*base*scale+'px'};
  const occupied=[];
  for(const d of [...districtLabels].sort((a,b)=>Number(b.entity_id===selected())-Number(a.entity_id===selected()))){
    const px=w/2+(d.x-cx)*base*scale,py=h/2+(d.y-cy)*base*scale;
    const width=Math.max(40,d.name.length*7.5+12);
    const visible=shown(d)&&px>=0&&px<=w&&py>=0&&py<=h&&!occupied.some(([x,y,a])=>Math.abs(x-px)<(a+width)/2&&Math.abs(y-py)<44);
-   d.el.hidden=!visible;if(visible){occupied.push([px,py,width]);position(d.el,d.x,d.y);d.el.classList.toggle('city',free(d))}
+   d.el.classList.toggle('selected',d.entity_id===selected());d.el.hidden=!visible;if(visible){occupied.push([px,py,width]);position(d.el,d.x,d.y);d.el.classList.toggle('city',free(d))}
  }
  for(const t of towns){t.el.hidden=level()<3;const subtitle=projection().labels[t.id]||'';t.el.querySelector('span').textContent=t.name+(subtitle?' · '+subtitle:'');const x=w/2+(t.x-cx)*base*scale,y=h/2+(t.y-cy)*base*scale,width=Math.max(44,t.el.textContent.length*7.5+12);
  if(!t.el.hidden){t.el.hidden=x<0||x>w||y<0||y>h||occupied.some(([ox,oy,ow])=>Math.abs(ox-x)<(ow+width)/2&&Math.abs(oy-y)<46);if(!t.el.hidden)occupied.push([x,y,width])}
@@ -100,15 +102,14 @@ export async function startMap({districts,houses,crest,inspect,selected,now,elap
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
  function frame(t){if(view.clientWidth&&w&&h&&!document.hidden&&!reduced.matches&&t-raf>75){draw(t);raf=t}requestAnimationFrame(frame)}if(gl)requestAnimationFrame(frame);
  $('layer').onchange=()=>{locator();refresh()};
- function zoom(f,x=w/2,y=h/2){let old=scale;scale=Math.max(.52,Math.min(5,scale*f));cx+=(x-w/2)/base*(1/old-1/scale);cy+=(y-h/2)/base*(1/old-1/scale);refresh()}
- $('plus').onclick=()=>zoom(1.35);$('minus').onclick=()=>zoom(1/1.35);$('fit').onclick=()=>{cx=690;cy=795;scale=Math.min(w/1410,h/1610)/base;refresh()};
- view.onwheel=e=>{e.preventDefault();let r=view.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)};view.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+ function focusDistrict(d){cy=d.y;refresh()}
  const pointers=new Map();let moved=false;
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);moved=pointers.size>1};
- canvas.onpointermove=e=>{let p=pointers.get(e.pointerId);if(!p)return;let next=[e.clientX,e.clientY];if(pointers.size===2){let q=[...pointers].find(([id])=>id!==e.pointerId)[1],len=a=>Math.hypot(a[0]-q[0],a[1]-q[1]);zoom(len(next)/Math.max(1,len(p)));moved=true}else{let dx=next[0]-p[0],dy=next[1]-p[1];cx-=dx/base/scale;cy-=dy/base/scale;if(dx||dy)moved=true;refresh()}pointers.set(e.pointerId,next)};
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e.clientY);moved=pointers.size>1};
+ canvas.onpointermove=e=>{if(!pointers.has(e.pointerId))return;const dy=e.clientY-pointers.get(e.pointerId);if(pointers.size===1&&dy){cy-=dy/base;moved=true;refresh()}pointers.set(e.pointerId,e.clientY)};
+ view.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();cy+=e.deltaY/base;refresh()},{passive:false});
  canvas.onpointercancel=e=>pointers.delete(e.pointerId);canvas.onpointerup=e=>{pointers.delete(e.pointerId);if(moved)return;let r=view.getBoundingClientRect(),x=cx+(e.clientX-r.left-w/2)/base/scale,y=cy+(e.clientY-r.top-h/2)/base/scale;if(x>=0&&y>=0&&x<1400&&y<1600){let i=ctx.getImageData(x,y,1,1).data[0]-2;let actor=projection().journeys.find(j=>Math.hypot(j.point[0]-x,j.point[1]-y)*base*scale<16);if(actor)inspect(actor.id);else if(level()<3){const cell=indexed.get(pixels.getImageData(x,y,1,1).data[level()]);if(cell)inspect(cell.entity_id)}else if(houses[i])inspect(houses[i].id)}};
  new ResizeObserver(refresh).observe(view);refresh();return {refresh,showSubrealms(id){
  const realm=districts.find(d=>d.view==='Realms'&&d.entity_id===id);if(!realm)return;
- $('layer').selectedIndex=1;locator();cx=realm.x;cy=realm.y;scale=1.7;refresh();
+ $('layer').selectedIndex=1;locator();focusDistrict(realm);
  }};
 }

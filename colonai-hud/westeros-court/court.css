@@ -35,3 +35,8 @@ button,select,input,.desks button,.districtLabel,.pin,.link,.zoom button,.tools 
  body[data-desk=atlas] main{padding:0}.maphead{padding:3px 10px;gap:6px}.maphead>div>small{display:none}
  body[data-desk=atlas] .map{height:calc(100dvh - 90px);min-height:240px}.cartography-tools select{height:44px}.watch{margin-top:0}
 }
+#placeCard:not([hidden]){display:flex;align-items:center;gap:clamp(8px,2vw,24px);padding:4px 12px;border-top:1px solid var(--bronze);background:var(--metal);flex:none}
+#placeCard small,#placeCard strong{display:block}#placeCard small{font-size:9px;letter-spacing:.08em}#placeCard strong{font:18px Georgia;color:var(--vellum)}#placeCard .link{min-height:32px;padding:0}#placeCard>button{margin-left:auto}
+.districtLabel.selected{background:#193c50;border:1px solid var(--gilt);color:white;z-index:2}
+body[data-desk=atlas] main{max-width:none;padding-inline:0}body[data-desk=atlas] .map{border-inline:0}
+@media(max-width:500px){#placeCard:not([hidden]){gap:8px;padding:4px 8px}#placeCard strong{font-size:16px}#placeCard .link{min-height:44px}#placeCard>button{padding-inline:5px}}
