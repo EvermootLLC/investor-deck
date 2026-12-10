@@ -149,12 +149,12 @@ function navigation(){
  $('modules').innerHTML=Object.keys(tabs).map(k=>'<button data-mod="'+k+'" class="'+(module===k?'active':'')+'">'+groupNames[k]+'<small>'+k+'</small></button>').join('');
  $('tabs').innerHTML=tabs[module].map(t=>'<button data-tab="'+t+'" class="'+(t===tab?'active':'')+'">'+t+'</button>').join('');
 }
-const paintMarket=marketBoard(world.seats,name,()=>view&&({history:asOf,observer}));
+const paintMarket=marketBoard(world.seats,name,()=>document.body.dataset.desk==='economy'&&view&&({history:asOf,observer}));
 function setDesk(desk){
  document.body.dataset.desk=desk;document.body.dataset.panel='';document.body.classList.remove('expanded');
  for(const b of document.querySelectorAll('.desks button'))b.setAttribute('aria-pressed',String(b.dataset.desk===desk));
- if(desk==='society'||desk==='chronicle'){
-   module=desk==='society'?'MOIRAI':'AION';tab=tabs[module][0];$('search').value='';$('filter').value='';navigation();register();
+ if(desk!=='economy'){
+   module=desk==='chronicle'?'AION':'MOIRAI';tab=tabs[module][0];$('search').value='';$('filter').value='';navigation();register();
  }
  map?.refresh();paintMarket();
 }
