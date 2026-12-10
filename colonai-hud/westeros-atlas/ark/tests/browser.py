@@ -20,8 +20,8 @@ with sync_playwright() as playwright:
         errors=[]
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(url,timeout=90000)
-        page.wait_for_selector('.pin',timeout=90000)
-        page.locator('#reset').click()
+        page.wait_for_selector('.districtLabel:visible',timeout=90000)
+        page.locator('#layer').select_option(label='Feudal hierarchy');page.locator('#reset').click()
         page.wait_for_function("document.querySelector('#clock').textContent.startsWith('H+00')")
         page.locator('#pause').click()
         page.wait_for_function("document.querySelector('#pause').textContent==='Resume'")
@@ -58,7 +58,8 @@ with sync_playwright() as playwright:
         if mobile:page.set_viewport_size({'width':844,'height':390})
         assert page.evaluate('document.body.scrollWidth<=innerWidth')
         assert page.locator('canvas').evaluate("c=>c.getContext('webgl').getError()")==0
-        page.reload();page.wait_for_selector('.pin');assert 'H+16' in page.locator('#clock').inner_text()
+        page.reload();page.wait_for_selector('.districtLabel:visible');assert 'H+16' in page.locator('#clock').inner_text()
+        page.locator('#layer').select_option(label='Feudal hierarchy')
         page.locator('#settings').click()
         page.locator('#cfg').select_option('opening');page.wait_for_function("document.getElementById('clock').textContent.startsWith('H+00')")
         page.locator('button[data-desk=atlas]').click()

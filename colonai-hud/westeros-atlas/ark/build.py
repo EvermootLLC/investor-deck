@@ -271,5 +271,7 @@ db.execute('CREATE TABLE map_landmark(place TEXT PRIMARY KEY REFERENCES entity,x
 for place in [black,resolve('White Harbor'),resolve('Pentos'),resolve('Braavos')]:
     x,y=json.loads(db.execute("SELECT value FROM fact WHERE subject=? AND predicate='atlas_xy'",(place,)).fetchone()[0])
     db.execute('INSERT INTO map_landmark VALUES (?,?,?)',(place,x,y))
+from districts import install
+install(db,ROOT.parent)
 assert not db.execute('PRAGMA foreign_key_check').fetchall()
 db.commit();db.execute('VACUUM');db.close()

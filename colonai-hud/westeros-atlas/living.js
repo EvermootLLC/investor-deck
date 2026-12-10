@@ -1,8 +1,8 @@
 import {marketBoard} from './markets.mjs';
-import {loadWorld} from './ark/project.mjs';
+import {loadWorld} from './ark/project.mjs?v=freecities';
 import {openClock} from './ark/clock.mjs?v=2.1';
 import {cartography} from './ark/cartography.mjs';
-import {startMap} from './map.js?v=realm3';
+import {startMap} from './map.js?v=freecities';
 import {diagram} from './graph.js';
 import {network} from './network.js';
 import {miniature} from './engraving.js';
@@ -21,7 +21,7 @@ const typeFor={Houses:'House',Characters:'Character',Government:'Government',Ins
 const stark='house.stark',ned='person.eddard_stark',title='title.lord_of_winterfell',warden='office.warden_of_the_north',grain='resource.winterfell_grain';
 const cast=['person.sansa_stark','person.robb_stark','person.jon_snow','person.daenerys_targaryen','person.maester_luwin','role.court_scribe'];
 const SQL=await initSqlJs({locateFile:file=>'ark/vendor/'+file});
-const response=await fetch('ark/westeros.sqlite');if(!response.ok)throw Error('World database unavailable');
+const response=await fetch('ark/westeros.sqlite?v=freecities');if(!response.ok)throw Error('World database unavailable');
 const db=new SQL.Database(new Uint8Array(await response.arrayBuffer()));
 const world=loadWorld(db);db.close();
 const clock=await openClock(world.configurations,(config,hour)=>world.project(config,hour).events);
@@ -71,8 +71,11 @@ function eventDetail(e){
 function entityDetail(id){
  const e=world.entities.get(id);if(!e)return '';
  const seat=world.seats.find(s=>s.house===id),out=matching(id),incoming=view.facts.filter(f=>f.object===id);
+ const atlasEntry=world.districts.find(d=>d.entity_id===id);
+ const rank=id==='government.the_iron_throne'?'Empire-equivalent':atlasEntry?.view==='Realms'?(atlasEntry.realm_id?'Kingdom-equivalent':'Independent Free City'):atlasEntry?.view==='Subrealms'?'Duchy-equivalent':'';
+ const atlasInfo=(rank?line('Atlas tier',esc(rank)):'')+(atlasEntry?.view==='Realms'&&atlasEntry.realm_id?'<button data-subrealms="'+esc(id)+'">View subrealms</button>':'');
  const stamp=f=>'<small class="stamp">'+esc(f.provenance)+' · '+eventLink(f.start)+'</small>';
- return (seat?'<div class="seal">'+crest(seat.idx)+'</div>':miniature(id))+'<small>'+esc(e.kind.toUpperCase())+' · '+when(view.time)+'</small><h2>'+esc(e.name)+'</h2><p class="notice">'+esc(e.source)+'</p>'+
+ return (seat?'<div class="seal">'+crest(seat.idx)+'</div>':miniature(id))+'<small>'+esc(e.kind.toUpperCase())+' · '+when(view.time)+'</small><h2>'+esc(e.name)+'</h2><p class="notice">'+esc(e.source)+'</p>'+atlasInfo+
  out.map(f=>line(human(f.predicate),factValue(f)+stamp(f))).join('')+incoming.map(f=>line('← '+human(f.predicate),link(f.subject))).join('')+
  Object.entries(e.details).filter(([k,v])=>!/(workbook|ontolog)/i.test(k+' '+v)).map(([k,v])=>line(k,esc(v))).join('')+
  (view.events.some(x=>x.actor===id||x.place===id)?'<h3>Chronicle</h3>'+view.events.filter(x=>x.actor===id||x.place===id).map(x=>line(when(x.hour),eventLink(x.id))).join(''):'')+'<p class="notice">'+esc(id)+'</p>';
@@ -181,6 +184,7 @@ function setLens(id){observer=id;$('lens').value=id;subject=id||stark;if(id)docu
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.id)inspect(d.id);
+ if(d.subrealms){setDesk('atlas');map?.showSubrealms(d.subrealms)}
  if(d.lens){setLens(d.lens);if(innerWidth<=700)document.body.dataset.panel='inspector'}
  if(d.hour!==undefined){asOf=Number(d.hour);render()}
  if(d.mod||d.tab){if(d.mod)module=d.mod;tab=d.tab||tabs[module][0];$('search').value='';$('filter').value='';navigation();register();if(d.tab)document.body.dataset.panel=''}
@@ -208,5 +212,5 @@ $('search').oninput=register;$('filter').onchange=register;$('world').onchange=e
 $('cfg').value=config;navigation();await update();setDesk('atlas');
 const houses=world.seats.map(s=>({id:s.house,place:s.place,seat:name(s.place),mx:s.x,my:s.y}));
 const landmarks=world.landmarks.map(l=>({id:l.place,name:name(l.place),x:l.x,y:l.y}));
-map=await startMap({houses,landmarks,crest,inspect,selected:()=>subject,now:()=>view.time,elapsed:()=>view.time,projection:()=>spatial});
+map=await startMap({districts:world.districts,houses,landmarks,crest,inspect,selected:()=>subject,now:()=>view.time,elapsed:()=>view.time,projection:()=>spatial});
 setInterval(()=>update().catch(err=>{$('viewstate').textContent=err.message}),750);

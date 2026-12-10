@@ -20,7 +20,8 @@ export function loadWorld(db){
   const archive=rows(db,'SELECT section,ordinal,payload FROM source_record ORDER BY section,ordinal').map(r=>({...r,fields:JSON.parse(r.payload)}));
   const landmarks=rows(db,'SELECT * FROM map_landmark');
   const seats=rows(db,'SELECT * FROM map_seat ORDER BY idx');
-  return {configurations,seats,landmarks,entities,archive,project(config,time,observer=''){
+  const districts=rows(db,'SELECT a.*,e.name FROM atlas_district a JOIN entity e ON a.entity_id=e.id ORDER BY code');
+  return {configurations,seats,landmarks,entities,archive,districts,project(config,time,observer=''){
     const chosen=configurations.find(c=>c.id===config);
     if(!chosen||!Number.isInteger(time)||time<0||time>chosen.duration)throw Error('Invalid world revision');
     const lineage=new Set();let c=chosen;

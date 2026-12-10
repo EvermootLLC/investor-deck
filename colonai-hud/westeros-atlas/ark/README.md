@@ -60,3 +60,11 @@ The Node test uses the bundled WebAssembly reader, verifies SQLite integrity, an
 ## Reference material
 
 [ARK architecture](https://github.com/EvermootLLC/amp-preview/tree/main/ark) · [Execution evidence contract](https://github.com/EvermootLLC/amp-preview/blob/main/evidence/execution-traces/capture-contract.md) · [Westeros source collection](https://github.com/EvermootLLC/amp-preview/tree/main/world-databases/Game%20of%20Thrones) · [sql.js](https://github.com/sql-js/sql.js/releases/tag/v1.13.0)
+
+## Realms, subrealms and geographic territories
+
+The default realm map includes the nine Westerosi kingdom-tier divisions and all nine Free Cities. Selecting a Westerosi realm opens a link to its subrealms. The atlas treats the Iron Throne as the empire-equivalent political parent. These ranks are cartographic conventions for the opening configuration. A Free City has its own polity and has no Iron Throne parent.
+
+The subrealm view represents 38 illustrative duchy-equivalent jurisdictions by their seats. The physical territory view contains 38 separately identified regions, including the Wolfswood, Red Lands, White Knife, Andalos and Disputed Lands. Its geometry is built independently of realm masks. Neither physical containment nor a district polygon creates a property, custody or control relationship. Exact inland boundaries and the extents around Essosi cities are schematic.
+
+The district register lives in SQLite. Rebuilding also requires NumPy, Pillow and SciPy. The compiler writes the three selectable masks into separate channels of districts.png. WebGL shading and map picking read the same mask. Tapping Locate focuses and inspects a district even when its label is suppressed at small map scales.
