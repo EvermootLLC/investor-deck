@@ -2,7 +2,7 @@ import {marketBoard} from './markets.mjs';
 import {loadWorld} from './ark/project.mjs';
 import {openClock} from './ark/clock.mjs?v=2.1';
 import {cartography} from './ark/cartography.mjs';
-import {startMap} from './map.js?v=ark2';
+import {startMap} from './map.js?v=realm3';
 import {diagram} from './graph.js';
 import {network} from './network.js';
 import {miniature} from './engraving.js';
