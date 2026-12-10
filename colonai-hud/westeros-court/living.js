@@ -134,10 +134,20 @@ function detail(){
  const house=world.seats.find(s=>[s.house,s.place,s.region].includes(subject))?.house||subject;
  $('inspector').dataset.house=(house.match(/stark|lannister|baratheon|tyrell|greyjoy|tully|arryn|martell|targaryen/i)||[''])[0].toLowerCase();
  const r=view.reports.find(x=>x.id===subject),e=view.events.find(x=>x.id===subject);
- const expanded=new Set($('detail').dataset.subject===subject?Array.from($('detail').querySelectorAll('details[open][data-group]'),el=>el.dataset.group):[]);
- $('detail').dataset.subject=subject;
- $('detail').innerHTML=r?reportDetail(r):observer?perspectiveSubject():e?eventDetail(e):entityDetail(subject);
- if(!observer&&personas[subject])$('detail').querySelector('h2')?.insertAdjacentHTML('afterend',profileDossier(subject,expanded));
+ const article=$('detail');
+ const html=r?reportDetail(r):observer?perspectiveSubject():e?eventDetail(e):entityDetail(subject);
+ if(!observer&&personas[subject]){
+   const split=html.indexOf('</h2>')+5;
+   if(article.dataset.profile!==subject){
+     article.innerHTML='<div class="identity-head"></div>'+profileDossier(subject,new Set())+'<div class="identity-record"></div>';
+     article.dataset.profile=subject;
+   }
+   article.firstElementChild.innerHTML=html.slice(0,split);
+   article.lastElementChild.innerHTML=html.slice(split);
+ }else{
+   delete article.dataset.profile;
+   article.innerHTML=html;
+ }
 }
 const tabGraph=['Social hierarchy','Dynasties','Relationships','Institutions','Government','Offices','Succession'];
 function graphFacts(){
