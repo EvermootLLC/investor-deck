@@ -1,0 +1,37 @@
+:root{--iron:#101114;--slate:#252a30;--bronze:#96764a;--gilt:#d5b36c;--vellum:#e8d9b8;--blue:#234c68;--burgundy:#632924;--metal:linear-gradient(177deg,#363b40,#22272d 46%,#1a1d21);--paper:repeating-linear-gradient(7deg,transparent 0 4px,#63432008 5px),linear-gradient(110deg,#d4c09a,#eee2c9 35%,#dfcda9)}
+body{--line:#635746;--gold:var(--gilt);background:var(--iron);color:#eee9df}
+header,.deskbar,.maphead,.sectionhead,.markethead,.ticker,.tools,.watch{background:var(--metal)}
+header{border-top:2px solid var(--bronze)}
+.desks{gap:3px}.desks button{display:flex;align-items:center;gap:8px;padding-inline:15px}.desks svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.5}.desks button[aria-pressed=true],#tabs .active,#modules .active{background:linear-gradient(#305570,var(--blue) 60%,#183649);box-shadow:inset 0 1px #d5b36c90;border-color:var(--gilt)}
+button,select,input,.node,.branch,#modules button{background-color:#282d33;color:#f1e4c9}button:hover{background-color:#393e44}
+body #registerNav,body #register,body #market,body .map,#intel{background:var(--slate);border:1px solid var(--bronze);box-shadow:inset 0 0 0 2px #101114}
+.maphead,.markethead,.sectionhead{box-shadow:inset 0 1px #b49b6f50}.maphead h1{letter-spacing:.015em}.compass{border:1px solid var(--bronze);border-radius:50%;background:#181e23df;padding:5px 10px;line-height:1}.zoom{box-shadow:0 2px 6px #0007}.zoom button{background:var(--metal)}
+#intel{display:none;padding:clamp(15px,3vw,36px);grid-column:1/-1}body[data-desk=intelligence] #intel{display:block}#intel h2{margin:3px 0 14px}#accounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.folio,#detail{background:var(--paper);color:#30271e}.folio{padding:16px;border-top:4px solid var(--gilt)}.folio.private{border-color:var(--burgundy)}.folio.public{border-color:var(--blue)}.folio.private h3:before{content:'◆';color:var(--burgundy);margin-right:8px}.folio .line span,#detail .line span,.folio small,#detail small,#detail .notice,.folio p,#detail p{color:#564532}.folio .link,#detail .link{color:#49301d}.folio .evidence,.folio .ruling{background:transparent}.folio .line,#detail .line{border-bottom-color:#66513642}.folio p{line-height:1.55}
+#inspector{--house:#68737c;--trim:#bcaa83}#inspector[data-house=stark]{--house:#425e70;--trim:#c2c7cc}#inspector[data-house=lannister]{--house:#702b30;--trim:#dab368}#inspector[data-house=baratheon]{--house:#59451c;--trim:#d3aa53}#inspector[data-house=tyrell]{--house:#365341;--trim:#c1ab64}#inspector[data-house=greyjoy]{--house:#242629;--trim:#b99d62}#inspector[data-house=tully]{--house:#354e68;--trim:#a56767}#inspector[data-house=arryn]{--house:#496e87;--trim:#d5d9df}#inspector[data-house=martell]{--house:#8a4031;--trim:#da9c55}#inspector[data-house=targaryen]{--house:#252125;--trim:#b65d55}
+#inspector .sectionhead,.seal{background:linear-gradient(110deg,var(--house),#202329);border-bottom:2px solid var(--trim)}#detail{min-height:100%;padding:20px}#detail h2{margin-bottom:8px}.seal{padding:12px}.rank i{background:#121417}.rank i b{background:repeating-linear-gradient(90deg,transparent 0 9px,#25201a70 9px 10px),linear-gradient(#ddbf7b,#937246)}
+body[data-panel=inspector] #inspector{background:var(--iron)}body.full-inspection[data-panel=inspector] #inspector{width:min(900px,100%);inset:0;margin:auto}
+button,select,input,.desks button,.districtLabel,.pin,.link,.zoom button,.tools input{min-height:44px;min-width:44px}.link{display:inline-flex;align-items:center}.timeline{border-left:2px solid var(--bronze);padding-left:10px}.donut:after{background:var(--slate)}
+@media(max-width:800px){
+ body{padding-bottom:calc(61px + env(safe-area-inset-bottom))}
+ .deskbar{position:fixed;inset:auto 0 0;z-index:8;padding:0 0 env(safe-area-inset-bottom);border-top:1px solid var(--bronze)}
+ .desks{display:grid;grid-template-columns:repeat(5,1fr)}.desks button{flex-direction:column;justify-content:center;gap:3px;padding:4px 1px;min-height:56px;font:12px system-ui}
+ #settings{position:fixed;right:8px;top:50px;max-width:none;background:var(--slate);min-height:44px;padding-inline:8px}
+ .statusline{min-height:46px;justify-content:flex-start;gap:6px;padding-right:92px}.statusline button{min-height:44px}
+ .watch{margin-top:45px}.brand{font-size:0!important}.clock{white-space:nowrap}header{gap:4px;padding-inline:max(6px,env(safe-area-inset-left))}
+ body[data-desk=atlas] .map{height:calc(100dvh - 158px - env(safe-area-inset-bottom));min-height:350px}.maphead{padding:8px 12px}.cartography-tools{gap:6px}
+ #accounts{grid-template-columns:1fr}.watch select,.controls button,header select,#tabs button{min-height:44px}
+ body[data-panel=inspector] #inspector{inset:auto 0 0;height:min(65dvh,650px);border-top:3px solid var(--bronze);padding-bottom:env(safe-area-inset-bottom)}
+ body.full-inspection[data-panel=inspector] #inspector{height:100dvh}
+ body.expanded #register{z-index:11}
+}
+@media(orientation:landscape) and (max-height:510px){body[data-desk=atlas] .map{min-height:260px}.maphead{display:flex}.maphead h1{font-size:18px}.cartography-tools label{font-size:10px}.ticker{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.branch svg{width:24px;height:30px;vertical-align:middle;margin-right:7px}.folio .evidence h3{color:#392e27}.folio .evidence p,.folio .notice{color:#564532}
+@media(orientation:landscape) and (max-height:510px) and (min-width:680px){
+ body{padding:0 0 0 max(94px,env(safe-area-inset-left))}
+ header{height:46px}.deskbar{position:fixed;inset:0 auto 0 0;width:94px;padding:0 4px;display:flex;flex-direction:column;justify-content:center}
+ .desks{display:grid;grid-template-columns:1fr;width:100%;flex:0;gap:1px}.desks button{display:flex;flex-direction:row;gap:4px;font:12px system-ui;padding:0 2px;min-height:44px}
+ #settings{position:static;max-width:none;font-size:12px}.statusline{min-height:34px;padding:0 10px}.statusline button{min-height:44px}
+ body[data-desk=atlas] main{padding:0}.maphead{padding:3px 10px;gap:6px}.maphead>div>small{display:none}
+ body[data-desk=atlas] .map{height:calc(100dvh - 90px);min-height:240px}.cartography-tools select{height:44px}.watch{margin-top:0}
+}
