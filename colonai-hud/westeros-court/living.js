@@ -42,11 +42,23 @@ if(!profileAsset.ok)throw Error('Character profiles unavailable');
 const packed=await profileAsset.arrayBuffer();
 const stream=new Blob([packed]).stream();
 const personas=await new Response(new Uint8Array(packed)[0]===31?stream.pipeThrough(new DecompressionStream('gzip')):stream).json();
-function profileDossier(id){
- const r=personas[id];if(!r)return '';
- const signals=r.profile.signals;
- const list=signals.map(s=>line(s.key,esc(s.value===null?'Unestablished':Array.isArray(s.value)?s.value.join(', '):s.value)+'<p>'+esc(s.explanation)+'</p>')).join('');
- return '<section><h3>MYNDSET</h3><small>Audience interpretation · '+esc(r.weight)+'</small><p>'+esc(r.persona)+'</p><p>'+esc(r.source)+'</p><details><summary>Inspect 69 identity signals</summary>'+list+'</details></section>';
+function profileDossier(id, expanded){
+ const record=personas[id];
+ const groups=new Map();
+ for(const signal of record.profile.signals){
+   const [domain,group]=signal.key.split('.');
+   const section=domain==='personality'?(group==='big_five'?'Big Five':'Archetypes'):human(domain);
+   if(!groups.has(section))groups.set(section,[]);
+   groups.get(section).push(signal);
+ }
+ const sections=Array.from(groups,([title,signals])=>{
+   const known=signals.filter(s=>s.value!==null),unknown=signals.filter(s=>s.value===null);
+   const label=s=>human(s.key.split('.').at(-1));
+   const rows=known.map(s=>'<div class="signal"><dt>'+esc(label(s))+'</dt><dd>'+esc(Array.isArray(s.value)?s.value.join(', '):typeof s.value==='number'?s.value+' / 100':s.value)+'</dd></div>').join('');
+   const pending=unknown.length?'<p class="unspecified"><b>Unestablished</b> '+unknown.map(s=>esc(label(s))).join(' · ')+'</p>':'';
+   return '<details data-group="'+esc(title)+'" '+(expanded.has(title)?'open':'')+'><summary>'+esc(title)+'<span>'+signals.length+'</span></summary><dl>'+rows+'</dl>'+pending+'</details>';
+ });
+ return '<section class="persona"><small>MYNDSET · Audience portrait</small><p class="lead">'+esc(record.persona)+'</p><h3>Identity signals <span>'+record.profile.signals.length+'</span></h3>'+sections.join('')+'</section>';
 }
 const world=loadWorld(db);db.close();
 const clock=await openClock(world.configurations,(config,hour)=>world.project(config,hour).events);
@@ -122,8 +134,10 @@ function detail(){
  const house=world.seats.find(s=>[s.house,s.place,s.region].includes(subject))?.house||subject;
  $('inspector').dataset.house=(house.match(/stark|lannister|baratheon|tyrell|greyjoy|tully|arryn|martell|targaryen/i)||[''])[0].toLowerCase();
  const r=view.reports.find(x=>x.id===subject),e=view.events.find(x=>x.id===subject);
+ const expanded=new Set($('detail').dataset.subject===subject?Array.from($('detail').querySelectorAll('details[open][data-group]'),el=>el.dataset.group):[]);
+ $('detail').dataset.subject=subject;
  $('detail').innerHTML=r?reportDetail(r):observer?perspectiveSubject():e?eventDetail(e):entityDetail(subject);
- if(!observer&&personas[subject])$('detail').querySelector('h2')?.insertAdjacentHTML('afterend',profileDossier(subject));
+ if(!observer&&personas[subject])$('detail').querySelector('h2')?.insertAdjacentHTML('afterend',profileDossier(subject,expanded));
 }
 const tabGraph=['Social hierarchy','Dynasties','Relationships','Institutions','Government','Offices','Succession'];
 function graphFacts(){
@@ -275,4 +289,9 @@ $('cfg').value=config;navigation();await update();setDesk('atlas');
 const houses=world.seats.map(s=>({id:s.house,place:s.place,seat:name(s.place),mx:s.x,my:s.y}));
 const landmarks=world.landmarks.map(l=>({id:l.place,name:name(l.place),x:l.x,y:l.y}));
 map=await startMap({districts:world.districts,houses,landmarks,crest,inspect,selected:()=>subject,now:()=>view.time,elapsed:()=>view.time,projection:()=>spatial});
+const requested=new URLSearchParams(location.search).get('character');
+if(requested&&personas[requested]){
+ setDesk('society');tab='Characters';navigation();inspect(requested);
+ document.body.classList.add('full-inspection');$('full').textContent='Drawer';
+}
 setInterval(()=>update().catch(err=>{$('viewstate').textContent=err.message}),750);
