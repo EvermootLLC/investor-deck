@@ -2,7 +2,7 @@ import {marketBoard} from '../westeros-atlas/markets.mjs';
 import {loadWorld} from '../westeros-atlas/ark/project.mjs?v=freecities';
 import {openClock} from '../westeros-atlas/ark/clock.mjs?v=2.1';
 import {cartography} from '../westeros-atlas/ark/cartography.mjs';
-import {startMap} from './map.js?v=seat';
+import {startMap} from './map.js?v=ravenry';
 import {diagram} from '../westeros-atlas/graph.js';
 import {network} from '../westeros-atlas/network.js';
 import {miniature} from '../westeros-atlas/engraving.js';
@@ -131,6 +131,7 @@ function detail(){
      '<button data-open="inspector">Details</button>';
  }
 
+ if(subject===wall&&!observer){card.hidden=false;card.innerHTML=wallComparison()}
  const house=world.seats.find(s=>[s.house,s.place,s.region].includes(subject))?.house||subject;
  $('inspector').dataset.house=(house.match(/stark|lannister|baratheon|tyrell|greyjoy|tully|arryn|martell|targaryen/i)||[''])[0].toLowerCase();
  const r=view.reports.find(x=>x.id===subject),e=view.events.find(x=>x.id===subject);
@@ -250,8 +251,30 @@ function setDesk(desk){
 $('settings').onclick=()=>{const el=$('observationSettings');el.hidden=!el.hidden;$('settings').setAttribute('aria-expanded',String(!el.hidden))};
 for(const b of document.querySelectorAll('.desks button'))b.onclick=()=>setDesk(b.dataset.desk);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.dataset.panel='';document.body.classList.remove('expanded')}});
+const wall='place.castle_black',jon='person.jon_snow';
+function renderWatch(){
+ const strip=$('watchStrip'),desk=$('dispatches');
+ $('storeReading').textContent='';strip.hidden=Boolean(observer);desk.replaceChildren();
+ if(observer){desk.textContent='Personal reports · '+name(observer);for(const r of view.reports)desk.insertAdjacentHTML('beforeend',line(r.status,link(r.id)));return}
+ const holder=first(title,'held_by')?.object,office=first(warden,'held_by')?.object;
+ const ravens=view.reports.filter(r=>r.channel==='Raven');
+ const delivered=ravens.filter(r=>r.status==='Delivered').length;
+ const metric=(caption,value)=>'<div><small>'+caption+'</small><strong>'+value+'</strong></div>';
+ strip.innerHTML=metric('Winterfell',holder?link(holder):'Vacant')+metric('Wardenship',office?link(office):'Vacant')+metric('Ravens received',delivered+' / '+ravens.length);
+ const hour=id=>view.events.find(e=>e.id===id)?.hour;
+ const stores=first(grain,'quantity_sacks');
+ $('storeReading').textContent=stores?'Winterfell stores · '+stores.value+' sacks of grain':'';
+ const items=[...view.reports].reverse();
+ desk.innerHTML=items.length?items.map(r=>'<article><small>'+esc(r.channel)+' · '+esc(r.status)+'</small><h3>'+link(r.id,name(r.origin)+' → '+name(r.destination))+'</h3><p>'+esc(name(r.sender))+' to '+esc(name(r.recipient))+'</p><small>Sent '+when(hour(r.dispatch))+(r.delivery?' · Delivered '+when(hour(r.delivery)):'')+'</small></article>').join(''):'<article><h3>The seals are quiet</h3><p>No dispatch has left the court at this hour.</p></article>';
+}
+function wallComparison(){
+ const memory=world.project(config,view.time,jon).evidence.filter(e=>e.subject===ned).at(-1);
+ const holder=first(title,'held_by')?.object;
+ return '<div><small>Lord of Winterfell</small><strong>'+esc(holder?name(holder):'Vacant')+'</strong></div><div><small>Castle Black · Jon Snow</small><strong>'+esc(memory?'Eddard last known '+memory.claim:'No word of Eddard')+'</strong></div>'+link(jon,'Dossier','entry');
+}
 function render(){
  const hour=asOf??session.hour;view=world.project(config,hour,observer);spatial=cartography(world,view);
+ spatial.routes=view.reports.filter(r=>r.status==='In transit'&&r.origin!==r.destination).map(r=>[r.origin,r.destination].map(id=>JSON.parse(first(id,'atlas_xy')?.value||'null'))).filter(pair=>pair.every(Array.isArray));
  if(!observer&&!visibleEntity(world.entities.get(subject)||{})||!observer&&!world.entities.has(subject)&&!view.events.some(e=>e.id===subject))subject=stark;
  $('history').innerHTML=opt('','Live world')+Array.from({length:session.hour+1},(_,i)=>opt(String(i),when(i))).join('');$('history').value=asOf===null?'':String(asOf);
  $('clock').textContent=when(session.hour)+' · 298 AC';$('viewstate').textContent=(asOf===null?'Live observation':'Historical inspection')+' · '+when(hour);
@@ -260,7 +283,7 @@ function render(){
  $('stats').textContent=observer?'Personal evidence':view.facts.length+' active facts';
  const last=view.events.at(-1);$('latest').textContent=observer?(view.evidence.at(-1)?.description||'No evidence acquired'):last?.label||'Opening court';
  $('scenario').textContent=current(config).description;
- if(document.body.dataset.desk==='intelligence')intelligence();detail();register();map?.refresh();paintMarket();
+ renderWatch();if(document.body.dataset.desk==='intelligence')intelligence();detail();register();map?.refresh();paintMarket();
 }
 function inspect(id,open=true){
  document.body.classList.remove('full-inspection');$('full').textContent='Full screen';subject=id;detail();register();map?.refresh();
