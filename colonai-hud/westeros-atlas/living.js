@@ -1,3 +1,4 @@
+import {marketBoard} from './markets.mjs';
 import {loadWorld} from './ark/project.mjs';
 import {openClock} from './ark/clock.mjs?v=2.1';
 import {cartography} from './ark/cartography.mjs';
@@ -148,6 +149,18 @@ function navigation(){
  $('modules').innerHTML=Object.keys(tabs).map(k=>'<button data-mod="'+k+'" class="'+(module===k?'active':'')+'">'+groupNames[k]+'<small>'+k+'</small></button>').join('');
  $('tabs').innerHTML=tabs[module].map(t=>'<button data-tab="'+t+'" class="'+(t===tab?'active':'')+'">'+t+'</button>').join('');
 }
+const paintMarket=marketBoard(world.seats,name,()=>view&&({history:asOf,observer}));
+function setDesk(desk){
+ document.body.dataset.desk=desk;document.body.dataset.panel='';document.body.classList.remove('expanded');
+ for(const b of document.querySelectorAll('.desks button'))b.setAttribute('aria-pressed',String(b.dataset.desk===desk));
+ if(desk==='society'||desk==='chronicle'){
+   module=desk==='society'?'MOIRAI':'AION';tab=tabs[module][0];$('search').value='';$('filter').value='';navigation();register();
+ }
+ map?.refresh();paintMarket();
+}
+$('settings').onclick=()=>{const el=$('observationSettings');el.hidden=!el.hidden;$('settings').setAttribute('aria-expanded',String(!el.hidden))};
+for(const b of document.querySelectorAll('.desks button'))b.onclick=()=>setDesk(b.dataset.desk);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.body.dataset.panel='';document.body.classList.remove('expanded')}});
 function render(){
  const hour=asOf??session.hour;view=world.project(config,hour,observer);spatial=cartography(world,view);
  if(!observer&&!visibleEntity(world.entities.get(subject)||{})||!observer&&!world.entities.has(subject)&&!view.events.some(e=>e.id===subject))subject=stark;
@@ -158,19 +171,19 @@ function render(){
  $('stats').textContent=observer?'Personal evidence':view.facts.length+' active facts';
  const last=view.events.at(-1);$('latest').textContent=observer?(view.evidence.at(-1)?.description||'No evidence acquired'):last?.label||'Opening court';
  $('scenario').textContent=current(config).description;
- detail();register();map?.refresh();
+ detail();register();map?.refresh();paintMarket();
 }
 function inspect(id,open=true){
  subject=id;detail();register();map?.refresh();
- if(open&&innerWidth<=700)document.body.dataset.panel='inspector';
+ if(open)document.body.dataset.panel='inspector';
 }
-function setLens(id){observer=id;$('lens').value=id;subject=id||stark;if(id&&innerWidth<=700)document.body.dataset.panel='inspector';render()}
+function setLens(id){observer=id;$('lens').value=id;subject=id||stark;if(id)document.body.dataset.panel='inspector';render()}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.id)inspect(d.id);
  if(d.lens){setLens(d.lens);if(innerWidth<=700)document.body.dataset.panel='inspector'}
  if(d.hour!==undefined){asOf=Number(d.hour);render()}
- if(d.mod||d.tab){if(d.mod)module=d.mod;tab=d.tab||tabs[module][0];$('search').value='';$('filter').value='';navigation();register();if(d.tab)document.body.dataset.panel='register'}
+ if(d.mod||d.tab){if(d.mod)module=d.mod;tab=d.tab||tabs[module][0];$('search').value='';$('filter').value='';navigation();register();if(d.tab)document.body.dataset.panel=''}
  if(d.open)document.body.dataset.panel=document.body.dataset.panel===d.open?'':d.open;
  if('close'in d){document.body.dataset.panel='';document.body.classList.remove('expanded')}
 });
@@ -192,7 +205,7 @@ $('latest').onclick=()=>inspect(observer||view.events.at(-1)?.id||stark);
 $('step').onclick=()=>update('step');$('pause').onclick=()=>update('toggle');$('reset').onclick=()=>{asOf=null;update('restart')};
 $('expand').onclick=()=>{document.body.classList.toggle('expanded');$('expand').textContent=document.body.classList.contains('expanded')?'Collapse':'Expand'};
 $('search').oninput=register;$('filter').onchange=register;$('world').onchange=e=>{if(e.target.value!=='Westeros')location.href=e.target.value};
-$('cfg').value=config;navigation();await update();
+$('cfg').value=config;navigation();await update();setDesk('atlas');
 const houses=world.seats.map(s=>({id:s.house,place:s.place,seat:name(s.place),mx:s.x,my:s.y}));
 const landmarks=world.landmarks.map(l=>({id:l.place,name:name(l.place),x:l.x,y:l.y}));
 map=await startMap({houses,landmarks,crest,inspect,selected:()=>subject,now:()=>view.time,elapsed:()=>view.time,projection:()=>spatial});

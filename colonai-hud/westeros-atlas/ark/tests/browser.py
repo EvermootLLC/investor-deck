@@ -25,14 +25,16 @@ with sync_playwright() as playwright:
         page.wait_for_function("document.querySelector('#clock').textContent.startsWith('H+00')")
         page.locator('#pause').click()
         page.wait_for_function("document.querySelector('#pause').textContent==='Resume'")
+        page.locator('#settings').click()
         def register(tab,mod):
-            if mobile and not page.locator('nav').is_visible():page.locator('[data-open=nav]').click()
+            page.locator('button[data-desk="'+('chronicle' if mod=='AION' else 'society')+'"]').click()
             page.locator('[data-mod="'+mod+'"]').click()
             page.locator('[data-tab="'+tab+'"]').click()
         for hour in range(1,17):
             page.locator('#step').click()
             page.wait_for_function("h=>document.getElementById('clock').textContent.startsWith('H+'+String(h).padStart(2,'0'))",arg=hour)
             if hour in (1,2,7,14):
+                page.locator('button[data-desk=atlas]').click()
                 expected='Eddard' if hour<2 else 'Robb'
                 assert expected in page.locator('.pin').filter(has_text='Winterfell').inner_text()
                 for tab in ['Social hierarchy','Dynasties','Succession']:
@@ -43,10 +45,12 @@ with sync_playwright() as playwright:
                 for observer,claim in [('person.robb_stark','deceased' if hour>=7 else 'living'),('person.jon_snow','deceased' if hour>=14 else 'living'),('person.daenerys_targaryen','Unknown')]:
                     page.locator('#lens').select_option(observer)
                     expect(page.locator('.ruling h3')).to_have_text(claim)
+                    page.locator('#inspector .close').click()
                 page.locator('#lens').select_option('')
         register('Causal history','AION')
         assert 'The hereditary title passes to Robb Stark' in page.locator('#records').inner_text()
         page.locator('#history').select_option('0')
+        page.locator('button[data-desk=atlas]').click()
         assert 'Eddard' in page.locator('.pin').filter(has_text='Winterfell').inner_text()
         assert 'H+16' in page.locator('#clock').inner_text()
         page.locator('#live').click()
@@ -55,7 +59,9 @@ with sync_playwright() as playwright:
         assert page.evaluate('document.body.scrollWidth<=innerWidth')
         assert page.locator('canvas').evaluate("c=>c.getContext('webgl').getError()")==0
         page.reload();page.wait_for_selector('.pin');assert 'H+16' in page.locator('#clock').inner_text()
+        page.locator('#settings').click()
         page.locator('#cfg').select_option('opening');page.wait_for_function("document.getElementById('clock').textContent.startsWith('H+00')")
+        page.locator('button[data-desk=atlas]').click()
         assert 'Eddard' in page.locator('.pin').filter(has_text='Winterfell').inner_text()
         page.locator('#cfg').select_option('succession')
         page.locator('#reset').click()

@@ -42,7 +42,7 @@ export async function startMap({houses,crest,inspect,selected,now,elapsed,projec
  const z=base*scale;if(gl){gl.uniform2f(uniform.size,w,h);gl.uniform2f(uniform.center,cx,cy);gl.uniform1f(uniform.zoom,z);gl.uniform1f(uniform.mode,$('layer').selectedIndex);gl.uniform1f(uniform.t,time/1000);gl.uniform1f(uniform.clock,now());gl.drawArrays(gl.TRIANGLE_STRIP,0,4);traffic(z)}
  else {canvas.style.backgroundImage='url(relief.webp)';canvas.style.backgroundRepeat='no-repeat';canvas.style.backgroundSize=1400*z+'px '+1600*z+'px';canvas.style.backgroundPosition=(w/2-cx*z)+'px '+(h/2-cy*z)+'px'}
  }
- function refresh(){w=view.clientWidth;h=view.clientHeight;base=h<300?Math.min(w/760,h/470):Math.min(w/890,h/974);if(!w||!h)return;let d=Math.min(devicePixelRatio,1.75);canvas.width=w*d;canvas.height=h*d;if(gl){gl.viewport(0,0,canvas.width,canvas.height);gl.uniform3fv(uniform.colors,palette($('layer').selectedIndex))}
+ function refresh(){w=view.clientWidth;h=view.clientHeight;if(!w||!h)return;base=h<300?Math.min(w/760,h/470):Math.min(w/890,h/974);if(!w||!h)return;let d=Math.min(devicePixelRatio,1.75);canvas.width=w*d;canvas.height=h*d;if(gl){gl.viewport(0,0,canvas.width,canvas.height);gl.uniform3fv(uniform.colors,palette($('layer').selectedIndex))}
  const position=(el,x,y)=>{el.style.left=w/2+(x-cx)*base*scale+'px';el.style.top=h/2+(y-cy)*base*scale+'px'};
  for(const t of towns){const subtitle=projection().labels[t.id]||'';t.el.querySelector('span').textContent=t.name+(subtitle?' · '+subtitle:'');position(t.el,t.x,t.y);t.el.classList.toggle('selected',t.id===selected())}
  for(const [x,y,,el] of seas)position(el,x,y);
