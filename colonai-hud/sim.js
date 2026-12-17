@@ -152,11 +152,17 @@ function nextTask(i,belief,a=agents[i],side=ballots[a.focus]?.[i]){
  }
  return [goal,place];
 }
+function resolveReport(a,outcome){
+ if(!a.pendingReport)return;
+ a.pendingReport.outcome=stamp()+' · '+outcome;
+ a.pendingReport=null;
+}
 function assign(i){
  const a=agents[i],[goal,place]=nextTask(i,a.knowsFlood);
+ resolveReport(a,'Reassigned before completion');
  const relay=relays[0];
  if(relay&&relay.minute===minute&&relay.to===i&&relay.after===undefined){
-  relay.without=nextTask(i,relay.oldBelief)[0];relay.after=goal;
+  relay.without=nextTask(i,relay.oldBelief)[0];relay.after=goal;a.pendingReport=relay;
  }
  a.newCareer=false;
  a.seq++;
@@ -282,6 +288,13 @@ function complete(i){
  if(paidWork && !a.goal.startsWith('Operate ')){
   if(!merchantWork && treasury>=2)transferCoins(i,2,'Wage · '+a.goal);
   shopAfterWork(i);
+ }
+ if(a.pendingReport){
+  const result=a.pendingReport.after!==a.goal?'Assignment changed':
+   a.goal==='Reroute via the ridge'?'Reached the ridge with dry cargo':
+   a.place==='hall'?'Council position recorded':
+   !traded?'Trade did not go through':!supplied?'Insufficient supplies':'Work shift ended';
+  resolveReport(a,result);
  }
  if(a.place==='bank')inform(i,-1);
  assign(i);

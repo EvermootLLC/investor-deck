@@ -9,7 +9,7 @@ function rosterView(){
 }
 function field(label,value){return '<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';}
 function showProfile(i){
- selectSettler(i);
+ if(!mapFocus||selected!==i)selectSettler(i);
  profileIndex=i;
  const a=agents[i],p=profiles[i];
  $('profileTitle').textContent=a.name;
@@ -146,7 +146,7 @@ function startIdentityEdit(){
   recordBallots(ballots.map((votes,j)=>{const next=votes.slice();next[i]=councilSide(i,j,p);return next;}));
   const a=agents[i],m=motions[a.focus];
   if(draftAgent.newCareer)assign(i);
-  else if(m.acts.includes(a.goal)){const goal=m.acts[ballots[a.focus][i]];if(goal!==a.goal){a.goal=goal;addDecision(i,goal);}}
+  else if(m.acts.includes(a.goal)){const goal=m.acts[ballots[a.focus][i]];if(goal!==a.goal){resolveReport(a,'Council position revised');a.goal=goal;addDecision(i,goal);}}
   addRecord('MYNDSET',oldWealth===a.wealth?a.name+' revised their decision profile.':a.name+' · wealth '+oldWealth+' → '+a.wealth+' coins.');
   finish();refresh();
  };

@@ -16,18 +16,20 @@ function paintPlots(){
  motions.forEach((_,j)=>plot($('trend'+j),[history.map(s=>s.pressure[j])],[disputeTones[j]],[0,100],true));
  stock.forEach((_,i)=>plot($('s'+i),[history.map(s=>s.stock[i])],[resourceTones[i]],null,false));
 }
+let lastRelayMarkup='';
 function renderRelays(){
  const count=agents.filter(a=>a.report===bulletin).length;
  $('reportReach').textContent=(risk?'Flood warning':'Ford clear')+' · '+count+'/'+agents.length+' informed';
- $('relays').innerHTML=relays.slice(0,3).map(r=>{
+ const markup=relays.slice(0,3).map((r,index)=>{
   const changed=r.after!==r.without;
   const decision=!r.after?'Awaiting decision':changed?r.without+' → '+r.after:'Same choice · '+r.after;
-  return '<button data-recipient="'+r.to+'"><small>'+r.time+' · '+r.tie+' · '+(r.high?'Flood warning':'Ford clear')+'</small><strong>'+agents[r.from].name+' → '+agents[r.to].name+'</strong><span>'+decision+'</span></button>';
+  return '<button data-report="'+index+'" data-recipient="'+r.to+'"><small>'+r.time+' · '+r.tie+' · '+(r.high?'Flood warning':'Ford clear')+'</small><strong>'+agents[r.from].name+' → '+agents[r.to].name+'</strong><span>'+decision+'</span></button>';
  }).join('')||'Awaiting the first report.';
+ if(markup!==lastRelayMarkup){$('relays').innerHTML=markup;lastRelayMarkup=markup;}
 }
 $('relays').onclick=e=>{
  const button=e.target.closest('[data-recipient]');if(!button)return;
- selectSettler(Number(button.dataset.recipient));$('mapCard').scrollIntoView({block:'center'});
+ selectSettler(Number(button.dataset.recipient),[],relays[Number(button.dataset.report)]);$('mapCard').scrollIntoView({block:'center'});
 };
 $('selaReplay').onclick=()=>{if(pinnedFirewood)inspectTrade(pinnedFirewood);};
 function renderMarket(){
@@ -177,7 +179,7 @@ function refresh(){
  renderRelays();
  updateExtra();
  $('events').innerHTML=record.slice(0,5).map(e=>'<div class="record"><time>'+e.time+'</time><span class="kind '+(e.kind==='POE'?'poe':e.kind==='MOIRAI'?'mind':'')+'">'+e.kind+'</span><span>'+e.message+'</span></div>').join('');
- stock.forEach((val,i)=>$('v'+i).textContent=val);showAgent();updateProfile();paintPlots();
+ stock.forEach((val,i)=>$('v'+i).textContent=val);showAgent();if(typeof updateProfile==="function")updateProfile();paintPlots();
 }
 function controls(){
  document.body.classList.toggle('paused',!running);$('pause').setAttribute('aria-label',running?'Pause simulation':'Resume simulation');$('status').textContent=running?'Simulation live':'Paused';
@@ -209,13 +211,22 @@ mapCanvas.addEventListener('pointerup',e=>{
 let elapsed=0,prev=performance.now(),lastDraw=-1;
 function frame(now){
  const dt=clamp((now-prev)/1000,0,.12);prev=now;
- if(running&&!identityDraft&&!document.hidden){elapsed+=dt*speed;phase+=dt*speed/1.15;while(phase>=1){phase-=1;tick();refresh();}}
+ if(running&&!$('colonistDialog').classList.contains('editingIdentity')&&!document.hidden){elapsed+=dt*speed;phase+=dt*speed/1.15;while(phase>=1){phase-=1;tick();refresh();}}
  if(running&&now-lastDraw>33&&!document.hidden){drawMap(elapsed,phase);drawTree(elapsed);lastDraw=now;}
  requestAnimationFrame(frame);
 }
 try{restoreEverhome()}catch(error){console.warn("Unable to restore Everhome",error)}
-buildPanels();refresh();controls();renderNearby();
-new ResizeObserver(()=>{paintPlots();drawMap(elapsed,phase);drawTree(elapsed);}).observe(document.querySelector('.board'));
+if(typeof updateProfile!=='function'){
+ for(const id of ['openProfile','mapProfile','openRoster']){
+  $(id).disabled=true;
+  $(id).title='Colonist profiles unavailable. Reload to retry.';
+ }
+ $('openProfile').textContent=$('mapProfile').textContent='Profiles unavailable';
+}
+buildPanels();refresh();renderNearby();drawMap(elapsed,phase);drawTree(elapsed);controls();
+const chartObserver=new ResizeObserver(()=>{paintPlots();drawMap(elapsed,phase);drawTree(elapsed);});
+chartObserver.observe(document.querySelector('.board'));
+chartObserver.observe(mapCanvas);
 requestAnimationFrame(frame);
 
 const colonyNameKey='colonai.hud.colonyName';

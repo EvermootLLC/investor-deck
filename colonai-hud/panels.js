@@ -11,6 +11,7 @@ function buildPanels(){
   renderCensus();
  };
  $('motions').innerHTML=motions.map((m,j)=>'<div class="motion"><button class="motionButton" data-motion="'+j+'" aria-expanded="false" aria-controls="detail'+j+'"><span class="motionTitle"><strong>'+m.name+'</strong><small>'+m.issue+'</small></span><canvas id="trend'+j+'" aria-label="Division over the last hour"></canvas><span class="vote" id="vote'+j+'"></span></button><div hidden class="detail" id="detail'+j+'"></div></div>').join('');
+ if(activeMotion>=0)buildInspector(activeMotion);
  $('decisions').innerHTML=followed.map((i,l)=>'<button class="lane" data-lane="'+l+'"><span><strong></strong><time></time></span><small></small><i><em></em></i></button>').join('');
  $('motions').addEventListener('click',e=>{const btn=e.target.closest('[data-motion]');if(!btn)return;const j=Number(btn.dataset.motion);selectMotion(j);});
  $('decisions').addEventListener('click',e=>{const button=e.target.closest('[data-lane]');if(!button)return;selectSettler(followed[Number(button.dataset.lane)]);});
@@ -53,6 +54,7 @@ function buildInspector(j){
   supportGroup=supportGroup===b.dataset.group?'':b.dataset.group;renderInspector(j);
  };
  detail.querySelector('.allGroups').onclick=()=>{supportGroup='';renderInspector(j);};
+ detail.querySelector('.switchVote').value=String(switchedVote);
  detail.querySelector('.switchVote').onchange=e=>{
   switchedVote=Number(e.target.value);renderInspector(j);renderProjection();drawTree(elapsed);
  };

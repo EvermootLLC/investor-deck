@@ -55,7 +55,9 @@ function selectedDecision(){
  const row=goals.indexOf(a.goal);
  return {goals,row,summary:workEffect(a.goal)[2]};
 }
-function selectSettler(i,near=[]){
+let selectedReport=null;
+function selectSettler(i,near=[],report=null){
+ selectedReport=report;
  selected=i;mapFocus=true;activeMotion=-1;switchedVote=-1;nearbySettlers=near;
  renderNearby();showAgent();renderCouncil();renderLanes();renderProjection();paintPlots();
  drawMap(elapsed,phase);drawTree(elapsed);
@@ -75,6 +77,16 @@ function renderMapCard(){
  $('mapName').textContent=a.name+' · '+a.role.name;
  for(const key of ['race','culture','faith'])$('map-'+key).textContent=a[key];
  $('map-wealth').textContent=a.wealth+' coins';
+ const r=selectedReport,detail=$('reportDetail');
+ detail.hidden=!r;
+ if(r){
+  const choice=!r.after?'Awaiting decision':r.without===r.after?'Unchanged · '+r.after:r.without+' → '+r.after;
+  detail.textContent=[
+   r.time+' · '+agents[r.from].name+' → '+a.name+' · '+(r.high?'Flood warning':'Ford clear'),
+   'Without report → with report: '+choice,
+   r.outcome||(a.pendingReport===r?'In progress':'No completion recorded')
+  ].join('\n');
+ }
  $('mapDecision').textContent=a.goal;
  $('mapImpact').textContent=selectedDecision().summary;
 }
