@@ -45,3 +45,5 @@ header select{appearance:none;-webkit-appearance:none;color:#f0d9a2;background:#
 
 /* Light passes above the chart; pointer events remain with the semantic map. */
 .galaxyStage #stellarDisk{z-index:0}.galaxyStage #map{z-index:1}.galaxyStage #signalField{z-index:2;mix-blend-mode:screen;pointer-events:none}.galaxyStage .laneGlow{opacity:.45}.galaxyStage .node text{stroke:#050a12;stroke-width:3.5px}
+#systemPicker{max-width:44%;font-size:13px;min-height:34px}
+@media(max-width:420px){.chart .cap:after{display:none}}

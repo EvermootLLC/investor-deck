@@ -6,10 +6,10 @@
  const harbor={mx:443,my:536,seat:'White Harbor'};
  const corridors=[[houses[0],harbor,12,'relief grain'],[houses[5],houses[8],18,'harvest grain'],[houses[2],houses[1],6,'salt fish'],[houses[4],houses[2],8,'iron ingots'],[houses[7],houses[6],10,'red wine']];
  let inspecting=false;
- let lens=0,key='',paths=[],time=0,previous=performance.now(),lastFrame=-100;
+ let lens=data[state.lens]?state.lens:0,key='',paths=[],time=0,previous=performance.now(),lastFrame=-100;
  const layer=$('roadActivity'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const textNode=(s,x,y)=>{const el=svg('text',{x,y,class:'trafficText'});el.textContent=s;return el};
- data.forEach(([title],i)=>{const b=document.createElement('button');b.textContent=title;b.onclick=()=>{lens=i;inspecting=false;refresh()};$('lens').append(b)});
+ data.forEach(([title],i)=>{const b=document.createElement('button');b.textContent=title;b.onclick=()=>{state.lens=lens=i;inspecting=false;refresh();save()};$('lens').append(b)});
  function refresh(){
   const day=state.day,realm=houses[state.selected],color=data[lens][1];
   lastFrame=-100;key=[day,lens,state.selected].join('/');$('wagonContact').replaceChildren();layer.replaceChildren();paths=[];

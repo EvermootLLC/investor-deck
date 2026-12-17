@@ -74,15 +74,22 @@ function dispatch(i){
  log(i,'Dispatch '+qty+' '+goods[k]+' to '+systems[r.b].name,'Of the available outbound spans, this destination has the lowest stores ('+state.stock[r.b]+' crates). The shipment leaves '+state.stock[i]+' in reserve.');
 }
 let pendingWatch=null;
+function setPendingWatch(world){
+ pendingWatch=world;
+ for(const id of ['step','caseStep','mindStep'])$(id).disabled=!!world;
+ $('step').textContent=world?'Deciding…':'Advance';
+ $('mindStep').textContent=world?'Deciding…':'Advance one watch';
+ $('clock').setAttribute('aria-busy',String(!!world));
+}
 async function advance(){
  const world=state;
  if(pendingWatch===world)return;
  const task=charterTask(state.watch+1);
  let decision;
  if(task){
-  pendingWatch=world;
+  setPendingWatch(world);
   try{decision=await inferChoice(task.brief,task.actions,task.local)}
-  finally{if(pendingWatch===world)pendingWatch=null}
+  finally{if(pendingWatch===world)setPendingWatch(null)}
   if(world!==state)return;
  }
 
@@ -150,6 +157,9 @@ function arrangeInspector(){
  document.body.dataset.inspector=ship?'ship':'system';
 }
 desktopLayout.addEventListener('change',arrangeInspector);
+$('systemPicker').replaceChildren(new Option('12 systems',''),...systems.map((s,i)=>new Option(s.name,i)));
+$('systemPicker').options[0].disabled=true;
+$('systemPicker').onchange=e=>selectSystem(Number(e.target.value));
 function selectSystem(i){
  state.inspector='system';state.selected=i;save();render();
 }
@@ -178,6 +188,9 @@ function drawShips(){
    $('ships').append(marker);mapMarkers.set(f.id,marker);
   }
   const path=spans[f.route],pt=path.getPointAtLength(flightProgress(f)*path.getTotalLength());
+  // Keep the extra ship hit area clear of nearby ports and their labels.
+  const nearPort=systems.some(({point:[x,y]})=>Math.hypot(pt.x-x,pt.y-y)<36);
+  marker.firstElementChild.setAttribute('r',nearPort?8:16);
   marker.setAttribute('transform','translate('+pt.x+' '+pt.y+')');
   marker.setAttribute('aria-pressed',String(f.route===state.mapHull));
  }
@@ -375,6 +388,7 @@ function render(){
  arrangeInspector();
  const i=state.selected,s=systems[i];
  $('clock').textContent='WATCH '+String(state.watch).padStart(3,'0');$('pause').textContent=state.paused?'Resume':'Pause';
+ $('systemPicker').value=state.inspector==='system'?String(i):'';
  $('system').textContent=s.name;$('systemID').textContent=s.id.toUpperCase();
  $('port').textContent=s.port||'Orbital freight interchange';
  $('stocks').textContent=state.stock[i]+' crates on hand · '+reserve(i)+' preferred reserve';
@@ -394,7 +408,7 @@ function render(){
   const f=state.flights.find(f=>f.route===k),row=document.createElement('div'),dest=document.createElement('span'),rail=document.createElement('span'),bar=document.createElement('i'),eta=document.createElement('span');
   const next=r.a===i?r.b:r.a,peer=document.createElement('button');
   peer.className='netPeer'+(f?' activeLane':'');peer.textContent=systems[next].name;
-  peer.setAttribute('aria-label','Inspect connected system '+systems[next].name);peer.onclick=()=>{state.selected=next;save();render()};
+  peer.setAttribute('aria-label','Inspect connected system '+systems[next].name);peer.onclick=()=>{selectSystem(next);$('system').scrollIntoView({block:'nearest'})};
   peers.append(peer);
   row.className='track';dest.textContent=r.a===i?'To '+systems[r.b].name:'From '+systems[r.a].name;
   rail.className='rail';bar.style.width=(f?100*flightProgress(f):0)+'%';rail.append(bar);eta.className='trackETA';
@@ -437,7 +451,7 @@ $('openSystem').onclick=()=>$('system').scrollIntoView({block:'start'});
 $('closeRegistry').onclick=()=>$('registry').close();
 $('step').onclick=advance;
 $('pause').onclick=()=>{state.paused=!state.paused;watchBegan=performance.now()-subWatch*frameLength;save();render()};
-$('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems, cargo and decision history.')){traitDraft=null;state=initial();seedActivity()}};
+$('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems, cargo and decision history.')){setPendingWatch(null);traitDraft=null;state=initial();seedActivity()}};
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 if(state.watch===0)seedActivity();else{if(!state.charter){const old=state.flights.find(f=>f.route===charter);if(old)recordCharter(old);else dispatch(7);save();}if(!state.telemetry?.length)sampleWatch();render();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchBegan=performance.now()-subWatch*frameLength});

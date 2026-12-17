@@ -168,7 +168,7 @@ function dispatch(a,b,t){
 }
 function advance(){
  window.settleGrainRun?.(state.day);
- fraction=0;lastTime=performance.now();state.day++;
+ fraction=0;lastTime=performance.now();state.day++;$('message').textContent='';
  if(state.day%3===0)hearPetition((Math.floor(state.day/3)+2)%houses.length);
  if(state.day%5===0) convene((Math.floor(state.day/5)-1)%houses.length);
  for(const m of [...state.missions]){
@@ -195,10 +195,10 @@ function advance(){
 function options(el,entries){el.replaceChildren(...entries.map(([id,label])=>new Option(label,id)))}
 options($('pick'),houses.map((h,i)=>[i,h.realm]));
 options($('kind'),terms.map((t,i)=>[i,t.name]));
-function selectHouse(i){
+function selectHouse(i,restoring=false){
  state.selected=i;$('pick').value=i;
  options($('partner'),houses.flatMap((h,j)=>i===j?[]:[[j,name(j)]]));
- $('message').textContent='';save();render();
+ $('message').textContent='';render();if(!restoring){rememberInspection();save()}
 }
 function svg(tag,attrs){
  const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -258,7 +258,7 @@ $('pick').onchange=e=>selectHouse(Number(e.target.value));
 $('partner').onchange=$('kind').onchange=()=>{$('message').textContent='';render()};
 $('restart').onclick=()=>{
  if(!window.confirm('Restart Westeros on Day 1? This clears its agreements, votes, and history.'))return;
- state=initial();
+ restarting=true;state=initial();
  save();
  location.reload();
 };
@@ -276,7 +276,7 @@ const devices=[
  '<path d="m5 15 10 8 3-13 8 12 8-12 2 13 9-8-6 20H11zm7 23h26v4H12z"/>'
 ];
 const tabNames=['Court','Dynasties','Vassals','Factions','Culture','Faith'];
-let currentTab='Court';
+let currentTab='Court',realmKey='';
 const tabs=$('tabs');
 tabNames.forEach(t=>{const button=document.createElement('button');button.textContent=t;button.onclick=()=>{currentTab=t;renderRealm()};tabs.append(button)});
 state.councils??={};
@@ -309,7 +309,13 @@ function renderRealm(){
  $('house').innerHTML=banner(i)+'<span>'+name(i)+'</span>';
  document.querySelectorAll('[data-region]').forEach(p=>p.classList.toggle('chosen',Number(p.dataset.region)===i));
  [...tabs.children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===currentTab));
- const body=$('realmData');body.replaceChildren();
+ $('decree').disabled=!!mandate(i);
+ $('decreeState').textContent=mandate(i)?'Council backing +8 through day '+(state.councils[i].until-1):'Grant four days of backing for ratification.';
+ // The register is static. Keep expanded entries, focus and scroll through daily updates.
+ const nextKey=i+'/'+currentTab;
+ if(realmKey===nextKey)return;
+ realmKey=nextKey;
+ const body=$('realmData');body.replaceChildren();body.scrollTop=0;
  const rows=currentTab==='Court'?h.people.map(([n,d,t])=>[n,d,...t]):
  currentTab==='Dynasties'?h.dynasties:
  currentTab==='Vassals'?(h.subjects.length?h.subjects.map(n=>[n,'Traditional vassal of '+name(i)+'.']):[['Jurisdiction',i===8?'Royal institutions and offices govern the court.':h.vassals]]):
@@ -319,7 +325,7 @@ function renderRealm(){
   const d=document.createElement('details'),label=document.createElement('summary');label.textContent=title;d.append(label);
   fields.filter(Boolean).forEach(v=>{const p=document.createElement('p');p.textContent=v;d.append(p)});body.append(d);
  }
- $('decree').disabled=!!mandate(i);$('decreeState').textContent=mandate(i)?'Council backing +8 through day '+(state.councils[i].until-1):'Grant four days of backing for ratification.';
+
 }
 document.querySelectorAll('[data-region]').forEach(el=>el.onclick=()=>selectHouse(Number(el.dataset.region)));
 
@@ -440,20 +446,34 @@ function drawPolitics(a,b,t){
  $('trendLabel').textContent='Ratification · observed days '+start+'–'+state.day;
 }
 
+let restarting=false;
+function rememberInspection(){
+ state.inspection={
+  partner:$('partner').value,kind:$('kind').value,tab:currentTab,other:viewOther,person:inspected,
+  expanded:Array.from($('realmData').querySelectorAll('details'),d=>d.open),
+  dossier:$('dossier').closest('details')?.open,zoom:$('mapFrame').classList.contains('enlarged')
+ };
+}
+window.addEventListener('pagehide',()=>{if(!restarting){rememberInspection();save()}});
 $('worldSelect').onchange=()=>{
  const dest=$('worldSelect').value;if(!['everhome','star-wars'].includes(dest))return;
- state.inspection={partner:$('partner').value,kind:$('kind').value,tab:currentTab,other:viewOther,person:inspected};
+ rememberInspection();
  try{localStorage.setItem(key,JSON.stringify(state))}catch{ $('worldSelect').value='westeros';alert('Unable to save Westeros in this browser. Your session is still open.');return; }
  location.assign(dest==='everhome'?'../':'../star-wars/');
 };
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-selectHouse(state.selected);
-if(state.inspection){
- const view=state.inspection;
+const view=state.inspection;
+selectHouse(state.selected,true);
+if(view){
  if([...$('partner').options].some(o=>o.value===view.partner))$('partner').value=view.partner;
  if(terms[view.kind])$('kind').value=view.kind;
  if(tabNames.includes(view.tab))currentTab=view.tab;
  viewOther=Boolean(view.other);inspected=view.person;render();
+ $('realmData').querySelectorAll('details').forEach((d,i)=>d.open=!!view.expanded?.[i]);
+ const dossier=$('dossier').closest('details');
+ if(dossier&&view.dossier)dossier.open=true;
+ if(view.zoom)$('zoomMap').click();
+
 }
 document.addEventListener('visibilitychange',()=>{lastTime=performance.now()});
 function animateAtlas(now){
@@ -464,4 +484,4 @@ function animateAtlas(now){
  if(fraction>=1)advance();else if(!matchMedia('(prefers-reduced-motion: reduce)').matches)moveEnvoys();
 }
 requestAnimationFrame(animateAtlas);
-</script><script src="ravenry.js?v=atlas3"></script><script src="crown-desk.js?v=shore2"></script><script src="cartography.js?v=1"></script><script src="journeys.js?v=atlas3"></script></html>
+</script><script src="ravenry.js?v=worlds2"></script><script src="crown-desk.js?v=shore2"></script><script src="cartography.js?v=1"></script><script src="journeys.js?v=worlds2"></script></html>
