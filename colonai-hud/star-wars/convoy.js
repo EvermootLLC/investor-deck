@@ -30,6 +30,14 @@ function convoyView(){
   $('verdict').textContent=job.arrived?'Last Lantern docked W'+job.arrived+' · '+labels[actual]+' ('+job.odds[actual]+'%). '+(job.odds[actual]===Math.max(...job.odds)?'Matched':'Differed from')+' POE’s leading forecast.':'Last Lantern · revised ETA W'+(state.flights.find(f=>f.id===c.id)?.due??job.eta)+' · awaiting berth.';
   $('caseStep').textContent=job.arrived&&job.delivered?'Follow current charter':'Advance one watch';
  }
+ const sources=$('decisionSources');
+ const decisions=[['Kes',c?.decision?.kes],['Eris',c?.decision?.eris]];
+ const lines=decisions.filter(([,entry])=>entry).map(([name,entry])=>{
+  const source=entry.source==='Local policy'?'Local policy':entry.source?'Model':'Source unavailable';
+  return name+' · '+source+(entry.issue?' ('+entry.issue+')':'');
+ });
+ sources.textContent=lines.join(' / ');
+ sources.hidden=!lines.length;
  $('shipmentWhatIf').hidden=!c;
  if(!c){$('charterStatus').textContent='Awaiting dispatch';$('reasons').textContent='Sullust is holding its port reserve.';return}
  $('charterStatus').textContent=c.status+' · departed W'+c.depart;
