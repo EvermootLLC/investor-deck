@@ -46,7 +46,7 @@ body{background:radial-gradient(ellipse at 18% 0,#27312d 0,transparent 42rem),#0
  <button id="loadModel">Use Qwen · 491 MB</button>
  <button id="chooseModel">Open GGUF</button><input hidden id="modelFile" type="file" accept=".gguf">
  <button hidden id="stopModel">Use local policy</button>
- <output id="modelResult"></output><small>Runs on this device. Download Qwen once or choose a trusted local Qwen 2.5 Instruct file. The model chooses a treaty priority. Each voter decides independently. Forecasts use baseline support. Ballots show adjusted support.</small>
+ <output id="modelResult"></output><small>Runs on this device. Download Qwen once or choose a trusted local Qwen 2.5 Instruct file. With the model on, each voter casts a separate vote. Forecasts show baseline support. Local policy handles unavailable decisions.</small>
 </div><div class="row"><div><span class="kicker">Political atlas</span><h1>Westeros</h1></div><div class="controls"><span id="clock" class="minor"></span><button id="pause"></button><button type="button" id="restart">Restart</button><button id="step">Advance day</button></div></div>
 <div class="layout"><section class="card"><div class="cap"><h2>Atlas of the Narrow Sea</h2><button id="zoomMap" aria-label="Toggle detailed map scale">Zoom map</button></div><div id="crownDesk"></div><div class="treatyPair"><div id="mapOrigin" class="mapStandard"></div><div id="mapTarget" class="mapStandard"></div></div><div class="mapMount"><div id="mapFrame"><svg id="atlas" viewBox="-75 75 1340 1540" aria-label="Westeros, the Narrow Sea and western Essos"><defs><pattern id="waves" width="45" height="30" patternUnits="userSpaceOnUse"><path d="M2 18q6-3 12 0t12 0" fill="none" stroke="#598184" opacity=".24"/></pattern></defs><defs>
 <radialGradient id="seaInk"><stop stop-color="#567779"/><stop offset=".55" stop-color="#344f53"/><stop offset="1" stop-color="#223b43"/></radialGradient>
@@ -150,40 +150,34 @@ async function resolveTurn(action){
  $('pause').disabled=$('worldSelect').disabled=true;
  try{await action()}finally{layout.inert=false;$('pause').disabled=$('worldSelect').disabled=false;resolving=false;lastTime=performance.now()}
 }
-// The model picks a treaty priority. Each voter gives the matching signed
-// factors extra weight, capped at ten points, then rolls independently.
-function voteChance(v,priority){
- if(!priority)return v.chance;
- const points=v.factors.reduce((sum,[label,n])=>{
-  const group=/^Bilateral standing$|^Prior negotiations$|^Loyalty to |^Rivalry with /.test(label)?'relations':
-   /^(Agreement burden|Council backing|Envoys awaiting audience)$/.test(label)?'commitments':'values';
-  return group===priority?sum+n:sum;
- },0);
- const shift=Math.max(-10,Math.min(10,Math.round(points/2)));
- return Math.max(4,Math.min(96,v.chance+shift));
-}
-function castVotes(voters,priority,draw=Math.random){
- return voters.map(v=>{
-  const chance=voteChance(v,priority);
-  return {person:v.person,chance,approve:draw()*100<chance};
- });
+async function individualVote(v,other,t){
+ const policy=issue=>({person:v.person,approve:Math.random()*100<v.chance,source:'Local policy',issue});
+ if(!localInference.ready)return policy();
+ const points=Object.fromEntries(v.factors.filter(([,n])=>n).map(([label,n],i)=>
+  ['f'+i,label+' '+(n>0?'favors':'opposes')+' by '+Math.abs(n)]));
+ if(!Object.keys(points).length)points.f0=v.value;
+ const lean=v.chance>50?'favorable':v.chance<50?'unfavorable':'neutral';
+ const brief={actor:v.person,treaty:terms[t].name+' with '+name(other),value:v.value,points,
+  assessment:lean+', support '+v.chance+'%'};
+ const result=await localInference.decide(brief,['approve','reject'],{},
+  'You are a council voter. Decide whether to approve or reject this treaty. Examples: unfavorable, support 15% => {"action":"reject","factor":"f0"}. Favorable, support 76% => {"action":"approve","factor":"f1"}.',points);
+ if(result.action!=='approve'&&result.action!=='reject')return policy(result.issue||'Invalid vote');
+ return {person:v.person,approve:result.action==='approve',source:result.source,reason:result.reason};
 }
 async function ballot(realm,other,t){
- const voters=positions(realm,other,t),yes=[],no=[];
- let priority=null,source='Local policy';
- if(localInference.ready){
-  const evidence={standing:'Standing '+standing(realm,other)+'/100',backing:'Council backing +'+mandate(realm),
-   values:voters.map(v=>v.value).join(', ')};
-  const brief={actor:name(realm),partner:name(other),proposal:terms[t].name,terms:terms[t].text,...evidence,
-   voters:voters.map(v=>({person:v.person,value:v.value,support:v.chance,factors:v.factors.filter(([,n])=>n!==0)}))};
-  const result=await localInference.decide(brief,['values','relations','commitments'],{action:null},
-   'Choose what this court should emphasize for this treaty. Values emphasize individual motives and temperament. Relations emphasize ties and past dealings. Commitments emphasize cost, workload and council backing. Signed points favor or oppose the treaty.',evidence);
-  priority=result.action;source=result.source;
+ const voters=positions(realm,other,t),yes=[],no=[],votes=[];
+ const title=name(realm)+' → '+name(other)+' · '+terms[t].name;
+ // The browser has one inference engine. Never include another voter's choice in a prompt.
+ for(const v of voters){
+  if(localInference.ready)$('modelResult').textContent=title+' · Vote '+(votes.length+1)+' of '+voters.length;
+  const vote=await individualVote(v,other,t);
+  votes.push(vote);
+  (vote.approve?yes:no).push(v.person);
  }
- const votes=castVotes(voters,priority);
- for(const v of votes)(v.approve?yes:no).push(v.person);
- if(priority)source+=' · '+priority+' weighted';
- state.lastBallot=source+' · '+name(realm)+' → '+name(other)+' · '+terms[t].name+' · '+votes.map(v=>v.person+' '+(v.approve?'yes':'no')+' ('+v.chance+'% support)').join(', ');
+ const sources=[...new Set(votes.map(v=>v.source))];
+ const source=sources.join(' / ');
+ state.lastBallot=title+' · '+yes.length+' for, '+no.length+' against · '+votes.map(v=>
+  v.person+' · '+(v.reason?.replace(' · ',' · considered ')||(v.approve?'approve':'reject'))+' ('+v.source+')').join(' • ');
  $('modelResult').textContent=state.lastBallot;
  const passed=yes.length>no.length;
  const watch=state.lysaWatch;
@@ -195,7 +189,7 @@ async function ballot(realm,other,t){
   const k=v.person+'|'+other;
   state.ballotMemory[k]=Math.max(-9,Math.min(9,(state.ballotMemory[k]||0)+(passed?2:-2)));
  }
- record(source+' · '+name(realm)+' votes on '+terms[t].name.toLowerCase()+' with '+name(other)+'. For: '+(yes.join(', ')||'none')+'. Against: '+(no.join(', ')||'none')+'.',[realm,other]);
+ record(source+' · '+name(realm)+' votes on '+terms[t].name.toLowerCase()+' with '+name(other)+'. For: '+(yes.join(', ')||'none')+'. Against: '+(no.join(', ')||'none')+'.',[realm,other],votes);
  return passed;
 }
 
@@ -206,7 +200,7 @@ function standing(a,b){
  const linked=[['Stark','Tully'],['Arryn','Tully'],['Baratheon','Lannister']].some(([x,y])=>[houses[a].name,houses[b].name].sort().join() === [x,y].sort().join());
  return linked?65:44+(a+b)%11;
 }
-function record(text,realms=[]){state.events.unshift({day:state.day,text,realms});state.events.length=Math.min(state.events.length,20)}
+function record(text,realms=[],votes){state.events.unshift({day:state.day,text,realms,votes});state.events.length=Math.min(state.events.length,20)}
 function active(a,b){return state.missions.some(m=>pair(a,b)===pair(m.a,m.b))}
 async function dispatch(a,b,t){
  const proposal=[a,b,t].join("/");

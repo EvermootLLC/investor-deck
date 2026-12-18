@@ -13,7 +13,7 @@ To verify, load the model, then restart in a fresh test session and pause. Advan
 The three worlds load `colonai-hud/local-inference.js`. The Qwen preference retains its original Bespin key for existing visitors. It applies across the three worlds on this origin. A manually opened file must be selected again after navigation.
 
 * Everhome uses the selected settler’s work choices after a completed shift or on **Choose now**. Other settlers, emergencies, economics and council projections keep their simulation rules.
-* Westeros asks the model to emphasize values, relations or commitments at dispatch and ratification. Each voter adds half the signed points in that group to baseline support, capped at ±10 points and bounded to 4–96%. Independent rolls decide the votes. Ties withhold consent. Forecasts show baseline support. A model failure leaves those odds unchanged.
+* Westeros runs one local inference per voter in sequence. Each voter sees the treaty type, partner, their own value, active factors and baseline support. The returned approval or rejection counts directly. The latest ballot shows the source and selected evidence for each voter. If a vote is unavailable, only that vote uses a baseline probability draw. Ties withhold consent.
 * Star Wars keeps the Kes and Eris charter choices. The opening watch initializes even when the model is still loading.
 
 With Playwright and Edge installed, run `node local-inference.test.cjs https://evermootllc.github.io/investor-deck/colonai-hud/` from colonai-hud. This uses an isolated browser, downloads Qwen, then blocks external HTTPS requests while exercising the three worlds and returning to Everhome.

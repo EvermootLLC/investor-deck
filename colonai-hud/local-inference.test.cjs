@@ -29,22 +29,44 @@ try{
  await click('speed');await click('speed');await click('pause');
  await p.waitForFunction(()=>localInference.busy,null,{timeout:45000});await click('pause');await ready();console.log('auto',await txt('modelResult'));assert.match(await txt('modelResult'),/Local LLM/);
  await pick('worldSelect','westeros');await p.waitForURL('**/westeros/');await click('pause');await ready();
- // Replay fixed draws without changing the live simulation or its random source.
- const checks=await p.evaluate(()=>{
-  const bench=positions(2,3,2);
-  const vote=(list,priority,roll)=>castVotes(list,priority,()=>roll).map(v=>v.approve);
-  const rolls=[.01,.99,.01];
-  return [
-   vote(bench,'values',.5),vote(positions(0,2,0),'relations',.5),
-   castVotes(bench,null,()=>rolls.shift()).map(v=>v.approve),
-   vote(bench,null,.34),vote(bench,'commitments',.34),
-   castVotes(bench,null,()=>0).map(v=>v.chance)
-  ];
+ // Observe each real model response and compare it to the saved roll call.
+ await p.evaluate(()=>{
+  const decide=localInference.decide;
+  // The visible event history rolls over after 20 entries.
+  window.calls=[];
+  window.rollCalls=[];
+  const append=record;
+  record=(text,realms,votes)=>{
+   append(text,realms,votes);
+   if(votes)rollCalls.push(votes);
+  };
+  localInference.decide=async(...args)=>{
+   const result=await decide(...args);
+   calls.push({person:args[0].actor,action:result.action,source:result.source});
+   return result;
+  };
  });
- assert.deepEqual(checks,[[false,false,false],[true,true,true],[true,false,true],[false,true,false],[false,false,false],[34,36,6]]);
- await pick('pick','0');await pick('partner','2');await pick('kind','0');await click('decree');await click('send');await ready();console.log(await txt('modelResult'),await txt('message'));assert.match(await txt('modelResult'),/Local LLM/);
- for(let i=0;i<5;i++){await click('step');await p.waitForFunction(()=>!resolving,null,{timeout:150000});console.log(await txt('clock'),await txt('modelResult'))}
- const votes=await p.evaluate(()=>state.events.filter(e=>e.text.includes('votes on')).map(e=>e.text));console.log(votes.length,"court ballots");assert(votes.length>=2&&votes.every(v=>v.includes('Local LLM')&&v.includes('weighted')));
+ async function finished(){
+  await p.waitForFunction(()=>!resolving,null,{timeout:420000});
+  console.log(await txt('clock'),await txt('modelResult'));
+ }
+ await pick('pick','3');await pick('partner','0');await pick('kind','2');await click('send');await finished();
+ await pick('pick','0');await pick('partner','2');await pick('kind','0');await click('decree');await click('send');await finished();
+ for(let i=0;i<5;i++){await click('step');await finished()}
+ const {calls,ballots}=await p.evaluate(()=>({calls,ballots:rollCalls}));
+ console.log(ballots.length,'court ballots,',calls.length,'model calls');
+ assert(ballots.length>=2);
+ for(const votes of ballots){
+  assert(votes.length>=2&&new Set(votes.map(v=>v.person)).size===votes.length);
+  assert(votes.every(v=>v.source.startsWith('Local LLM')&&v.reason));
+ }
+ assert.deepEqual(ballots.flat().map(v=>({person:v.person,action:v.approve?'approve':'reject',source:v.source})),calls);
+ assert.deepEqual([...new Set(calls.map(c=>c.action))].sort(),['approve','reject']);
+ const saved=await p.evaluate(()=>state.events.filter(e=>e.votes).reverse().map(e=>e.votes));
+ assert(saved.length>0);
+ assert.deepEqual(saved,ballots.slice(-saved.length));
+ await p.reload();await ready();
+ assert.deepEqual(await p.evaluate(()=>state.events.filter(e=>e.votes).reverse().map(e=>e.votes)),saved);
  await pick('worldSelect','star-wars');await p.waitForURL('**/star-wars/');await click('pause');await ready();
  for(let i=0;i<2;i++){await click('step');await ready();console.log(await txt('decisionSources'))}
  assert.match(await txt('decisionSources'),/Kes · Local LLM \/ Eris · Local LLM/);
