@@ -17,11 +17,9 @@
  function showBallots(){
   $('rollCall').hidden=$('releaseCouncil').hidden=!councilSession;
   $('councilVotes').replaceChildren();
-  if(!councilSession){status('Council · Live policy votes');return}
+  if(!councilSession){status('');return}
   const {rows,time}=councilSession;
-  const sources=rows.flatMap(row=>row.sources);
-  const count=sources.filter(source=>source.startsWith('Local LLM')).length;
-  status('Council at '+time+' · '+count+' local LLM votes · '+(sources.length-count)+' local policy');
+  status('Council at '+time+' · '+rows.length+' settlers');
   for(const row of rows){
    const entry=document.createElement('details');
    const heading=document.createElement('summary');
@@ -29,7 +27,7 @@
    entry.append(heading);
    row.choices.forEach((choice,j)=>{
     const line=document.createElement('div');
-    line.textContent=motions[j].issue+' · '+choice+' · '+row.sources[j];
+    line.textContent=motions[j].issue+' · '+choice;
     entry.append(line);
    });
    $('councilVotes').append(entry);

@@ -33,8 +33,7 @@ function convoyView(){
  const sources=$('decisionSources');
  const decisions=[['Kes',c?.decision?.kes],['Eris',c?.decision?.eris]];
  const lines=decisions.filter(([,entry])=>entry).map(([name,entry])=>{
-  const source=entry.source?.startsWith('Local LLM')?'Local LLM':entry.source==='Local policy'?'Local policy':entry.source?'Previous model':'Source unavailable';
-  return name+' · '+source+(entry.issue?' ('+entry.issue+')':'');
+  return name+' · '+entry.action;
  });
  sources.textContent=lines.join(' / ');
  sources.hidden=!lines.length;
@@ -86,13 +85,13 @@ function inspectShip(){
  $('registryBody').innerHTML='<img class="registryPlate" alt="" src="textures/hull-'+k+'.webp"><dl>'+rows.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>';
  const label=document.createElement('dt'),detail=document.createElement('dd');
  label.textContent='Captain order';
- detail.textContent='W'+order.watch+' · '+order.action+' · '+order.source+'. '+order.reason;
+ detail.textContent='W'+order.watch+' · '+order.action+'. '+order.reason;
  $('registryBody').querySelector('dl').append(label,detail);
  if((k===charter||local)&&state.charter){
   const d=state.charter.decision,dl=$('registryBody').querySelector('dl');
   for(const [label,entry] of [['Kes',d?.kes],['Eris',d?.eris]]){
-   const term=document.createElement('dt'),note=document.createElement('dd');term.textContent=label+' · decision source';
-   note.textContent=entry?'W'+entry.watch+' · '+entry.action+' · '+entry.source+(entry.issue?' ('+entry.issue+')':'')+'. '+entry.reason:d?.kes?'Message in transit':d||j?'Local policy · earlier shipment record':'Awaiting approach';
+   const term=document.createElement('dt'),note=document.createElement('dd');term.textContent=label+' · decision';
+   note.textContent=entry?'W'+entry.watch+' · '+entry.action+'. '+entry.reason:d?.kes?'Message in transit':d||j?'Earlier shipment record':'Awaiting approach';
    dl.append(term,note);
   }
   if(d?.confirmation){const reply=document.createElement('p');reply.textContent=d.confirmation;$('registryBody').append(reply)}

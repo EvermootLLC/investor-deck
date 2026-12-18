@@ -178,7 +178,7 @@ function refresh(){
  $('water').textContent=water.toFixed(2)+' m';$('waBar').style.width=(water/2*100)+'%';$('weather').textContent=risk?'Ford watch · high water':'Ford passable';
  renderRelays();
  updateExtra();renderWorkRoster();
- $('events').innerHTML=record.slice(0,5).map(e=>'<div class="record"><time>'+e.time+'</time><span class="kind '+(e.kind==='POE'?'poe':e.kind==='MOIRAI'?'mind':'')+'">'+e.kind+'</span><span>'+e.message+'</span></div>').join('');
+ $('events').innerHTML=record.slice(0,5).map(e=>'<div class="record"><time>'+e.time+'</time><span class="kind '+(e.kind==='POE'?'poe':e.kind==='MOIRAI'?'mind':'')+'">'+e.kind+'</span><span>'+(e.message.includes('local policy')?'Work assignments updated':e.message.replace(/ · (?:Local LLM · (?:Qwen [0-9.B ]+|GGUF)|Local policy) · /gi,' · '))+'</span></div>').join('');
  stock.forEach((val,i)=>$('v'+i).textContent=val);showAgent();if(typeof updateProfile==="function")updateProfile();paintPlots();
 }
 function controls(){
@@ -214,7 +214,7 @@ function renderWorkRoster(){
  if(!$('workRoster').open)return;
  $('workRows').replaceChildren(...agents.map(a=>{
   const line=document.createElement('div');
-  line.textContent=a.name+' · '+a.role.name+' · '+a.goal+' · '+(a.workSource||'Local policy');
+  line.textContent=a.name+' · '+a.role.name+' · '+a.goal;
   return line;
  }));
 }
@@ -250,7 +250,6 @@ async function planWork(requests,automatic=false){
   if(jobs.some(({i,a,seq,role,goal})=>agents[i]!==a||a.seq!==seq||a.role!==role||a.goal!==goal)){
    output.textContent='Work changed during planning. Current assignments retained.';return;
   }
-  let modelCount=0;
   jobs.forEach(({i,a,tasks},k)=>{
    const result=results[k],task=tasks.get(result.action);
    if(automatic){
@@ -260,10 +259,9 @@ async function planWork(requests,automatic=false){
     setAssignment(i,...task);
    }else assign(i,task);
    a.workSource=result.source;
-   if(result.source.startsWith('Local LLM'))modelCount++;
   });
-  const summary=jobs.length===1?jobs[0].a.name+' · '+results[0].source+' · '+results[0].action:
-   'Assignments · '+modelCount+' Local LLM · '+(jobs.length-modelCount)+' local policy';
+  const summary=jobs.length===1?jobs[0].a.name+' · '+results[0].action:
+   'Assigned work to '+jobs.length+' settlers.';
   output.textContent=summary;addRecord('MYNDSET',summary);
   refresh();drawMap(elapsed,phase);
   if(!automatic)checkpointEverhome();

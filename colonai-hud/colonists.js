@@ -23,7 +23,7 @@ function updateProfile(){
  if(profileIndex===null||!register.open)return;
  const i=profileIndex,a=agents[i],forecast=selectedDecision();
  const nextClear=nextTask(i,false)[0],nextFlood=nextTask(i,true)[0];
- $('profileLive').innerHTML=field('Job',a.role.name)+field('Career choice',a.careerReason)+field('Long-term ambition',a.ambition.title)+field('Ambition background',a.ambitionReason)+field('Work milestones reached',a.ambition.milestones)+field('Current milestone',a.role.goals[a.ambition.task][0]+' · '+a.ambition.done+' / '+a.ambition.target+' completed')+field('Wealth',a.wealth+' coins')+field('Emotional state',Math.round(a.morale)+'/100 morale · '+(a.morale<50?'Strained':a.morale<72?'Steady':'High spirits'))+field('Current decision',a.goal)+field('Latest memory',a.memory)+field('POE',forecast.summary)+field('Decision policy · next assignment','Personal caution '+a.caution+'/100. With a clear-ford report: '+nextClear+'. With a flood warning: '+nextFlood+'.')+field('Council positions',motions.map((m,j)=>m.issue+': '+m.sides[ballots[j][i]]+(councilSession?' · '+(councilSession.rows[i].sources[j].startsWith('Local LLM')?'Local LLM':'Local policy'):'')).join('<br>'));
+ $('profileLive').innerHTML=field('Job',a.role.name)+field('Career choice',a.careerReason)+field('Long-term ambition',a.ambition.title)+field('Ambition background',a.ambitionReason)+field('Work milestones reached',a.ambition.milestones)+field('Current milestone',a.role.goals[a.ambition.task][0]+' · '+a.ambition.done+' / '+a.ambition.target+' completed')+field('Wealth',a.wealth+' coins')+field('Emotional state',Math.round(a.morale)+'/100 morale · '+(a.morale<50?'Strained':a.morale<72?'Steady':'High spirits'))+field('Current decision',a.goal)+field('Latest memory',a.memory)+field('POE',forecast.summary)+field('Next assignment','Personal caution '+a.caution+'/100. With a clear-ford report: '+nextClear+'. With a flood warning: '+nextFlood+'.')+field('Council positions',motions.map((m,j)=>m.issue+': '+m.sides[ballots[j][i]]).join('<br>'));
 }
 function openRegister(detail){
  register.showModal();
@@ -101,7 +101,7 @@ function startIdentityEdit(){
    };
    $('identityPreview').innerHTML='<table><caption>Settler’s choice</caption><tr><th></th><th>Before</th><th>Preview</th></tr>'+line('Job',baseline.role.name,chosen.role.name)+line('Ambition',baseline.ambition.title,chosen.ambition.title)+line('Next assignment',assignment(baseline,profile),assignment(chosen,identityDraft))+'</table><details><summary>Why these choices?</summary><p>Before · '+baseline.careerReason+' '+baseline.ambitionReason+'</p><p>Preview · '+chosen.careerReason+' '+chosen.ambitionReason+'</p></details>';
   }
-  if(councilSession)$('valueHint').textContent+=' This preview uses local policy. Call council again for new votes.';
+  if(councilSession)$('valueHint').textContent+=' This is a preview. Call council again for new votes.';
   $('identityPreview').title='Votes changed: '+(flips.join(', ')||'None')+'. Profile preference: '+identityScore(profiles[i],j).toFixed(2)+' to '+identityScore(identityDraft,j).toFixed(2);
 
  }

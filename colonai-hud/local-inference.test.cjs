@@ -10,20 +10,28 @@ try{
  p.on('request',r=>{if(r.method()==='POST'||r.url().includes('workers.dev'))errors.push(r.url().split('?')[0])});
  const txt=s=>p.innerText('#'+s),click=s=>p.click('#'+s),pick=(s,v)=>p.selectOption('#'+s,v);
  async function ready(){
- await p.waitForFunction(()=>/Local LLM|failed/.test(document.querySelector('#modelStatus').innerText),null,{timeout:250000});
- assert.match(await txt('modelStatus'),/Local LLM/); console.log(p.url(),await txt('modelStatus'));
+  await p.waitForFunction(()=>!localInference.loading&&!localInference.busy);
+  if(!await p.evaluate(()=>localInference.ready)){
+   if(!process.env.OBSERVATORY_GGUF)throw Error('Set OBSERVATORY_GGUF to a trusted local GGUF file for model tests.');
+   const input=await p.evaluateHandle(()=>document.createElement('input'));
+   await input.evaluate(e=>e.type='file');
+   await input.asElement().setInputFiles(process.env.OBSERVATORY_GGUF);
+   await input.evaluate(e=>{
+    const dataTransfer=new DataTransfer();
+    dataTransfer.items.add(e.files[0]);
+    document.dispatchEvent(new DragEvent('drop',{dataTransfer}));
+   });
+   await p.waitForFunction(()=>localInference.ready,null,{timeout:120000});
+  }
  }
- await p.goto(base);if((await txt('status'))!=='Paused')await click('pause');
- await click('loadModel');
- const progress=setInterval(async()=>console.log(await txt('modelStatus').catch(()=>'')),20000);
- try{await ready()}finally{clearInterval(progress)}
- // All later worlds must run with cached weights and the site's own assets.
- await p.route('https://**/*',route=>{
+ await p.route('**/*',route=>{
   const url=new URL(route.request().url());
   if(url.origin===new URL(base).origin)return route.continue();
-  console.log('Blocked external request',url.hostname);
+  errors.push(url.hostname);
   return route.abort();
  });
+ await p.goto(base);if((await txt('status'))!=='Paused')await click('pause');
+ await ready();
  await p.evaluate(()=>{
   const decide=localInference.decide;
   window.homeCalls=[];
@@ -81,10 +89,10 @@ try{
  assert.deepEqual(await p.evaluate(()=>agents.map(a=>({name:a.name,source:a.workSource,goal:a.goal}))),round.calls);
  for(const i of [0,3]){
  await pick('agent',String(i));await click('planWork');await ready();
- const out=await txt('modelResult');console.log(out);assert(out.includes('Local LLM')&&out.includes(await p.evaluate(()=>agents[selected].goal)));
+ const out=await txt('modelResult');console.log(out);assert(out.includes(await p.evaluate(()=>agents[selected].goal)));
  }
  await click('speed');await click('speed');await click('pause');
- await p.waitForFunction(()=>assigning,null,{timeout:45000});await click('pause');await p.waitForFunction(()=>!assigning,null,{timeout:240000});await ready();console.log('auto',await txt('modelResult'));assert.match(await txt('modelResult'),/Local LLM/);
+ await p.waitForFunction(()=>assigning,null,{timeout:45000});await click('pause');await p.waitForFunction(()=>!assigning,null,{timeout:240000});await ready();console.log('auto',await txt('modelResult'));assert(await p.evaluate(()=>agents.some(a=>a.workSource==='Local LLM')));
  assert.deepEqual(await p.evaluate(()=>ballots),result.ballots);
  await pick('worldSelect','westeros');await p.waitForURL('**/westeros/');await click('pause');await ready();
  // Observe each real model response and compare it to the saved roll call.
@@ -127,6 +135,7 @@ try{
  assert.deepEqual(await p.evaluate(()=>state.events.filter(e=>e.votes).reverse().map(e=>e.votes)),saved);
  await pick('worldSelect','star-wars');await p.waitForURL('**/star-wars/');await click('pause');
  const fleetReady=async()=>{
+  await ready();
   await p.waitForFunction(()=>localInference.ready&&!pendingWatch&&!localInference.busy,null,{timeout:500000});
   const orders=await p.evaluate(()=>commandRoster.map((h,k)=>[h[3],currentOrder(k).action,currentOrder(k).source]));
   assert.equal(new Set(orders.map(o=>o[0])).size,11);
@@ -163,10 +172,10 @@ try{
   await click('deckRegistry');assert((await txt('registryBody')).includes(action));await click('closeRegistry');
  }
  for(let i=0;i<2;i++){await click('step');await fleetReady();console.log(await txt('decisionSources'))}
- assert.match(await txt('decisionSources'),/Kes · Local LLM \/ Eris · Local LLM/);
+ assert(await p.evaluate(()=>['kes','eris'].every(k=>state.charter.decision[k].source==='Local LLM')));
  const finalOrders=await p.evaluate(()=>state.orders);
  assert(finalOrders.some(o=>o.watch===3));
- await p.reload();await fleetReady();
+ await p.reload();assert.deepEqual(await p.evaluate(()=>state.orders),finalOrders);await fleetReady();
  assert.deepEqual(await p.evaluate(()=>state.orders),finalOrders);
  await pick('world','../');await p.waitForURL(base);await ready();assert.deepEqual(await p.evaluate(()=>ballots),result.ballots);console.log('returned',await txt('status'));assert.deepEqual(errors,[]);
 }finally{await browser.close()}

@@ -230,14 +230,13 @@ function renderFlightDeck(){
  $('openSystem').hidden=!systemFocus;
  $('arrivalChance').hidden=systemFocus;
  $('branchActions').textContent='Precaution · '+preview.actions[0]+' / Schedule · '+preview.actions[1];
- $('choiceReason').textContent=entry?entry.reason+' · '+entry.source:
-  order.reason+' · '+order.source;
- $('transmission').textContent=k===charter&&kes?(decision.eris?'W'+decision.eris.watch+' · Eris chose to '+decision.eris.action+'. '+decision.eris.reason:'Kes sent his decision. Bespin receives it at watch '+decision.receive+'.'):buyer?'Eris Vale · '+buyer.action+' · '+buyer.source:'';
+ $('choiceReason').textContent=entry?entry.reason:
+  order.reason;
+ $('transmission').textContent=k===charter&&kes?(decision.eris?'W'+decision.eris.watch+' · Eris chose to '+decision.eris.action+'. '+decision.eris.reason:'Kes sent his decision. Bespin receives it at watch '+decision.receive+'.'):buyer?'Eris Vale · '+buyer.action:'';
  const choices=commandRoster.keys();
  $('deckPicker').replaceChildren(...Array.from(choices,n=>new Option((fleet[n]||localHull)[0],n)));$('deckPicker').value=k;
  $('deckFields').textContent=destination+' · '+cargo+' · '+(eta==null?'Unscheduled':'ETA W'+eta);
  $('deckDecision').textContent=order.action;
- $('evidence').textContent+=' · '+order.source;
  spans.forEach((p,i)=>p.classList.toggle('focusLane',i===k));
  $('localLane').classList.toggle('focusLane',local);
 }
@@ -259,7 +258,7 @@ function renderTraitEditor(live,assess){
  let threshold=100;
  while(threshold>=0&&assess([threshold,traits[1]]).winner===0)threshold--;
  const trigger=threshold<0?'Precaution leads at every Caution setting.':threshold===100?'Schedule leads at every Caution setting.':'Schedule leads at Caution '+threshold+' or lower.';
- $('crossover').textContent=(traitDraft?'Policy preview · ':'Policy estimate · ')+preview.action+'. '+trigger;
+ $('crossover').textContent=(traitDraft?'Preview · ':'Estimate · ')+preview.action+'. '+trigger;
  const edited=traits.some((v,i)=>v!==applied[i]);
  $('previewOdds').hidden=!edited;$('applyTraits').disabled=!edited||!!pendingWatch;
  const tick=$('thresholdTick');tick.hidden=threshold<0||threshold===100;

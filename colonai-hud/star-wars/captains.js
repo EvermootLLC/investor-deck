@@ -20,7 +20,7 @@ function captainContext(k){
 function currentOrder(k,context=captainContext(k)){
  const saved=state.orders?.[k],b=context.briefing;
  if(localInference.ready&&saved?.signature===context.signature&&b.actions.includes(saved.action))return saved;
- return {action:b.action,watch:state.watch,source:'Local policy',reason:b.condition+' '+b.action+' has '+b.p+'% estimated task success.'};
+ return {action:b.action,watch:state.watch,source:'Simulation',reason:b.condition+' '+b.action+' has '+b.p+'% estimated task success.'};
 }
 async function captainOrder(context){
  const {h,briefing:b,signature}=context;
@@ -38,15 +38,12 @@ async function captainOrder(context){
 }
 function renderOrders(){
  const orders=commandRoster.map((_,k)=>currentOrder(k));
- if(!consulting){
-  const count=orders.filter(o=>o.source.startsWith('Local LLM')).length;
-  $('fleetStatus').textContent=count+' local LLM orders · '+(orders.length-count)+' local policy';
- }
+ if(!consulting)$('fleetStatus').textContent='';
 
  $('fleetOrders').replaceChildren(...commandRoster.map((h,k)=>{
   const order=orders[k],button=document.createElement('button'),note=document.createElement('span');
   button.textContent=h[3]+' · '+h[0];
-  note.textContent='W'+order.watch+' · '+order.action+' · '+order.source;
+  note.textContent='W'+order.watch+' · '+order.action;
   button.append(note);button.onclick=()=>{selectMapShip(k);$('captain').scrollIntoView({block:'center'})};
   return button;
  }));
@@ -83,7 +80,7 @@ function connectFleet(){
   cancelOrders=true;$('cancelFleet').disabled=true;
   $('fleetStatus').textContent='Cancelling after this captain…';
  };
- document.addEventListener('localModelReady',()=>consultFleet(localInference.source.endsWith('GGUF')));
+ document.addEventListener('localModelReady',()=>consultFleet());
  document.addEventListener('localPolicy',()=>{delete state.orders;save();render()});
- if(localInference.ready)void consultFleet(localInference.source.endsWith('GGUF'));
+ if(localInference.ready)void consultFleet();
 }

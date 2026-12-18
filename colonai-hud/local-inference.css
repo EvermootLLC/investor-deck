@@ -1,11 +1,8 @@
-.inference{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;padding:9px 12px;background:#171d19;border:1px solid #4e5141;margin:8px 0;font:13px system-ui;color:#e3d9c1}
-.inference strong{color:#eed397}
-.inference small{flex-basis:100%;color:#c2c6b8;text-transform:none;letter-spacing:normal;font:12px/1.4 system-ui}
-.inference [hidden]{display:none}
-.inference button{font-size:13px;min-height:34px}
-#modelStatus{color:#86dfcd;margin-right:auto;overflow-wrap:anywhere}
-.inference button{border:1px solid #726445;background:#292a20;color:#eed397;border-radius:4px;padding:6px 10px;cursor:pointer}
-.inference output:not(:empty){flex-basis:100%;line-height:1.5}
+.settlerActions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:12px 0;color:#e3d9c1;font:13px system-ui}
+.settlerActions [hidden]{display:none}
+.settlerActions button{font-size:13px;min-height:34px}
+.settlerActions button{border:1px solid #726445;background:#292a20;color:#eed397;border-radius:4px;padding:6px 10px;cursor:pointer}
+.settlerActions output:not(:empty){flex-basis:100%;line-height:1.5}
 .modelLoading #send,.modelLoading #lysaApply{pointer-events:none;opacity:.5}
 
 #workRoster,#rollCall{flex-basis:100%;min-width:0}
@@ -13,3 +10,5 @@
 #workRows,#councilVotes{max-height:45vh;overflow:auto;line-height:1.6}
 #councilVotes details{border-top:1px solid #454335;padding:3px 8px;overflow-wrap:anywhere}
 #workRows div{border-top:1px solid #454335;padding:5px 0;overflow-wrap:anywhere}
+
+#modelResult:not(:empty){display:block;padding:8px 10px;font:13px/1.5 system-ui;overflow-wrap:anywhere}
