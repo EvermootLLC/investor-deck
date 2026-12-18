@@ -177,7 +177,7 @@ function refresh(){
  $('working').textContent=walking+' en route';$('food').textContent=stock[0];$('cohesion').textContent=Math.round(cohesion)+' / 100';$('coBar').style.width=cohesion+'%';
  $('water').textContent=water.toFixed(2)+' m';$('waBar').style.width=(water/2*100)+'%';$('weather').textContent=risk?'Ford watch · high water':'Ford passable';
  renderRelays();
- updateExtra();
+ updateExtra();renderWorkRoster();
  $('events').innerHTML=record.slice(0,5).map(e=>'<div class="record"><time>'+e.time+'</time><span class="kind '+(e.kind==='POE'?'poe':e.kind==='MOIRAI'?'mind':'')+'">'+e.kind+'</span><span>'+e.message+'</span></div>').join('');
  stock.forEach((val,i)=>$('v'+i).textContent=val);showAgent();if(typeof updateProfile==="function")updateProfile();paintPlots();
 }
@@ -209,48 +209,81 @@ mapCanvas.addEventListener('pointerup',e=>{
  selectSettler(down.hits[0],down.hits);
 });
 let elapsed=0,prev=performance.now(),lastDraw=-1;
-async function planWork(i,automatic=false){
- if(!localInference.ready||localInference.busy)return;
- const a=agents[i],role=a.role,seq=a.seq;
- const normal=automatic?[a.goal,a.place]:nextTask(i,a.knowsFlood);
- const tasks=new Map([...role.goals,normal].map(task=>[task[0],task]));
- const evidence={
-  supplies:stock.map((n,k)=>stockNames[k]+' '+n).join(', '),
-  river:a.knowsFlood?'Flood warning received.':'No flood warning received.',
-  vocation:role.name+' · '+(a.ambition?.title||role.name)
- };
- const brief={actor:a.name,current:a.goal,...evidence};
- const result=await localInference.decide(brief,[...tasks.keys()],{action:normal[0]},
-  'Choose your next work assignment as a settler. Balance supplies, your vocation and river safety.',evidence);
- if(agents[i]!==a||a.seq!==seq||a.role!==role){
-  $('modelResult').textContent='Assignment changed while deciding. Choice discarded.';
-  return;
- }
- const summary=a.name+' · '+result.source+' · '+(result.reason||result.action);
- if(!result.issue){
-  if(automatic){
-   const entry=decisions.find(d=>d.i===i&&d.time===stamp());
-   if(entry)decisions.splice(decisions.indexOf(entry),1);
-   setAssignment(i,...tasks.get(result.action));
-  }else assign(i,tasks.get(result.action));
-  addRecord('MYNDSET',summary);
- }
- else if(!automatic)assign(i,normal);
- $('modelResult').textContent=result.issue?a.name+' · Local policy · '+a.goal:summary;
- refresh();drawMap(elapsed,phase);
+let assigning=false,cancelWork=false;
+function renderWorkRoster(){
+ if(!$('workRoster').open)return;
+ $('workRows').replaceChildren(...agents.map(a=>{
+  const line=document.createElement('div');
+  line.textContent=a.name+' · '+a.role.name+' · '+a.goal+' · '+(a.workSource||'Local policy');
+  return line;
+ }));
 }
-$('planWork').onclick=()=>planWork(selected);
+$('workRoster').ontoggle=renderWorkRoster;
+function workBrief({i,previous}){
+ const a=agents[i],role=a.role;
+ const normal=previous?[a.goal,a.place]:nextTask(i,a.knowsFlood);
+ const tasks=new Map([...role.goals,normal].map(task=>[task[0],task]));
+ const work=a.name+', '+role.name+'. Values: '+profiles[i].values.join(', ')+
+  '. Ambition: '+a.ambition.title+'. '+(previous?'Finished: '+previous:'Current: '+a.goal)+
+  '. '+stock.map((n,k)=>stockNames[k]+' '+n).join(', ')+
+  '. '+(a.knowsFlood?'Flood warning. ':'No flood warning. ')+
+  'Suggested: '+normal[0]+'. Choices: '+[...tasks.keys()].join(' / ');
+ return {i,a,seq:a.seq,role,goal:a.goal,tasks,normal,brief:{actor:a.name,work}};
+}
+async function planWork(requests,automatic=false){
+ if(assigning||!localInference.ready||localInference.busy)return;
+ const jobs=requests.map(workBrief);
+ const all=jobs.length===agents.length;
+ assigning=true;cancelWork=false;
+ $('cancelWork').hidden=!all;$('cancelWork').disabled=false;
+ const output=$('modelResult');
+ const results=[];
+ try{
+  for(const job of jobs){
+   output.textContent='Choosing work · '+(results.length+1)+' of '+jobs.length+' · '+job.a.name;
+   const result=await localInference.decide(job.brief,[...job.tasks.keys()],{action:job.normal[0]},
+    'Choose your next assignment as this settler. Weigh safety, supplies, personal goals and the suggested task. Return one exact choice.',{});
+   if(cancelWork){output.textContent='Cancelled. Current assignments retained.';return}
+   results.push(result);
+  }
+  // Stage the full round before replacing any work. Do not overwrite a new career.
+  if(jobs.some(({i,a,seq,role,goal})=>agents[i]!==a||a.seq!==seq||a.role!==role||a.goal!==goal)){
+   output.textContent='Work changed during planning. Current assignments retained.';return;
+  }
+  let modelCount=0;
+  jobs.forEach(({i,a,tasks},k)=>{
+   const result=results[k],task=tasks.get(result.action);
+   if(automatic){
+    // complete() already advanced the sequence and recorded a provisional task.
+    const index=decisions.findIndex(d=>d.i===i&&d.time===stamp());
+    if(index>=0)decisions.splice(index,1);
+    setAssignment(i,...task);
+   }else assign(i,task);
+   a.workSource=result.source;
+   if(result.source.startsWith('Local LLM'))modelCount++;
+  });
+  const summary=jobs.length===1?jobs[0].a.name+' · '+results[0].source+' · '+results[0].action:
+   'Assignments · '+modelCount+' Local LLM · '+(jobs.length-modelCount)+' local policy';
+  output.textContent=summary;addRecord('MYNDSET',summary);
+  refresh();drawMap(elapsed,phase);
+  if(!automatic)checkpointEverhome();
+ }finally{assigning=false;$('cancelWork').hidden=true}
+}
+$('planWork').onclick=()=>planWork([{i:selected}]);
+$('planAll').onclick=()=>planWork(agents.map((_,i)=>({i})));
+$('cancelWork').onclick=()=>{cancelWork=true;$('cancelWork').disabled=true;$('modelResult').textContent='Cancelling after this decision…'};
 function frame(now){
  const dt=clamp((now-prev)/1000,0,.12);prev=now;
- if(running&&!localInference.busy&&!localInference.loading&&!$('colonistDialog').classList.contains('editingIdentity')&&!document.hidden){
+ if(running&&!assigning&&!localInference.busy&&!localInference.loading&&!$('colonistDialog').classList.contains('editingIdentity')&&!document.hidden){
   elapsed+=dt*speed;phase+=dt*speed/1.15;
   while(phase>=1){
    phase-=1;
    const completed=tick();
    refresh();
-   // Keep the provisional policy task if another event reassigned the settler.
-   if(completed&&localInference.ready&&agents[completed.i].seq===completed.seq){
-    void planWork(completed.i,true);
+   // An event later in the same tick may have superseded a shift change.
+   const pending=completed.filter(({i,seq})=>agents[i].seq===seq);
+   if(pending.length&&localInference.ready){
+    void planWork(pending,true);
     break;
    }
   }

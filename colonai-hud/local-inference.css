@@ -8,7 +8,8 @@
 .inference output:not(:empty){flex-basis:100%;line-height:1.5}
 .modelLoading #send,.modelLoading #lysaApply{pointer-events:none;opacity:.5}
 
-#rollCall{flex-basis:100%;min-width:0}
-#rollCall summary{cursor:pointer;color:#eed397;padding:7px 0}
-#councilVotes{max-height:45vh;overflow:auto;line-height:1.6}
+#workRoster,#rollCall{flex-basis:100%;min-width:0}
+#workRoster summary,#rollCall summary{cursor:pointer;color:#eed397;padding:7px 0}
+#workRows,#councilVotes{max-height:45vh;overflow:auto;line-height:1.6}
 #councilVotes details{border-top:1px solid #454335;padding:3px 8px;overflow-wrap:anywhere}
+#workRows div{border-top:1px solid #454335;padding:5px 0;overflow-wrap:anywhere}

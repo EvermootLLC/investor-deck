@@ -57,12 +57,32 @@ try{
  assert(result.ballots.every(row=>new Set(row).size===2));
  await p.reload();await ready();
  assert.deepEqual(await p.evaluate(()=>councilSession.rows),result.rows);
+ // Compare every real work response with the assignment that entered the simulation.
+ await p.evaluate(()=>{
+  const decide=localInference.decide;
+  window.workCalls=[];
+  localInference.decide=async(...args)=>{
+   const result=await decide(...args);
+   if(args[0].work)workCalls.push({name:args[0].actor,source:result.source,goal:result.action});
+   return result;
+  };
+ });
+ await click('planAll');
+ await p.waitForFunction(()=>!assigning,null,{timeout:1500000});
+ const round=await p.evaluate(()=>({calls:workCalls,applied:agents.map(a=>({name:a.name,source:a.workSource,goal:a.goal}))}));
+ console.log('Work assignments',round.calls.length,round.calls.map(c=>c.goal).join(', '));
+ assert.equal(new Set(round.calls.map(r=>r.name)).size,24);
+ assert(round.calls.every(r=>r.source.startsWith('Local LLM')));
+ assert.deepEqual(round.applied,round.calls);
+ await click('workRoster');assert.equal(await p.locator('#workRows div').count(),24);
+ await p.reload();await ready();
+ assert.deepEqual(await p.evaluate(()=>agents.map(a=>({name:a.name,source:a.workSource,goal:a.goal}))),round.calls);
  for(const i of [0,3]){
  await pick('agent',String(i));await click('planWork');await ready();
  const out=await txt('modelResult');console.log(out);assert(out.includes('Local LLM')&&out.includes(await p.evaluate(()=>agents[selected].goal)));
  }
  await click('speed');await click('speed');await click('pause');
- await p.waitForFunction(()=>localInference.busy,null,{timeout:45000});await click('pause');await ready();console.log('auto',await txt('modelResult'));assert.match(await txt('modelResult'),/Local LLM/);
+ await p.waitForFunction(()=>assigning,null,{timeout:45000});await click('pause');await p.waitForFunction(()=>!assigning,null,{timeout:240000});await ready();console.log('auto',await txt('modelResult'));assert.match(await txt('modelResult'),/Local LLM/);
  assert.deepEqual(await p.evaluate(()=>ballots),result.ballots);
  await pick('worldSelect','westeros');await p.waitForURL('**/westeros/');await click('pause');await ready();
  // Observe each real model response and compare it to the saved roll call.
