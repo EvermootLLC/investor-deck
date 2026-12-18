@@ -209,9 +209,52 @@ mapCanvas.addEventListener('pointerup',e=>{
  selectSettler(down.hits[0],down.hits);
 });
 let elapsed=0,prev=performance.now(),lastDraw=-1;
+async function planWork(i,automatic=false){
+ if(!localInference.ready||localInference.busy)return;
+ const a=agents[i],role=a.role,seq=a.seq;
+ const normal=automatic?[a.goal,a.place]:nextTask(i,a.knowsFlood);
+ const tasks=new Map([...role.goals,normal].map(task=>[task[0],task]));
+ const evidence={
+  supplies:stock.map((n,k)=>stockNames[k]+' '+n).join(', '),
+  river:a.knowsFlood?'Flood warning received.':'No flood warning received.',
+  vocation:role.name+' · '+(a.ambition?.title||role.name)
+ };
+ const brief={actor:a.name,current:a.goal,...evidence};
+ const result=await localInference.decide(brief,[...tasks.keys()],{action:normal[0]},
+  'Choose your next work assignment as a settler. Balance supplies, your vocation and river safety.',evidence);
+ if(agents[i]!==a||a.seq!==seq||a.role!==role){
+  $('modelResult').textContent='Assignment changed while deciding. Choice discarded.';
+  return;
+ }
+ const summary=a.name+' · '+result.source+' · '+(result.reason||result.action);
+ if(!result.issue){
+  if(automatic){
+   const entry=decisions.find(d=>d.i===i&&d.time===stamp());
+   if(entry)decisions.splice(decisions.indexOf(entry),1);
+   setAssignment(i,...tasks.get(result.action));
+  }else assign(i,tasks.get(result.action));
+  addRecord('MYNDSET',summary);
+ }
+ else if(!automatic)assign(i,normal);
+ $('modelResult').textContent=result.issue?a.name+' · Local policy · '+a.goal:summary;
+ refresh();drawMap(elapsed,phase);
+}
+$('planWork').onclick=()=>planWork(selected);
 function frame(now){
  const dt=clamp((now-prev)/1000,0,.12);prev=now;
- if(running&&!$('colonistDialog').classList.contains('editingIdentity')&&!document.hidden){elapsed+=dt*speed;phase+=dt*speed/1.15;while(phase>=1){phase-=1;tick();refresh();}}
+ if(running&&!localInference.busy&&!localInference.loading&&!$('colonistDialog').classList.contains('editingIdentity')&&!document.hidden){
+  elapsed+=dt*speed;phase+=dt*speed/1.15;
+  while(phase>=1){
+   phase-=1;
+   const completed=tick();
+   refresh();
+   // Keep the provisional policy task if another event reassigned the settler.
+   if(completed&&localInference.ready&&agents[completed.i].seq===completed.seq){
+    void planWork(completed.i,true);
+    break;
+   }
+  }
+ }
  if(running&&now-lastDraw>33&&!document.hidden){drawMap(elapsed,phase);drawTree(elapsed);lastDraw=now;}
  requestAnimationFrame(frame);
 }

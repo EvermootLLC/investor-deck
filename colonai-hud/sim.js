@@ -157,8 +157,8 @@ function resolveReport(a,outcome){
  a.pendingReport.outcome=stamp()+' · '+outcome;
  a.pendingReport=null;
 }
-function assign(i){
- const a=agents[i],[goal,place]=nextTask(i,a.knowsFlood);
+function assign(i,task){
+ const a=agents[i],[goal,place]=task??nextTask(i,a.knowsFlood);
  resolveReport(a,'Reassigned before completion');
  const relay=relays[0];
  if(relay&&relay.minute===minute&&relay.to===i&&relay.after===undefined){
@@ -166,6 +166,10 @@ function assign(i){
  }
  a.newCareer=false;
  a.seq++;
+ setAssignment(i,goal,place);
+}
+function setAssignment(i,goal,place){
+ const a=agents[i];
  a.goal=goal;a.place=place;[a.dx,a.dy]=places[place];
  a.workMinutes=0;
  a.legDistance=Math.hypot(a.dx-a.x,a.dy-a.y);
@@ -365,6 +369,7 @@ function startEvent(type){
 }
 function duringEvent(name){return activeEvent?.type.name===name;}
 function tick(){
+ let completed=null;
  minute++;
  if(activeEvent && minute>=activeEvent.end){addRecord('GAIA',activeEvent.type.name+' ended.');activeEvent=null;}
  if(minute>=nextEvent)startEvent(eventTypes[eventNumber%eventTypes.length]);
@@ -383,7 +388,10 @@ function tick(){
   a.px=a.x;a.py=a.y;
   if(d<=move){
    a.x=a.dx;a.y=a.dy;
-   if(++a.workMinutes>=3)complete(i);
+   if(++a.workMinutes>=3){
+    complete(i);
+    if(i===selected)completed={i,seq:a.seq};
+   }
   }else{
    a.x+=dx/d*move;a.y+=dy/d*move;
   }
@@ -393,6 +401,7 @@ function tick(){
  if(minute>527){advanceTrade();if((minute-528)%15===0)considerEnterprise();}
  forecastRun();
  history.push({stock:stock.slice(),probs:probs.slice(),council:ballots.map((votes,j)=>projectCouncil(j,votes).result),pressure:pressure.slice()});if(history.length>61)history.shift();
+ return completed;
 }
 initCouncil();
 for(let i=0;i<24;i++)assign(i);

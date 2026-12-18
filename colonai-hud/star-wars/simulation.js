@@ -83,7 +83,7 @@ function setPendingWatch(world){
 }
 async function advance(){
  const world=state;
- if(pendingWatch===world||localInference.loading)return;
+ if(pendingWatch===world||(world.watch>0&&localInference.loading))return;
  const task=charterTask(state.watch+1);
  let decision;
  if(task){
