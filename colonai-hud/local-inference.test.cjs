@@ -9,29 +9,25 @@ try{
  p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))});
  p.on('request',r=>{if(r.method()==='POST'||r.url().includes('workers.dev'))errors.push(r.url().split('?')[0])});
  const txt=s=>p.innerText('#'+s),click=s=>p.click('#'+s),pick=(s,v)=>p.selectOption('#'+s,v);
+ let downloading=true,requests=0;
  async function ready(){
-  await p.waitForFunction(()=>!localInference.loading&&!localInference.busy);
-  if(!await p.evaluate(()=>localInference.ready)){
-   if(!process.env.OBSERVATORY_GGUF)throw Error('Set OBSERVATORY_GGUF to a trusted local GGUF file for model tests.');
-   const input=await p.evaluateHandle(()=>document.createElement('input'));
-   await input.evaluate(e=>e.type='file');
-   await input.asElement().setInputFiles(process.env.OBSERVATORY_GGUF);
-   await input.evaluate(e=>{
-    const dataTransfer=new DataTransfer();
-    dataTransfer.items.add(e.files[0]);
-    document.dispatchEvent(new DragEvent('drop',{dataTransfer}));
-   });
-   await p.waitForFunction(()=>localInference.ready,null,{timeout:120000});
-  }
+  await p.waitForFunction(()=>!localInference.loading&&!localInference.busy,null,{timeout:500000});
+  assert(await p.evaluate(()=>localInference.ready),'Automatic local startup failed');
+  assert.equal(await p.locator('.localStartup,#loadModel,#chooseModel,#modelFile').count(),0);
  }
  await p.route('**/*',route=>{
-  const url=new URL(route.request().url());
+  const req=route.request(),url=new URL(req.url());
   if(url.origin===new URL(base).origin)return route.continue();
+  if(downloading&&url.origin==='https://huggingface.co'&&url.pathname.endsWith('/qwen2.5-0.5b-instruct-q4_k_m.gguf')&&['HEAD','GET'].includes(req.method())){
+   requests++;
+   return route.continue();
+  }
   errors.push(url.hostname);
   return route.abort();
  });
  await p.goto(base);if((await txt('status'))!=='Paused')await click('pause');
  await ready();
+ assert(requests>0);downloading=false;console.log("Automatic startup passed, blocking all external requests");
  await p.evaluate(()=>{
   const decide=localInference.decide;
   window.homeCalls=[];

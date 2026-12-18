@@ -16,33 +16,44 @@ const localInference=(()=>{
   document.dispatchEvent(new Event('localPolicy'));
   await previous?.exit().catch(()=>{});
  }
- async function load(file){
+ const url='https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf';
+ async function load(){
   if(loading||engine||busy)return;
   loading=true;controls();
-  let runtime;
+  const status=document.createElement('output');
+  status.className='localStartup';
+  status.textContent='Starting local decisions…';
+  document.body.append(status);
+  let runtime,timer;
   try{
    const {Wllama}=await import(new URL('index.min.js',assets));
    runtime=new Wllama({default:new URL('wllama.wasm',assets).href});
-   // Never fetch weights on a cache miss.
-   const model=file?[file]:(await runtime.modelManager.getModels()).find(m=>
-    m.url.endsWith('/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf'));
-   if(!model)return;
-   await runtime.loadModel(model,{n_threads:1,n_gpu_layers:0,n_ctx:1024,n_batch:128});
+   const config={n_threads:1,n_gpu_layers:0,n_ctx:1024,n_batch:128};
+   const model=(await runtime.modelManager.getModels()).find(m=>m.url===url);
+   if(model){
+    await runtime.loadModel(model,config);
+   }else{
+    const download=new AbortController();
+    const resetTimeout=()=>{
+     clearTimeout(timer);
+     timer=setTimeout(()=>download.abort(),60000);
+    };
+    resetTimeout();
+    status.textContent='Preparing local decisions · 491 MB download';
+    await runtime.loadModelFromUrl(url,{...config,useCache:true,signal:download.signal,progressCallback:({loaded,total})=>{
+     resetTimeout();
+     const message=loaded===total?'Starting local decisions…':'Preparing local decisions · '+Math.floor(loaded/1e6)+' / 491 MB';
+     if(status.textContent!==message)status.textContent=message;
+    }});
+   }
    engine=runtime;
   }catch(error){
    console.warn('Local model unavailable',error);
    if(runtime)runtime.exit().catch(()=>{});
-  }finally{loading=false;controls()}
+  }finally{clearTimeout(timer);status.remove();loading=false;controls()}
   if(engine)document.dispatchEvent(new Event('localModelReady'));
  }
- try{if(localStorage.getItem('evermoot.bespin.qwen.v1')==='yes')void load()}catch{}
- document.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault()});
- document.addEventListener('drop',e=>{
-  const file=e.dataTransfer?.files[0];
-  if(!file)return;
-  e.preventDefault();
-  if(/\.gguf$/i.test(file.name)&&file.size<2000000000)void load(file);
- });
+ void load();
  async function decide(brief,actions,local,context,evidence){
   const factors=Object.keys(evidence);
   const fallback=issue=>({...local,source:'Simulation',issue});

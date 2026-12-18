@@ -2,7 +2,7 @@
 
 The Star Wars dashboard uses browser-side llama.cpp via the MIT-licensed @wllama/wllama 4.1.0. The files in vendor/wllama are the unmodified esm/index.min.js, esm/wasm/wllama.wasm and LICENCE from that npm release. No model weights are committed.
 
-All three worlds run locally. The shared runtime opens the previously enabled model from browser storage. It never downloads weights. On a fresh browser, a cache miss or a load failure, the simulation runs with its built-in rules. Drop a trusted compatible GGUF file smaller than 2 GB onto a world to use it locally until navigation. The file stays on the device.
+All three worlds start automatically with the same pinned Qwen 2.5 0.5B Instruct Q4_K_M model. The first visit downloads approximately 491 MB from Hugging Face. Later visits open the cached weights directly while browser storage is retained. Prompts and decisions stay on the device. If loading fails the simulation continues with built-in rules.
 
 Decision sources remain in simulation records for diagnostics. The interface displays decisions and outcomes without model controls or provider badges. The legacy Worker is unused.
 
@@ -11,4 +11,4 @@ Decision sources remain in simulation records for diagnostics. The interface dis
 * Westeros runs one local inference per voter in sequence. Each voter sees the treaty type, partner, their own value, active factors and baseline support. The returned approval or rejection counts directly. The latest ballot shows the source and selected evidence for each voter. If a vote is unavailable, only that vote uses a baseline probability draw. Ties withhold consent.
 * Star Wars requests a separate duty from each of ten corridor captains and the local cover captain. The two available duties and a preference derived from the existing task estimates reflect personality, manifest and route. The model selects the action. Captains reconsider when the assignment, arrival, cargo, traits or operating conditions change. **Ask all 11 captains** refreshes every order. **Captain orders** and the registry show the source. Monitoring the dispatch channel breaks ties between equally supplied destinations. The Kes and Eris charter decisions remain separate. The opening watch initializes even when the model is still loading.
 
-For the model integration test, set OBSERVATORY_GGUF to an absolute path to a trusted compatible GGUF. Run node local-inference.test.cjs from colonai-hud with the site URL as its argument. The isolated browser blocks off-site requests.
+Run node local-inference.test.cjs from colonai-hud with the site URL as its argument. The isolated browser allows the initial weights download and blocks off-site requests for subsequent reloads and world changes.
