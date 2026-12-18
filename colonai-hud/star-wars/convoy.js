@@ -76,6 +76,7 @@ function inspectShip(){
  const paired=j&&pairedReadouts(j).find(s=>s.index===k);
  $('registryWhatIf').hidden=k!==charter||!state.charter;
  if(k===charter&&state.charter)$('registryComparison').innerHTML=timingComparison(state.charter);
+ const order=currentOrder(k);
  const rows=[
  ['Command',h[3]],['Class / model',h[1]+' · '+h[2]],['Assignment',local?'Tibanna platforms → Cloud City':systems[r.a].name+' → '+systems[r.b].name],
  ['Manifest',paired?paired.qty+' supply crates':local?(j?j.qty+' supply crates':'Available for charter'):f?f.qty+' '+goods[k]:'No active consignment'],
@@ -83,6 +84,10 @@ function inspectShip(){
  ['Navigation',local?'Atmospheric approach through the platform beacon chain.':r.nav],['Clearance',local?'Cloud City freight control':r.authority],['Service history',h[4]]
  ];
  $('registryBody').innerHTML='<img class="registryPlate" alt="" src="textures/hull-'+k+'.webp"><dl>'+rows.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('')+'</dl>';
+ const label=document.createElement('dt'),detail=document.createElement('dd');
+ label.textContent='Captain order';
+ detail.textContent='W'+order.watch+' · '+order.action+' · '+order.source+'. '+order.reason;
+ $('registryBody').querySelector('dl').append(label,detail);
  if((k===charter||local)&&state.charter){
   const d=state.charter.decision,dl=$('registryBody').querySelector('dl');
   for(const [label,entry] of [['Kes',d?.kes],['Eris',d?.eris]]){

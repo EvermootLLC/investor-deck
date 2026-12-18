@@ -17,6 +17,10 @@ const localInference=(()=>{
    el('callCouncil').hidden=!engine;
    el('callCouncil').disabled=busy;
   }
+  if(el('askFleet')){
+   el('askFleet').hidden=!engine;
+   el('askFleet').disabled=loading||busy;
+  }
   document.body.classList.toggle('modelLoading',loading);
  }
  function remember(on){
@@ -53,6 +57,7 @@ const localInference=(()=>{
    remember(false);status(download?.signal.aborted?'Local policy':'Load failed · Local policy');
    if(runtime)runtime.exit().catch(()=>{});
   }finally{download=null;loading=false;controls()}
+  if(engine)document.dispatchEvent(new Event("localModelReady"));
  }
  el('loadModel').onclick=()=>load();
  el('chooseModel').onclick=()=>el('modelFile').click();
@@ -67,11 +72,11 @@ const localInference=(()=>{
   busy=true;controls();status(brief.actor+' is deciding…');
   let timer;
   try{
-   // Work and votes only require one constrained answer. The allowed work
+   // Work, orders and votes only require one constrained answer. The allowed work
    // labels come from the simulation's task list.
-   const short=brief.motion||brief.work;
+   const short=brief.motion||brief.work||brief.command;
    const params=short?{
-    grammar:'root ::= '+actions.map(a=>JSON.stringify(a)).join(' | '),max_tokens:brief.work?18:5,cache_prompt:true,temperature:0,
+    grammar:'root ::= '+actions.map(a=>JSON.stringify(a)).join(' | '),max_tokens:brief.motion?5:18,cache_prompt:true,temperature:0,
     messages:[{role:'system',content:context},{role:'user',content:short}]
    }:{
     messages:[{role:'system',content:context+' Choose one action from '+JSON.stringify(actions)+' and the most important factor from '+JSON.stringify(factors)+'. Reply with JSON only.'},{role:'user',content:JSON.stringify(brief)}],
@@ -93,5 +98,5 @@ const localInference=(()=>{
    return fallback('Local inference failed');
   }finally{clearTimeout(timer);busy=false;controls();if(engine)status('Local LLM · '+name)}
  }
- return {get ready(){return !!engine},get busy(){return busy},get loading(){return loading},decide};
+ return {get source(){return engine?'Local LLM · '+name:'Local policy'},get ready(){return !!engine},get busy(){return busy},get loading(){return loading},decide};
 })();

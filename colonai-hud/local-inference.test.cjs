@@ -14,7 +14,9 @@ try{
  assert.match(await txt('modelStatus'),/Local LLM/); console.log(p.url(),await txt('modelStatus'));
  }
  await p.goto(base);if((await txt('status'))!=='Paused')await click('pause');
- await click('loadModel');await ready();
+ await click('loadModel');
+ const progress=setInterval(async()=>console.log(await txt('modelStatus').catch(()=>'')),20000);
+ try{await ready()}finally{clearInterval(progress)}
  // All later worlds must run with cached weights and the site's own assets.
  await p.route('https://**/*',route=>{
   const url=new URL(route.request().url());
@@ -123,9 +125,49 @@ try{
  assert.deepEqual(saved,ballots.slice(-saved.length));
  await p.reload();await ready();
  assert.deepEqual(await p.evaluate(()=>state.events.filter(e=>e.votes).reverse().map(e=>e.votes)),saved);
- await pick('worldSelect','star-wars');await p.waitForURL('**/star-wars/');await click('pause');await ready();
- for(let i=0;i<2;i++){await click('step');await ready();console.log(await txt('decisionSources'))}
+ await pick('worldSelect','star-wars');await p.waitForURL('**/star-wars/');await click('pause');
+ const fleetReady=async()=>{
+  await p.waitForFunction(()=>localInference.ready&&!pendingWatch&&!localInference.busy,null,{timeout:500000});
+  const orders=await p.evaluate(()=>commandRoster.map((h,k)=>[h[3],currentOrder(k).action,currentOrder(k).source]));
+  assert.equal(new Set(orders.map(o=>o[0])).size,11);
+  assert(orders.every(o=>o[2].startsWith('Local LLM')));
+  console.log(await txt('clock'),await txt('fleetStatus'));
+  return orders;
+ };
+ await fleetReady();
+ // Observe the actual responses on a fresh round and follow each selected duty.
+ await p.evaluate(()=>{
+  window.captainCalls=[];
+  const decide=localInference.decide;
+  localInference.decide=async(...args)=>{
+   const result=await decide(...args);
+   const {actor,command}=args[0];
+   if(command){
+    const k=commandRoster.findIndex(h=>h[3]===actor);
+    const chosen=captainContext(k).briefing.actions[result.action==='approve'?0:1];
+    captainCalls.push([actor,chosen,result.source]);
+   }
+   return result;
+  };
+ });
+ await click('askFleet');
+ const initialOrders=await fleetReady();
+ assert.deepEqual(await p.evaluate(()=>captainCalls),initialOrders);
+ console.log('Verified individual orders',initialOrders.map(r=>r.slice(0,2)));
+ await click('fleetRecord summary');
+ assert.equal(await p.locator('#fleetOrders button').count(),11);
+ for(const [k,[captain,action]] of initialOrders.entries()){
+  await pick('deckPicker',String(k));
+  assert.equal(await txt('deckDecision'),action);
+  assert((await txt('captain')).includes(captain));
+  await click('deckRegistry');assert((await txt('registryBody')).includes(action));await click('closeRegistry');
+ }
+ for(let i=0;i<2;i++){await click('step');await fleetReady();console.log(await txt('decisionSources'))}
  assert.match(await txt('decisionSources'),/Kes · Local LLM \/ Eris · Local LLM/);
+ const finalOrders=await p.evaluate(()=>state.orders);
+ assert(finalOrders.some(o=>o.watch===3));
+ await p.reload();await fleetReady();
+ assert.deepEqual(await p.evaluate(()=>state.orders),finalOrders);
  await pick('world','../');await p.waitForURL(base);await ready();assert.deepEqual(await p.evaluate(()=>ballots),result.ballots);console.log('returned',await txt('status'));assert.deepEqual(errors,[]);
 }finally{await browser.close()}
 })();

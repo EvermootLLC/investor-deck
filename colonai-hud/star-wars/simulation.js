@@ -63,7 +63,9 @@ function updateScope(){
 function dispatch(i){
  const outgoing=routes.map((r,k)=>({r,k})).filter(({r,k})=>r.a===i&&!state.flights.some(f=>f.route===k));
  if(!outgoing.length){log(i,'Reserve freight capacity','No outbound span is available. Keep the remaining crates for local demand.');return}
- outgoing.sort((u,v)=>state.stock[u.r.b]-state.stock[v.r.b]);
+ // Dispatch-channel monitoring breaks ties between equally supplied ports.
+ const monitoring=k=>localInference.ready&&state.orders?.[k]?.action==='Monitor the dispatch channel'?1:0;
+ outgoing.sort((u,v)=>state.stock[u.r.b]-state.stock[v.r.b]||monitoring(v.k)-monitoring(u.k));
  const {r,k}=outgoing[0],qty=Math.min(3,state.stock[i]-reserve(i));
  if(qty<=0){log(i,'Retain local stock','The '+reserve(i)+'-crate reserve takes priority over the next outbound consignment.');return}
  state.stock[i]-=qty;
@@ -76,6 +78,7 @@ function dispatch(i){
 let pendingWatch=null;
 function setPendingWatch(world){
  pendingWatch=world;
+ if(world)$('applyTraits').disabled=true;
  for(const id of ['step','caseStep','mindStep'])$(id).disabled=!!world;
  $('step').textContent=world?'Deciding…':'Advance';
  $('mindStep').textContent=world?'Deciding…':'Advance one watch';
@@ -83,7 +86,7 @@ function setPendingWatch(world){
 }
 async function advance(){
  const world=state;
- if(pendingWatch===world||(world.watch>0&&localInference.loading))return;
+ if(pendingWatch||(world.watch>0&&localInference.loading))return;
  const task=charterTask(state.watch+1);
  let decision;
  if(task){
@@ -113,6 +116,7 @@ async function advance(){
   if(!handled.has(i)&&(state.watch+i)%3===1)dispatch(i);
  });
  sampleWatch();save();render();
+ if(localInference.ready)await consultFleet();
 }
 const svg=(tag,attrs)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
 const frameLength=6500;
@@ -198,45 +202,42 @@ function drawShips(){
 }
 let traitDraft=null;
 function renderFlightDeck(){
- const k=state.mapHull??charter,local=k===fleet.length,h=local?localHull:fleet[k],j=state.coverJob;
- const f=state.flights.find(f=>f.route===k);
- const pair=j&&pairedReadouts(j).find(s=>s.index===k);
- const report=state.messages?.find(m=>m.route===k&&m.type==='DOCKED');
- const docked=pair?pair.status.startsWith('Delivered'):!f&&!!report;
- const qty=pair?.qty??f?.qty??(docked?report.qty:0);
- const eta=pair?.eta??f?.due??report?.watch;
+ const k=state.mapHull??charter,j=state.coverJob;
+ const context=captainContext(k);
+ const {local,h,docked,qty,eta,item,briefing,flight}=context;
+ const order=currentOrder(k,context);
  const destination=local?'Cloud City':systems[routes[k].b].name;
- tracked=k===charter&&j?state.flights.find(v=>v.id===j.snapshot.id):f;
- const item=local?'supply crates':goods[k];
+ tracked=flight;
  const cargo=qty?qty+' '+item:'Empty hold';
- const briefing=captainAssessment(k,qty,item,docked,tracked,local&&j&&!j.delivered);
  $('shipHull').replaceChildren(svg('path',{d:h[5]}));
  $('captain').textContent='Capt. '+h[3]+' ›';
  const assess=traits=>captainAssessment(k,qty,item,docked,tracked,local&&j&&!j.delivered,traits);
  $('kesEditor').hidden=k!==charter;
  const preview=k===charter?renderTraitEditor(briefing,assess):briefing;
- renderMindGraph(preview,k);
+ const branch=briefing.actions.indexOf(order.action);
+ renderMindGraph(k===charter&&traitDraft?preview:{...briefing,winner:branch},k);
  $('identity').textContent=briefing.identity;
  $('evidence').textContent=cargo+' · '+briefing.condition;
  const decision=state.charter?.decision,kes=k===charter?decision?.kes:null;
  const buyer=local&&j?j.snapshot.decision?.eris:null;
- const entry=kes||buyer,systemFocus=state.inspector==='system';
+ const entry=kes,systemFocus=state.inspector==='system';
  $('mapOrderName').textContent=systemFocus?systems[state.selected].name:h[0];
  $('mapOrderDetail').textContent=systemFocus?planetaryGuide[systems[state.selected].name].terrain:
   (local?'Tibanna platforms':systems[routes[k].a].name)+' → '+destination+(eta!=null?' · ETA W'+eta:'');
  $('mapChoice').textContent=systemFocus?state.stock[state.selected]+' crates on hand':
-  kes?'Kes Varo · '+kes.action:buyer?'Eris Vale · '+buyer.action:h[3]+' · '+briefing.action;
+  kes?'Kes Varo · '+kes.action:h[3]+' · '+order.action;
  $('decisionWhy').hidden=systemFocus;
  $('openSystem').hidden=!systemFocus;
  $('arrivalChance').hidden=systemFocus;
  $('branchActions').textContent='Precaution · '+preview.actions[0]+' / Schedule · '+preview.actions[1];
  $('choiceReason').textContent=entry?entry.reason+' · '+entry.source:
-  briefing.condition+' '+briefing.inputs.map(v=>v.detail).join(' · ')+'. '+briefing.action+' has '+briefing.p+'% estimated task success, versus '+briefing.q+'% for '+briefing.other.toLowerCase()+'.';
- $('transmission').textContent=k===charter&&kes?(decision.eris?'W'+decision.eris.watch+' · Eris chose to '+decision.eris.action+'. '+decision.eris.reason:'Kes sent his decision. Bespin receives it at watch '+decision.receive+'.'):'';
- const choices=new Set([k,...state.flights.map(f=>f.route),charter,fleet.length]);
+  order.reason+' · '+order.source;
+ $('transmission').textContent=k===charter&&kes?(decision.eris?'W'+decision.eris.watch+' · Eris chose to '+decision.eris.action+'. '+decision.eris.reason:'Kes sent his decision. Bespin receives it at watch '+decision.receive+'.'):buyer?'Eris Vale · '+buyer.action+' · '+buyer.source:'';
+ const choices=commandRoster.keys();
  $('deckPicker').replaceChildren(...Array.from(choices,n=>new Option((fleet[n]||localHull)[0],n)));$('deckPicker').value=k;
  $('deckFields').textContent=destination+' · '+cargo+' · '+(eta==null?'Unscheduled':'ETA W'+eta);
- $('deckDecision').textContent=briefing.action;
+ $('deckDecision').textContent=order.action;
+ $('evidence').textContent+=' · '+order.source;
  spans.forEach((p,i)=>p.classList.toggle('focusLane',i===k));
  $('localLane').classList.toggle('focusLane',local);
 }
@@ -258,16 +259,16 @@ function renderTraitEditor(live,assess){
  let threshold=100;
  while(threshold>=0&&assess([threshold,traits[1]]).winner===0)threshold--;
  const trigger=threshold<0?'Precaution leads at every Caution setting.':threshold===100?'Schedule leads at every Caution setting.':'Schedule leads at Caution '+threshold+' or lower.';
- $('crossover').textContent=(traitDraft?'Preview · ':'Current · ')+preview.action+'. '+trigger;
+ $('crossover').textContent=(traitDraft?'Policy preview · ':'Policy estimate · ')+preview.action+'. '+trigger;
  const edited=traits.some((v,i)=>v!==applied[i]);
- $('previewOdds').hidden=!edited;$('applyTraits').disabled=!edited;
+ $('previewOdds').hidden=!edited;$('applyTraits').disabled=!edited||!!pendingWatch;
  const tick=$('thresholdTick');tick.hidden=threshold<0||threshold===100;
  tick.textContent=threshold;tick.style.left='calc('+threshold+'% + '+(8-.16*threshold)+'px)';
  return preview;
 }
 let previousMind=null;
 function renderMindGraph(model,k){
- const plot=$('mindGraph'),signature=JSON.stringify([k,model.inputs,model.actions,model.scores]);
+ const plot=$('mindGraph'),signature=JSON.stringify([k,model.winner,model.inputs,model.actions,model.scores]);
  if(previousMind?.signature!==signature){
   const before=previousMind?.k===k?previousMind:null;
   plot.replaceChildren();
@@ -295,7 +296,7 @@ function renderMindGraph(model,k){
  plot.setAttribute('aria-label',model.inputs.map(v=>v.label+' '+v.detail).join(', ')+'. '+model.actions.map((v,i)=>v+' '+model.scores[i]+' percent').join('; '));
 }
 function animationFrame(now){
- if(!state.paused&&!document.hidden&&!reducedMotion.matches){
+ if(!pendingWatch&&!state.paused&&!document.hidden&&!reducedMotion.matches){
   subWatch=Math.min(.98,(now-watchBegan)/frameLength);drawShips();updateScope();
  }
 }
@@ -398,7 +399,7 @@ function render(){
   const r=routes[k],selected=r.a===i||r.b===i,busy=state.flights.some(f=>f.route===k);
   l.setAttribute('stroke',selected?'#e6bf74':busy?'#64bccb':'#365b6b');l.classList.toggle('laneGlow',selected||busy);
  });
- renderFlightDeck();convoyView();renderInstruments();if($('registry').open)inspectShip();drawShips();plotTraces();
+ renderFlightDeck();renderOrders();convoyView();renderInstruments();if($('registry').open)inspectShip();drawShips();plotTraces();
  const net=$('linksNet');net.replaceChildren();
  const hub=document.createElement('div');hub.className='netHub';hub.textContent=s.name;
  const peers=document.createElement('div');peers.className='netPeers';net.append(hub,peers);
@@ -441,7 +442,7 @@ $('deckPicker').onchange=e=>selectMapShip(Number(e.target.value));
 $('deckRegistry').onclick=()=>openContact(state.mapHull??charter);
 $('caseStep').onclick=advanceCase;
 for(const id of ['editCaution','editDuty'])$(id).oninput=()=>{traitDraft=[+$('editCaution').value,+$('editDuty').value];renderFlightDeck()};
-$('applyTraits').onclick=()=>{if(!traitDraft||state.mapHull!==charter&&state.mapHull!=null)return;state.kesTraits=traitDraft;traitDraft=null;save();render()};
+$('applyTraits').onclick=()=>{if(!traitDraft||state.mapHull!==charter&&state.mapHull!=null)return;state.kesTraits=traitDraft;traitDraft=null;save();render();if(localInference.ready)void consultFleet()};
 
 $('mindStep').onclick=advance;
 $('registryHull').replaceChildren(...[...fleet,localHull].map((h,k)=>new Option(h[0],k)));
@@ -455,4 +456,6 @@ $('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 if(state.watch===0)seedActivity();else{if(!state.charter){const old=state.flights.find(f=>f.route===charter);if(old)recordCharter(old);else dispatch(7);save();}if(!state.telemetry?.length)sampleWatch();render();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchBegan=performance.now()-subWatch*frameLength});
-setInterval(()=>{if(state.paused||document.hidden||localInference.loading)return;const now=performance.now();if(now-watchBegan>=frameLength)advance();else animationFrame(now)},100);
+setInterval(()=>{if(pendingWatch||state.paused||document.hidden||localInference.loading)return;const now=performance.now();if(now-watchBegan>=frameLength)advance();else animationFrame(now)},100);
+
+connectFleet();
