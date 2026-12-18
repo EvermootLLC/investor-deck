@@ -212,14 +212,14 @@ function shopAfterWork(i){
 function transferCoins(i,amount,item,reason=null){
  const a=agents[i],old=a.wealth;
  const sides=ballots[4].slice();
- sides[i]=councilSide(i,4,profiles[i],old);
+ if(!councilSession)sides[i]=councilSide(i,4,profiles[i],old);
  const before=projectCouncil(4,sides),from=sides[i];
  a.wealth+=amount;treasury-=amount;
  const next=ballots.map((row,j)=>{const copy=row.slice();copy[i]=councilSide(i,j,profiles[i]);return copy;});
  recordBallots(next);
- const to=next[4][i],after=projectCouncil(4,next[4]);
+ const to=ballots[4][i],after=projectCouncil(4,ballots[4]);
  const entry={id:++transactionId,reason,time:stamp(),name:a.name,amount,item,old,balance:a.wealth,from,to,before,after};
- if(reason && reason.choice===1){
+ if(!councilSession && reason && reason.choice===1){
   const alternate=sides.slice();alternate[i]=1-from;
   entry.opposite=projectCouncil(4,alternate);
   entry.buyAt=Infinity;

@@ -13,6 +13,10 @@ const localInference=(()=>{
   el('stopModel').disabled=busy;
   for(const id of ['restart','mindStep','step','caseStep','planWork'])if(el(id))el(id).disabled=loading||busy;
   if(el('planWork'))el('planWork').hidden=!engine;
+  if(el('callCouncil')){
+   el('callCouncil').hidden=!engine;
+   el('callCouncil').disabled=busy;
+  }
   document.body.classList.toggle('modelLoading',loading);
  }
  function remember(on){
@@ -21,7 +25,7 @@ const localInference=(()=>{
  async function stop(){
   if(download){download.abort();remember(false);return}
   const previous=engine;engine=null;remember(false);
-  status('Local policy');controls();
+  status('Local policy');controls();document.dispatchEvent(new Event('localPolicy'));
   await previous?.exit().catch(()=>{});
  }
  async function load(file){
@@ -63,12 +67,20 @@ const localInference=(()=>{
   busy=true;controls();status(brief.actor+' is deciding…');
   let timer;
   try{
-   const result=await Promise.race([engine.createChatCompletion({
+   const params=brief.motion?{
+    grammar:'root ::= "approve" | "reject"',max_tokens:5,cache_prompt:true,temperature:0,
+    messages:[{role:'system',content:context},{role:'user',content:brief.motion}]
+   }:{
     messages:[{role:'system',content:context+' Choose one action from '+JSON.stringify(actions)+' and the most important factor from '+JSON.stringify(factors)+'. Reply with JSON only.'},{role:'user',content:JSON.stringify(brief)}],
     temperature:0,max_tokens:36,response_format:{type:'json_schema',json_schema:{name:'decision',strict:true,schema:{
      type:'object',properties:{action:{type:'string',enum:actions},factor:{type:'string',enum:factors}},required:['action','factor'],additionalProperties:false
     }}}
-   }),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),60000)})]);
+   };
+   const result=await Promise.race([engine.createChatCompletion(params),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),60000)})]);
+   if(brief.motion){
+    const action=result.choices[0].message.content.trim();
+    return actions.includes(action)?{action,source:'Local LLM · '+name}:fallback('Invalid vote');
+   }
    const {action,factor}=JSON.parse(result.choices[0].message.content);
    if(!actions.includes(action)||!factors.includes(factor))return fallback('Invalid local answer');
    return {action,reason:action+' · '+evidence[factor],source:'Local LLM · '+name};

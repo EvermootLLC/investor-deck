@@ -22,12 +22,48 @@ try{
   console.log('Blocked external request',url.hostname);
   return route.abort();
  });
+ await p.evaluate(()=>{
+  const decide=localInference.decide;
+  window.homeCalls=[];
+  localInference.decide=async(...args)=>{
+   const result=await decide(...args);
+   if(args[0].motion){
+    homeCalls.push({name:args[0].actor,source:result.source,side:result.action==='approve'?0:1});
+    if(homeCalls.length%20===0)console.log('Ballot progress',homeCalls.length);
+   }
+   return result;
+  };
+ });
+ p.on('console',m=>{if(m.text().startsWith('Ballot'))console.log(m.text())});
+ await click('callCouncil');
+ await p.waitForFunction(()=>document.querySelector('#cancelCouncil').hidden,null,{timeout:1500000});
+ const result=await p.evaluate(()=>({
+  calls:homeCalls,rows:councilSession?.rows,ballots,
+  recorded:councilSession?.rows.flatMap((row,i)=>row.choices.map((choice,j)=>({
+   name:row.name,source:row.sources[j],side:motions[j].sides.indexOf(choice)
+  }))),
+  tallies:motions.map((m,j)=>document.getElementById('vote'+j).textContent)
+ }));
+ assert.equal(result.calls.length,120);
+ assert.equal(new Set(result.calls.map(r=>r.name)).size,24);
+ assert(result.calls.every(r=>r.source.startsWith('Local LLM')));
+ assert.deepEqual(result.recorded,result.calls);
+ for(const [j,row] of result.ballots.entries()){
+  assert.deepEqual(row,result.calls.filter((_,k)=>k%5===j).map(r=>r.side));
+  const n=row.filter(x=>x===0).length;
+  assert.equal(result.tallies[j],n+':'+(24-n));
+ }
+ console.log('Everhome tallies',result.ballots.map(row=>row.filter(x=>x===0).length));
+ assert(result.ballots.every(row=>new Set(row).size===2));
+ await p.reload();await ready();
+ assert.deepEqual(await p.evaluate(()=>councilSession.rows),result.rows);
  for(const i of [0,3]){
  await pick('agent',String(i));await click('planWork');await ready();
  const out=await txt('modelResult');console.log(out);assert(out.includes('Local LLM')&&out.includes(await p.evaluate(()=>agents[selected].goal)));
  }
  await click('speed');await click('speed');await click('pause');
  await p.waitForFunction(()=>localInference.busy,null,{timeout:45000});await click('pause');await ready();console.log('auto',await txt('modelResult'));assert.match(await txt('modelResult'),/Local LLM/);
+ assert.deepEqual(await p.evaluate(()=>ballots),result.ballots);
  await pick('worldSelect','westeros');await p.waitForURL('**/westeros/');await click('pause');await ready();
  // Observe each real model response and compare it to the saved roll call.
  await p.evaluate(()=>{
@@ -70,6 +106,6 @@ try{
  await pick('worldSelect','star-wars');await p.waitForURL('**/star-wars/');await click('pause');await ready();
  for(let i=0;i<2;i++){await click('step');await ready();console.log(await txt('decisionSources'))}
  assert.match(await txt('decisionSources'),/Kes · Local LLM \/ Eris · Local LLM/);
- await pick('world','../');await p.waitForURL(base);await ready();console.log('returned',await txt('status'));assert.deepEqual(errors,[]);
+ await pick('world','../');await p.waitForURL(base);await ready();assert.deepEqual(await p.evaluate(()=>ballots),result.ballots);console.log('returned',await txt('status'));assert.deepEqual(errors,[]);
 }finally{await browser.close()}
 })();
