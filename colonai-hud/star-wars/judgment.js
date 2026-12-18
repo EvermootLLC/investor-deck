@@ -1,21 +1,3 @@
-function inferChoice(brief,actions,local){
-  // The model selects a permitted action and a relevant factor. Render its
-  // evidence directly from the briefing so amounts and deadlines stay exact.
-  const kes=brief.actor==='Kes';
-  const evidence=kes?{
-   warning:'The pilot reports beacon drift with trust '+brief.warningTrust+'/100.',
-   timing:'There are '+brief.watchesLeft+' watches left before arrival.',
-   clearance:'Cloud City reports a clear approach.'
-  }:{
-   schedule:'Arrival is expected at watch '+brief.eta+' for a watch '+brief.deadline+' deadline.',
-   cost:'Local cover costs '+brief.cost+' of the remaining '+brief.balance+' credits.',
-   forecast:'The charter has a '+brief.onTime+'% chance of meeting the slot.'
-  };
-  const context=kes
-   ?'You pilot a cargo ship. Control reports clear but a pilot reports beacon drift. Weigh caution, duty, warning trust and time left.'
-   :'You manage the receiving dock. Cover arrives next watch. Balance the deadline against the cost. onTime is a percentage.';
-  return localInference.decide(brief,actions,local,context,evidence);
-}
 function charterTask(watch){
  const c=state.charter,f=state.flights.find(v=>v.id===c?.id);
  if(!c||!f||state.coverJob?.snapshot.id===c.id)return;
@@ -24,10 +6,8 @@ function charterTask(watch){
   const confirmation=d.kes.action==='request confirmation'?(d.kes.brief.warningTrust>=85||interference()===charter?'drift':'clear'):null;
   const eta=f.due+(confirmation==='drift'?1:0),odds=berthForecast(eta,c.deadline),cost=90+45*f.qty;
   const choice=buyerChoice(eta,c,watch,balance);
-  const actions=['wait'];
-  if(balance>=cost&&watch+1<=c.deadline&&watch+1<eta)actions.push('book cover');
   const brief={actor:'Eris',watch,eta,deadline:c.deadline,balance,cost,onTime:odds[0],message:d.kes.action};
-  return {brief,actions,confirmation,local:{action:choice.book?'book cover':'wait',reason:choice.why}};
+  return {brief,confirmation,decision:{action:choice.book?'book cover':'wait',reason:choice.why}};
  }
  if(d||f.held||watch<=c.depart||f.due<watch||f.due-watch>2)return;
  const [caution,duty]=state.kesTraits??captainTraits[charter].slice(2);
@@ -36,9 +16,10 @@ function charterTask(watch){
  const assess=captainAssessment(charter,f.qty,goods[charter],false,f,false);
  const action=assess.winner===1?'proceed':warningAge===1&&watchesLeft>0?'request confirmation':warningTrust>=70?'hold':'proceed';
  const reason=action==='hold'?'The recent pilot warning warrants a beacon check.':action==='proceed'?'The clearance and receiving deadline favor continuing.':'Control and the pilot disagree; there is time to ask for a second fix.';
- return {brief,actions:['proceed','hold','request confirmation'],local:{action,reason}};
+ return {brief,decision:{action,reason}};
 }
-function applyJudgment(task,result){
+function applyJudgment(task){
+ const result={...task.decision,source:'Simulation'};
  const c=state.charter,f=state.flights.find(v=>v.id===c.id),watch=state.watch;
  const b=task.brief,entry={...result,watch,brief:b};
  if(b.actor==='Kes'){

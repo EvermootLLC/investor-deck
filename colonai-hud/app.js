@@ -209,7 +209,6 @@ mapCanvas.addEventListener('pointerup',e=>{
  selectSettler(down.hits[0],down.hits);
 });
 let elapsed=0,prev=performance.now(),lastDraw=-1;
-let assigning=false,cancelWork=false;
 function renderWorkRoster(){
  if(!$('workRoster').open)return;
  $('workRows').replaceChildren(...agents.map(a=>{
@@ -219,71 +218,23 @@ function renderWorkRoster(){
  }));
 }
 $('workRoster').ontoggle=renderWorkRoster;
-function workBrief({i,previous}){
- const a=agents[i],role=a.role;
- const normal=previous?[a.goal,a.place]:nextTask(i,a.knowsFlood);
- const tasks=new Map([...role.goals,normal].map(task=>[task[0],task]));
- const work=a.name+', '+role.name+'. Values: '+profiles[i].values.join(', ')+
-  '. Ambition: '+a.ambition.title+'. '+(previous?'Finished: '+previous:'Current: '+a.goal)+
-  '. '+stock.map((n,k)=>stockNames[k]+' '+n).join(', ')+
-  '. '+(a.knowsFlood?'Flood warning. ':'No flood warning. ')+
-  'Suggested: '+normal[0]+'. Choices: '+[...tasks.keys()].join(' / ');
- return {i,a,seq:a.seq,role,goal:a.goal,tasks,normal,brief:{actor:a.name,work}};
+function planWork(indices){
+ for(const i of indices)assign(i);
+ const summary=indices.length===1?agents[selected].name+' · '+agents[selected].goal:
+  'Assigned work to '+indices.length+' settlers.';
+ $('modelResult').textContent=summary;addRecord('MYNDSET',summary);
+ refresh();renderWorkRoster();drawMap(elapsed,phase);checkpointEverhome();
 }
-async function planWork(requests,automatic=false){
- if(assigning||!localInference.ready||localInference.busy)return;
- const jobs=requests.map(workBrief);
- const all=jobs.length===agents.length;
- assigning=true;cancelWork=false;
- $('cancelWork').hidden=!all;$('cancelWork').disabled=false;
- const output=$('modelResult');
- const results=[];
- try{
-  for(const job of jobs){
-   output.textContent='Choosing work · '+(results.length+1)+' of '+jobs.length+' · '+job.a.name;
-   const result=await localInference.decide(job.brief,[...job.tasks.keys()],{action:job.normal[0]},
-    'Choose your next assignment as this settler. Weigh safety, supplies, personal goals and the suggested task. Return one exact choice.',{});
-   if(cancelWork){output.textContent='Cancelled. Current assignments retained.';return}
-   results.push(result);
-  }
-  // Stage the full round before replacing any work. Do not overwrite a new career.
-  if(jobs.some(({i,a,seq,role,goal})=>agents[i]!==a||a.seq!==seq||a.role!==role||a.goal!==goal)){
-   output.textContent='Work changed during planning. Current assignments retained.';return;
-  }
-  jobs.forEach(({i,a,tasks},k)=>{
-   const result=results[k],task=tasks.get(result.action);
-   if(automatic){
-    // complete() already advanced the sequence and recorded a provisional task.
-    const index=decisions.findIndex(d=>d.i===i&&d.time===stamp());
-    if(index>=0)decisions.splice(index,1);
-    setAssignment(i,...task);
-   }else assign(i,task);
-   a.workSource=result.source;
-  });
-  const summary=jobs.length===1?jobs[0].a.name+' · '+results[0].action:
-   'Assigned work to '+jobs.length+' settlers.';
-  output.textContent=summary;addRecord('MYNDSET',summary);
-  refresh();drawMap(elapsed,phase);
-  if(!automatic)checkpointEverhome();
- }finally{assigning=false;$('cancelWork').hidden=true}
-}
-$('planWork').onclick=()=>planWork([{i:selected}]);
-$('planAll').onclick=()=>planWork(agents.map((_,i)=>({i})));
-$('cancelWork').onclick=()=>{cancelWork=true;$('cancelWork').disabled=true;$('modelResult').textContent='Cancelling after this decision…'};
+$('planWork').onclick=()=>planWork([selected]);
+$('planAll').onclick=()=>planWork(agents.map((_,i)=>i));
 function frame(now){
  const dt=clamp((now-prev)/1000,0,.12);prev=now;
- if(running&&!assigning&&!localInference.busy&&!localInference.loading&&!$('colonistDialog').classList.contains('editingIdentity')&&!document.hidden){
+ if(running&&!$('colonistDialog').classList.contains('editingIdentity')&&!document.hidden){
   elapsed+=dt*speed;phase+=dt*speed/1.15;
   while(phase>=1){
    phase-=1;
-   const completed=tick();
+   tick();
    refresh();
-   // An event later in the same tick may have superseded a shift change.
-   const pending=completed.filter(({i,seq})=>agents[i].seq===seq);
-   if(pending.length&&localInference.ready){
-    void planWork(pending,true);
-    break;
-   }
   }
  }
  if(running&&now-lastDraw>33&&!document.hidden){drawMap(elapsed,phase);drawTree(elapsed);lastDraw=now;}

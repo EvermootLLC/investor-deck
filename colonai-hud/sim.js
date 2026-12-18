@@ -81,7 +81,7 @@ for(let i=0;i<24;i++){edges.push([i,(i+1)%24,i%3===0]);if(i<18)edges.push([i,(i+
 let minute=430, water=.87, risk=false, bulletin=0, selected=0, running=true,speed=1,phase=0,cohesion=72, probs=[70,22,8], priority=-1;
 function stamp(m=minute){return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
 function addRecord(kind,message){record.unshift({kind,message,time:stamp()});record.length=Math.min(record.length,8);}
-function addDecision(i,goal){agents[i].workSource=null;agents[i].lastDecision=minute;decisions.unshift({i,goal,time:stamp()});decisions.length=Math.min(decisions.length,10);}
+function addDecision(i,goal){agents[i].workSource='Simulation';agents[i].lastDecision=minute;decisions.unshift({i,goal,time:stamp()});decisions.length=Math.min(decisions.length,10);}
 const relays=[];
 function inform(i,from){
  const a=agents[i];if(a.report===bulletin)return;
@@ -369,7 +369,6 @@ function startEvent(type){
 }
 function duringEvent(name){return activeEvent?.type.name===name;}
 function tick(){
- const completed=[];
  minute++;
  if(activeEvent && minute>=activeEvent.end){addRecord('GAIA',activeEvent.type.name+' ended.');activeEvent=null;}
  if(minute>=nextEvent)startEvent(eventTypes[eventNumber%eventTypes.length]);
@@ -389,9 +388,7 @@ function tick(){
   if(d<=move){
    a.x=a.dx;a.y=a.dy;
    if(++a.workMinutes>=3){
-    const previous=a.goal;
     complete(i);
-    completed.push({i,seq:a.seq,previous});
    }
   }else{
    a.x+=dx/d*move;a.y+=dy/d*move;
@@ -402,7 +399,6 @@ function tick(){
  if(minute>527){advanceTrade();if((minute-528)%15===0)considerEnterprise();}
  forecastRun();
  history.push({stock:stock.slice(),probs:probs.slice(),council:ballots.map((votes,j)=>projectCouncil(j,votes).result),pressure:pressure.slice()});if(history.length>61)history.shift();
- return completed;
 }
 initCouncil();
 for(let i=0;i<24;i++)assign(i);

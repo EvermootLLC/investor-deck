@@ -64,7 +64,7 @@ function dispatch(i){
  const outgoing=routes.map((r,k)=>({r,k})).filter(({r,k})=>r.a===i&&!state.flights.some(f=>f.route===k));
  if(!outgoing.length){log(i,'Reserve freight capacity','No outbound span is available. Keep the remaining crates for local demand.');return}
  // Dispatch-channel monitoring breaks ties between equally supplied ports.
- const monitoring=k=>localInference.ready&&state.orders?.[k]?.action==='Monitor the dispatch channel'?1:0;
+ const monitoring=k=>currentOrder(k).action==='Monitor the dispatch channel'?1:0;
  outgoing.sort((u,v)=>state.stock[u.r.b]-state.stock[v.r.b]||monitoring(v.k)-monitoring(u.k));
  const {r,k}=outgoing[0],qty=Math.min(3,state.stock[i]-reserve(i));
  if(qty<=0){log(i,'Retain local stock','The '+reserve(i)+'-crate reserve takes priority over the next outbound consignment.');return}
@@ -75,29 +75,10 @@ function dispatch(i){
  state.flights.push(flight);broadcast(delayed?'ION DELAY':'DEPART',flight);
  log(i,'Dispatch '+qty+' '+goods[k]+' to '+systems[r.b].name,'Of the available outbound spans, this destination has the lowest stores ('+state.stock[r.b]+' crates). The shipment leaves '+state.stock[i]+' in reserve.');
 }
-let pendingWatch=null;
-function setPendingWatch(world){
- pendingWatch=world;
- if(world)$('applyTraits').disabled=true;
- for(const id of ['step','caseStep','mindStep'])$(id).disabled=!!world;
- $('step').textContent=world?'Deciding…':'Advance';
- $('mindStep').textContent=world?'Deciding…':'Advance one watch';
- $('clock').setAttribute('aria-busy',String(!!world));
-}
-async function advance(){
- const world=state;
- if(pendingWatch||(world.watch>0&&localInference.loading))return;
+function advance(){
  const task=charterTask(state.watch+1);
- let decision;
- if(task){
-  setPendingWatch(world);
-  try{decision=await inferChoice(task.brief,task.actions,task.local)}
-  finally{if(pendingWatch===world)setPendingWatch(null)}
-  if(world!==state)return;
- }
-
  watchBegan=performance.now();subWatch=0;
- state.watch++;resolveCover();if(task)applyJudgment(task,decision);
+ state.watch++;resolveCover();if(task)applyJudgment(task);
  const handled=new Set();
  for(const f of [...state.flights]){
   if(f.due>state.watch)continue;
@@ -116,7 +97,6 @@ async function advance(){
   if(!handled.has(i)&&(state.watch+i)%3===1)dispatch(i);
  });
  sampleWatch();save();render();
- if(localInference.ready)await consultFleet();
 }
 const svg=(tag,attrs)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
 const frameLength=6500;
@@ -260,7 +240,7 @@ function renderTraitEditor(live,assess){
  const trigger=threshold<0?'Precaution leads at every Caution setting.':threshold===100?'Schedule leads at every Caution setting.':'Schedule leads at Caution '+threshold+' or lower.';
  $('crossover').textContent=(traitDraft?'Preview · ':'Estimate · ')+preview.action+'. '+trigger;
  const edited=traits.some((v,i)=>v!==applied[i]);
- $('previewOdds').hidden=!edited;$('applyTraits').disabled=!edited||!!pendingWatch;
+ $('previewOdds').hidden=!edited;$('applyTraits').disabled=!edited;
  const tick=$('thresholdTick');tick.hidden=threshold<0||threshold===100;
  tick.textContent=threshold;tick.style.left='calc('+threshold+'% + '+(8-.16*threshold)+'px)';
  return preview;
@@ -295,7 +275,7 @@ function renderMindGraph(model,k){
  plot.setAttribute('aria-label',model.inputs.map(v=>v.label+' '+v.detail).join(', ')+'. '+model.actions.map((v,i)=>v+' '+model.scores[i]+' percent').join('; '));
 }
 function animationFrame(now){
- if(!pendingWatch&&!state.paused&&!document.hidden&&!reducedMotion.matches){
+ if(!state.paused&&!document.hidden&&!reducedMotion.matches){
   subWatch=Math.min(.98,(now-watchBegan)/frameLength);drawShips();updateScope();
  }
 }
@@ -441,7 +421,7 @@ $('deckPicker').onchange=e=>selectMapShip(Number(e.target.value));
 $('deckRegistry').onclick=()=>openContact(state.mapHull??charter);
 $('caseStep').onclick=advanceCase;
 for(const id of ['editCaution','editDuty'])$(id).oninput=()=>{traitDraft=[+$('editCaution').value,+$('editDuty').value];renderFlightDeck()};
-$('applyTraits').onclick=()=>{if(!traitDraft||state.mapHull!==charter&&state.mapHull!=null)return;state.kesTraits=traitDraft;traitDraft=null;save();render();if(localInference.ready)void consultFleet()};
+$('applyTraits').onclick=()=>{if(!traitDraft||state.mapHull!==charter&&state.mapHull!=null)return;state.kesTraits=traitDraft;traitDraft=null;save();render();};
 
 $('mindStep').onclick=advance;
 $('registryHull').replaceChildren(...[...fleet,localHull].map((h,k)=>new Option(h[0],k)));
@@ -451,10 +431,10 @@ $('openSystem').onclick=()=>$('system').scrollIntoView({block:'start'});
 $('closeRegistry').onclick=()=>$('registry').close();
 $('step').onclick=advance;
 $('pause').onclick=()=>{state.paused=!state.paused;watchBegan=performance.now()-subWatch*frameLength;save();render()};
-$('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems, cargo and decision history.')){setPendingWatch(null);traitDraft=null;state=initial();seedActivity()}};
+$('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems, cargo and decision history.')){traitDraft=null;state=initial();seedActivity()}};
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 if(state.watch===0)seedActivity();else{if(!state.charter){const old=state.flights.find(f=>f.route===charter);if(old)recordCharter(old);else dispatch(7);save();}if(!state.telemetry?.length)sampleWatch();render();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchBegan=performance.now()-subWatch*frameLength});
-setInterval(()=>{if(pendingWatch||state.paused||document.hidden||localInference.loading)return;const now=performance.now();if(now-watchBegan>=frameLength)advance();else animationFrame(now)},100);
+setInterval(()=>{if(state.paused||document.hidden)return;const now=performance.now();if(now-watchBegan>=frameLength)advance();else animationFrame(now)},100);
 
 connectFleet();
