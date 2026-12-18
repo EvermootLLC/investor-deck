@@ -61,7 +61,7 @@ function timingComparison(c){
 }
 function advanceCase(){
  const j=state.coverJob;
- if(j?.arrived&&j.delivered){delete state.coverJob;save();render()}else advance();
+ if(j?.arrived&&j.delivered){delete state.coverJob;updateOrders();save();render()}else advance();
 }
 function resolveCover(){
  const j=state.coverJob;

@@ -101,7 +101,6 @@ function startIdentityEdit(){
    };
    $('identityPreview').innerHTML='<table><caption>Settler’s choice</caption><tr><th></th><th>Before</th><th>Preview</th></tr>'+line('Job',baseline.role.name,chosen.role.name)+line('Ambition',baseline.ambition.title,chosen.ambition.title)+line('Next assignment',assignment(baseline,profile),assignment(chosen,identityDraft))+'</table><details><summary>Why these choices?</summary><p>Before · '+baseline.careerReason+' '+baseline.ambitionReason+'</p><p>Preview · '+chosen.careerReason+' '+chosen.ambitionReason+'</p></details>';
   }
-  if(councilSession)$('valueHint').textContent+=' This is a preview. Call council again for new votes.';
   $('identityPreview').title='Votes changed: '+(flips.join(', ')||'None')+'. Profile preference: '+identityScore(profiles[i],j).toFixed(2)+' to '+identityScore(identityDraft,j).toFixed(2);
 
  }

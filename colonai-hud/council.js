@@ -29,7 +29,6 @@ const motions=[
  {name:'Morale',issue:'Night watch',sides:['Relieve watch','Extend watch'],acts:['Ask for a relief shift','Volunteer for extra watch']},
  {name:'Economic',issue:'Tool budget',sides:['Buy tools','Save coin'],acts:['Place a tools requisition','Request a spending hold']}
 ];
-let councilSession=null;
 let ballots=[], pressure=[0,0,0,0,0], lastRun=null,runNumber=0,routeShares=[], odds=[],activeMotion=-1;
 const routes=['Ford','Ridge','Depot'], outcomes=['On time','Delayed','Loss'];
 const weighted=weights=>{let k=random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<weights.length-1;i++){k-=weights[i];if(k<0)return i;}return weights.length-1;};
@@ -77,7 +76,6 @@ function councilTick(){
  recordBallots(votes);
 }
 function recordBallots(votes){
- if(councilSession)return;
  votes.forEach((vote,j)=>{
   if(!ballots[j])return;
   const changed=agents.flatMap((_,i)=>vote[i]!==ballots[j][i]?[i]:[]);

@@ -2,7 +2,6 @@
 const labels=['On time','Delayed','Loss'],tones=[colors.jade,colors.gold,colors.rust];
 const resourceTones=[colors.gold,colors.jade,colors.violet,colors.rust];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(reduced)running=false;
 function showAgent(){
  renderMapCard();$('mapRoster').value=mapFocus?String(selected):'';
  const a=agents[selected];$('agent').value=selected;
@@ -177,7 +176,7 @@ function refresh(){
  $('working').textContent=walking+' en route';$('food').textContent=stock[0];$('cohesion').textContent=Math.round(cohesion)+' / 100';$('coBar').style.width=cohesion+'%';
  $('water').textContent=water.toFixed(2)+' m';$('waBar').style.width=(water/2*100)+'%';$('weather').textContent=risk?'Ford watch · high water':'Ford passable';
  renderRelays();
- updateExtra();renderWorkRoster();
+ updateExtra();renderWorkRoster();renderBallots();
  $('events').innerHTML=record.slice(0,5).map(e=>'<div class="record"><time>'+e.time+'</time><span class="kind '+(e.kind==='POE'?'poe':e.kind==='MOIRAI'?'mind':'')+'">'+e.kind+'</span><span>'+(e.message.includes('local policy')?'Work assignments updated':e.message.replace(/ · (?:Local LLM · (?:Qwen [0-9.B ]+|GGUF)|Local policy) · /gi,' · '))+'</span></div>').join('');
  stock.forEach((val,i)=>$('v'+i).textContent=val);showAgent();if(typeof updateProfile==="function")updateProfile();paintPlots();
 }
@@ -223,7 +222,7 @@ function planWork(indices){
  const summary=indices.length===1?agents[selected].name+' · '+agents[selected].goal:
   'Assigned work to '+indices.length+' settlers.';
  $('modelResult').textContent=summary;addRecord('MYNDSET',summary);
- refresh();renderWorkRoster();drawMap(elapsed,phase);checkpointEverhome();
+ refresh();drawMap(elapsed,phase);checkpointEverhome();
 }
 $('planWork').onclick=()=>planWork([selected]);
 $('planAll').onclick=()=>planWork(agents.map((_,i)=>i));
@@ -235,9 +234,10 @@ function frame(now){
    phase-=1;
    tick();
    refresh();
+   if(reduced){drawMap(elapsed,1);drawTree(elapsed)}
   }
  }
- if(running&&now-lastDraw>33&&!document.hidden){drawMap(elapsed,phase);drawTree(elapsed);lastDraw=now;}
+ if(running&&!reduced&&now-lastDraw>33&&!document.hidden){drawMap(elapsed,phase);drawTree(elapsed);lastDraw=now;}
  requestAnimationFrame(frame);
 }
 try{restoreEverhome()}catch(error){console.warn("Unable to restore Everhome",error)}

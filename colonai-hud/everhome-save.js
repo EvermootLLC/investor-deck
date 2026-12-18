@@ -18,7 +18,7 @@ function saveEverhome(){
  const data={seed,minute,water,risk,bulletin,selected,running,speed,phase,cohesion,probs,priority,
   profiles,agents,stock,history,record,decisions,relays,ventures,treasury,transactions,lastMarketFlip,
   transactionId,pinnedFirewood,tradePartners,activeEvent,eventNumber,nextEvent,eventHistory,
-  councilSession,ballots,pressure,lastRun,runNumber,routeShares,odds,previousDivision,activeMotion,censusField,
+  ballots,pressure,lastRun,runNumber,routeShares,odds,previousDivision,activeMotion,censusField,
   selectedReport,mapFocus,nearbySettlers,elapsed,supportField,supportGroup,switchedVote};
  encode(data);
  localStorage.setItem(everhomeSaveKey,JSON.stringify(nodes));
@@ -41,7 +41,7 @@ function restoreEverhome(){
  for(const [key,list] of Object.entries(collections))list.splice(0,list.length,...data[key]);
  for(const v of ventures)v.site=buildings.find(b=>b.name===v.site.name);
  ({seed,minute,water,risk,bulletin,selected,running,speed,phase,cohesion,probs,priority,treasury,
-  lastMarketFlip,transactionId,pinnedFirewood,activeEvent,eventNumber,nextEvent,councilSession=null,ballots,pressure,
+  lastMarketFlip,transactionId,pinnedFirewood,activeEvent,eventNumber,nextEvent,ballots,pressure,
   lastRun,runNumber,routeShares,odds,activeMotion,censusField,selectedReport=null,mapFocus,nearbySettlers,elapsed,
   supportField,supportGroup,switchedVote}=data);
 }

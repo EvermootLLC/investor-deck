@@ -14,26 +14,24 @@ function captainContext(k){
  const briefing=captainAssessment(k,qty,item,docked,flight,local&&j&&!j.delivered);
  return {k,local,h,flight,docked,qty,eta,item,briefing};
 }
-function currentOrder(k,context=captainContext(k)){
+function decideOrder(k){
+ const context=captainContext(k);
  const b=context.briefing;
- return {action:b.action,watch:state.watch,source:'Simulation',reason:b.condition+' '+b.action+' has '+b.p+'% estimated task success.'};
+ return {captain:context.h[3],action:b.action,watch:state.watch,source:'Simulation',reason:b.condition+' '+b.action+' has '+b.p+'% estimated task success.'};
+}
+function updateOrders(){
+ state.orders=commandRoster.map((_,k)=>decideOrder(k));
+}
+function currentOrder(k){
+ return state.orders[k];
 }
 function renderOrders(){
- const orders=commandRoster.map((_,k)=>currentOrder(k));
- $('fleetStatus').textContent='';
-
+ $('fleetStatus').textContent=state.orders.length+' captains · Orders for watch '+state.watch;
  $('fleetOrders').replaceChildren(...commandRoster.map((h,k)=>{
-  const order=orders[k],button=document.createElement('button'),note=document.createElement('span');
+  const order=currentOrder(k),button=document.createElement('button'),note=document.createElement('span');
   button.textContent=h[3]+' · '+h[0];
   note.textContent='W'+order.watch+' · '+order.action;
   button.append(note);button.onclick=()=>{selectMapShip(k);$('captain').scrollIntoView({block:'center'})};
   return button;
  }));
-}
-function connectFleet(){
- $('askFleet').onclick=()=>{
-  renderOrders();
-  $('fleetRecord').open=true;
-  $('fleetStatus').textContent='Orders confirmed · '+commandRoster.length+' captains · W'+state.watch;
- };
 }

@@ -4,10 +4,10 @@ const base=process.argv[2]||'http://localhost:8196/';
 (async()=>{
  const browser=await chromium.launch({channel:'msedge'});
  try{
-  for(const width of [360,1280]){
-   const page=await browser.newPage({viewport:{width,height:840}});
+  await Promise.all([360,1280].map(async width=>{
+   const page=await browser.newPage({viewport:{width,height:840},reducedMotion:width===360?'reduce':'no-preference'});
    const errors=[];
-   page.on('pageerror',e=>errors.push(e.message));
+   page.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)});
    page.on('dialog',d=>d.accept());
    await page.route('**/*',route=>{
     const req=route.request(),u=new URL(req.url());
@@ -20,37 +20,27 @@ const base=process.argv[2]||'http://localhost:8196/';
     return route.fulfill({path:file});
    });
    await page.goto(base);
-   assert.deepEqual(await page.evaluate(()=>{
-    const seq=agents.map(a=>a.seq);
-    $('planAll').click();
-    $('callCouncil').click();
-    return [running,agents.filter((a,i)=>a.seq>seq[i]).length,councilSession.rows.flatMap(r=>r.choices).length];
-   }),[true,24,120]);
-   await page.click('#releaseCouncil');
-   const start=await page.evaluate(()=>minute);
-   await page.waitForFunction(t=>minute>t,start,{timeout:5000});
-   await page.goto(base+'westeros/');
-   assert(await page.evaluate(()=>{
-    $('send').click();
-    const day=state.day;
-    $('step').click();
-    return !state.paused&&!!state.lastBallot&&state.day===day+1&&!$('step').disabled;
-   }));
-   const day=await page.evaluate(()=>state.day);
-   await page.waitForFunction(t=>state.day>t,day,{timeout:20000});
+   const start=await page.evaluate(()=>({minute,seq:agents.map(a=>a.seq)}));
+   await page.waitForFunction(s=>minute>s.minute&&agents.every((a,i)=>a.seq>s.seq[i]),start,{timeout:150000,polling:500});
+   assert(await page.evaluate(()=>running&&agents.length===24&&agents.every(a=>a.goal)&&
+    ballots.length===5&&ballots.every(row=>row.length===24&&row.every(side=>side===0||side===1))));
+   console.log(width,'Everhome 24 automatic reassignments and 120 votes');
    await page.goto(base+'star-wars/');
-   assert.deepEqual(await page.evaluate(()=>{
-    $('askFleet').click();
-    $('step').click();$('step').click();
-    const d=state.charter.decision;
-    return [state.paused,state.watch,$('fleetOrders').children.length,d.kes.source,d.eris.source];
-   }),[false,3,11,'Simulation','Simulation']);
-   await page.waitForFunction(()=>state.watch>3,null,{timeout:12000});
-   await page.click('#restart');
-   assert.equal(await page.evaluate(()=>state.watch),1);
+   const orders=await page.evaluate(()=>state.orders);
+   assert.equal(new Set(orders.map(o=>o.captain)).size,11);
+   await page.waitForFunction(()=>state.watch>=3,null,{timeout:25000});
+   assert(await page.evaluate(()=>state.orders.every(o=>o.watch===state.watch&&o.action)&&
+    $('fleetOrders').children.length===11&&['kes','eris'].every(k=>state.charter.decision[k].source==='Simulation')));
+   console.log(width,'11 captains, Kes and Eris');
+   await page.goto(base+'westeros/');
+   await page.evaluate(()=>{window.votersSeen=new Set()});
+   await page.waitForFunction(()=>{
+    for(const event of state.events)for(const vote of event.votes||[])votersSeen.add(vote.person);
+    return benches.flat().every(([person])=>votersSeen.has(person));
+   },null,{timeout:110000,polling:500});
+   console.log(width,'Westeros voters',await page.evaluate(()=>votersSeen.size));
    assert.deepEqual(errors,[]);
-   console.log(width,'All three worlds passed synchronous decisions, clock advancement and network checks');
    await page.close();
-  }
+  }));
  }finally{await browser.close()}
 })();

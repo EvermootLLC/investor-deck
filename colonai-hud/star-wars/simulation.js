@@ -64,7 +64,7 @@ function dispatch(i){
  const outgoing=routes.map((r,k)=>({r,k})).filter(({r,k})=>r.a===i&&!state.flights.some(f=>f.route===k));
  if(!outgoing.length){log(i,'Reserve freight capacity','No outbound span is available. Keep the remaining crates for local demand.');return}
  // Dispatch-channel monitoring breaks ties between equally supplied ports.
- const monitoring=k=>currentOrder(k).action==='Monitor the dispatch channel'?1:0;
+ const monitoring=k=>decideOrder(k).action==='Monitor the dispatch channel'?1:0;
  outgoing.sort((u,v)=>state.stock[u.r.b]-state.stock[v.r.b]||monitoring(v.k)-monitoring(u.k));
  const {r,k}=outgoing[0],qty=Math.min(3,state.stock[i]-reserve(i));
  if(qty<=0){log(i,'Retain local stock','The '+reserve(i)+'-crate reserve takes priority over the next outbound consignment.');return}
@@ -96,7 +96,7 @@ function advance(){
   if((state.watch+i)%4===0)state.stock[i]+=3;
   if(!handled.has(i)&&(state.watch+i)%3===1)dispatch(i);
  });
- sampleWatch();save();render();
+ updateOrders();sampleWatch();save();render();
 }
 const svg=(tag,attrs)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);return el};
 const frameLength=6500;
@@ -185,7 +185,7 @@ function renderFlightDeck(){
  const k=state.mapHull??charter,j=state.coverJob;
  const context=captainContext(k);
  const {local,h,docked,qty,eta,item,briefing,flight}=context;
- const order=currentOrder(k,context);
+ const order=currentOrder(k);
  const destination=local?'Cloud City':systems[routes[k].b].name;
  tracked=flight;
  const cargo=qty?qty+' '+item:'Empty hold';
@@ -421,7 +421,7 @@ $('deckPicker').onchange=e=>selectMapShip(Number(e.target.value));
 $('deckRegistry').onclick=()=>openContact(state.mapHull??charter);
 $('caseStep').onclick=advanceCase;
 for(const id of ['editCaution','editDuty'])$(id).oninput=()=>{traitDraft=[+$('editCaution').value,+$('editDuty').value];renderFlightDeck()};
-$('applyTraits').onclick=()=>{if(!traitDraft||state.mapHull!==charter&&state.mapHull!=null)return;state.kesTraits=traitDraft;traitDraft=null;save();render();};
+$('applyTraits').onclick=()=>{if(!traitDraft||state.mapHull!==charter&&state.mapHull!=null)return;state.kesTraits=traitDraft;traitDraft=null;updateOrders();save();render();};
 
 $('mindStep').onclick=advance;
 $('registryHull').replaceChildren(...[...fleet,localHull].map((h,k)=>new Option(h[0],k)));
@@ -433,8 +433,6 @@ $('step').onclick=advance;
 $('pause').onclick=()=>{state.paused=!state.paused;watchBegan=performance.now()-subWatch*frameLength;save();render()};
 $('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems, cargo and decision history.')){traitDraft=null;state=initial();seedActivity()}};
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-if(state.watch===0)seedActivity();else{if(!state.charter){const old=state.flights.find(f=>f.route===charter);if(old)recordCharter(old);else dispatch(7);save();}if(!state.telemetry?.length)sampleWatch();render();}
+if(state.watch===0)seedActivity();else{if(!state.charter){const old=state.flights.find(f=>f.route===charter);if(old)recordCharter(old);else dispatch(7);save();}updateOrders();if(!state.telemetry?.length)sampleWatch();save();render();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchBegan=performance.now()-subWatch*frameLength});
 setInterval(()=>{if(state.paused||document.hidden)return;const now=performance.now();if(now-watchBegan>=frameLength)advance();else animationFrame(now)},100);
-
-connectFleet();
