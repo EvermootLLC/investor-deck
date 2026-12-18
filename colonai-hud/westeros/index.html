@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Westeros | AMP Observatory</title>
+<html lang="en"><meta charset="utf-8"><link rel="icon" type="image/png" sizes="144x144" href="../evermoot-world-tree.png"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Westeros | AMP Observatory</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c1011;color:#ece6d5;font:15px system-ui,sans-serif}header,main,footer{max-width:1350px;margin:auto;padding:16px clamp(12px,3vw,40px)}header,.row,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #444238;color:#ddc38a;font:14px Georgia;letter-spacing:.12em}a{color:#d8c593}button,select{font:inherit;color:#e7dfcc;background:#222724;border:1px solid #585646;padding:8px 11px;border-radius:3px;cursor:pointer}button:hover,select:hover{border-color:#c5a764}button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid #f9d88f}h1,h2,h3{font-family:Georgia,serif;font-weight:normal;margin:0}h1{font-size:clamp(32px,5vw,58px)}h2{font-size:22px}h3{font-size:18px}.kicker,dt,.minor{font:11px ui-monospace,monospace;color:#c2af85;letter-spacing:.1em;text-transform:uppercase}.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:14px;margin-top:18px}.card{border:1px solid #47473b;background:#151a19;border-radius:4px;overflow:hidden}.pad,.cap{padding:14px 16px}.cap{border-bottom:1px solid #404137;display:flex;justify-content:space-between;align-items:center}.stack{display:grid;align-content:start;gap:12px}svg{display:block;width:100%;height:min(69vh,720px);min-height:410px;background:#101a1c}.sea{fill:#8caba6;font:italic 12px Georgia;letter-spacing:2px}.seat{cursor:pointer}.seat text{font:bold 13px Georgia;paint-order:stroke;stroke:#16211e;stroke-width:3px;fill:#f2ebd5}.seat:focus{outline:none}.seat:focus circle,.seat:hover circle{stroke:white;stroke-width:3}.line{stroke-dasharray:4 6;animation:travel 5s linear infinite}@keyframes travel{to{stroke-dashoffset:-50}}@media(prefers-reduced-motion:reduce){.line{animation:none}}p,dd,li{line-height:1.45}p{margin:8px 0}dl{margin:8px 0}dd{margin:4px 0 12px}ul{padding:0;list-style:none;margin:0}li{padding:7px 0;border-bottom:1px solid #31372f}.terms{color:#dfc48a}summary{cursor:pointer;padding:8px 0}footer{font-size:13px;color:#b5b6a8}button:disabled{opacity:.5;cursor:default}label{display:grid;gap:4px}.controls{justify-content:flex-start;margin:12px 0}.small{font-size:13px;color:#c1c4b8}@media(max-width:730px){.layout{grid-template-columns:1fr}.pad,.cap{padding:11px}.row{gap:8px}svg{height:54svh;min-height:345px}header{font-size:12px}select{max-width:100%}}
 #atlas{height:clamp(620px,84vh,1020px);background:#132527}.territory{opacity:.73;stroke:#26312e;stroke-width:2.5;stroke-linejoin:round;transition:opacity .18s}.territory[data-region]{cursor:pointer}.territory:hover,.territory.chosen{opacity:1}.territory.chosen{stroke:#f4df9d;stroke-width:5}.seat text{font-size:23px;stroke-width:5px}.sea{font-size:16px;letter-spacing:4px;fill:#9aaea9}#house{display:flex;align-items:center;gap:10px}.banner{width:43px;height:50px;min-height:0;background:none}#tabs{gap:4px}#tabs button{padding:5px 8px;font-size:13px}#tabs [aria-pressed=true]{color:#ffe8aa;border-color:#c8ac72}#realmData{max-height:224px;overflow:auto;scrollbar-color:#747461 #202422}#realmData details{border-bottom:1px solid #343d36}#realmData summary{padding:8px 3px}#realmData p{font-size:13px}#routes{pointer-events:none}@media(max-width:730px){#atlas{height:65svh;min-height:410px}.banner{height:43px;width:36px}.seat text{font-size:27px}}
@@ -46,7 +46,7 @@ body{background:radial-gradient(ellipse at 18% 0,#27312d 0,transparent 42rem),#0
  <button id="loadModel">Use Qwen · 491 MB</button>
  <button id="chooseModel">Open GGUF</button><input hidden id="modelFile" type="file" accept=".gguf">
  <button hidden id="stopModel">Use local policy</button>
- <output id="modelResult"></output><small>Runs on this device. Download Qwen once or choose a trusted local Qwen 2.5 Instruct file. The court votes on dispatch and ratification. Percentages show the rules-based forecast.</small>
+ <output id="modelResult"></output><small>Runs on this device. Download Qwen once or choose a trusted local Qwen 2.5 Instruct file. The model chooses a treaty priority. Each voter decides independently. Forecasts use baseline support. Ballots show adjusted support.</small>
 </div><div class="row"><div><span class="kicker">Political atlas</span><h1>Westeros</h1></div><div class="controls"><span id="clock" class="minor"></span><button id="pause"></button><button type="button" id="restart">Restart</button><button id="step">Advance day</button></div></div>
 <div class="layout"><section class="card"><div class="cap"><h2>Atlas of the Narrow Sea</h2><button id="zoomMap" aria-label="Toggle detailed map scale">Zoom map</button></div><div id="crownDesk"></div><div class="treatyPair"><div id="mapOrigin" class="mapStandard"></div><div id="mapTarget" class="mapStandard"></div></div><div class="mapMount"><div id="mapFrame"><svg id="atlas" viewBox="-75 75 1340 1540" aria-label="Westeros, the Narrow Sea and western Essos"><defs><pattern id="waves" width="45" height="30" patternUnits="userSpaceOnUse"><path d="M2 18q6-3 12 0t12 0" fill="none" stroke="#598184" opacity=".24"/></pattern></defs><defs>
 <radialGradient id="seaInk"><stop stop-color="#567779"/><stop offset=".55" stop-color="#344f53"/><stop offset="1" stop-color="#223b43"/></radialGradient>
@@ -150,22 +150,40 @@ async function resolveTurn(action){
  $('pause').disabled=$('worldSelect').disabled=true;
  try{await action()}finally{layout.inert=false;$('pause').disabled=$('worldSelect').disabled=false;resolving=false;lastTime=performance.now()}
 }
+// The model picks a treaty priority. Each voter gives the matching signed
+// factors extra weight, capped at ten points, then rolls independently.
+function voteChance(v,priority){
+ if(!priority)return v.chance;
+ const points=v.factors.reduce((sum,[label,n])=>{
+  const group=/^Bilateral standing$|^Prior negotiations$|^Loyalty to |^Rivalry with /.test(label)?'relations':
+   /^(Agreement burden|Council backing|Envoys awaiting audience)$/.test(label)?'commitments':'values';
+  return group===priority?sum+n:sum;
+ },0);
+ const shift=Math.max(-10,Math.min(10,Math.round(points/2)));
+ return Math.max(4,Math.min(96,v.chance+shift));
+}
+function castVotes(voters,priority,draw=Math.random){
+ return voters.map(v=>{
+  const chance=voteChance(v,priority);
+  return {person:v.person,chance,approve:draw()*100<chance};
+ });
+}
 async function ballot(realm,other,t){
  const voters=positions(realm,other,t),yes=[],no=[];
- const policy=voters.map(v=>Math.random()*100<v.chance?'Y':'N').join('');
- let votes=policy,source='Local policy';
+ let priority=null,source='Local policy';
  if(localInference.ready){
-  const actions=voters.reduce(list=>list.flatMap(s=>[s+'Y',s+'N']),['']);
   const evidence={standing:'Standing '+standing(realm,other)+'/100',backing:'Council backing +'+mandate(realm),
    values:voters.map(v=>v.value).join(', ')};
-  const brief={actor:name(realm),partner:name(other),proposal:terms[t].name,...evidence,
-   voters:voters.map(v=>[v.person,v.value,v.chance])};
-  const result=await localInference.decide(brief,actions,{action:policy},
-   'Cast one vote per voter in order. Each row gives name, value and support percent including ties and backing. Y means support, N means oppose. Prefer Y above 50 percent and N below.',evidence);
-  votes=result.action;source=result.source;
+  const brief={actor:name(realm),partner:name(other),proposal:terms[t].name,terms:terms[t].text,...evidence,
+   voters:voters.map(v=>({person:v.person,value:v.value,support:v.chance,factors:v.factors.filter(([,n])=>n!==0)}))};
+  const result=await localInference.decide(brief,['values','relations','commitments'],{action:null},
+   'Choose what this court should emphasize for this treaty. Values emphasize individual motives and temperament. Relations emphasize ties and past dealings. Commitments emphasize cost, workload and council backing. Signed points favor or oppose the treaty.',evidence);
+  priority=result.action;source=result.source;
  }
- voters.forEach((v,i)=>(votes[i]==='Y'?yes:no).push(v.person));
- state.lastBallot=source+' · '+name(realm)+' → '+name(other)+' · '+terms[t].name+' · '+voters.map((v,i)=>v.person+' '+(votes[i]==='Y'?'yes':'no')).join(', ');
+ const votes=castVotes(voters,priority);
+ for(const v of votes)(v.approve?yes:no).push(v.person);
+ if(priority)source+=' · '+priority+' weighted';
+ state.lastBallot=source+' · '+name(realm)+' → '+name(other)+' · '+terms[t].name+' · '+votes.map(v=>v.person+' '+(v.approve?'yes':'no')+' ('+v.chance+'% support)').join(', ');
  $('modelResult').textContent=state.lastBallot;
  const passed=yes.length>no.length;
  const watch=state.lysaWatch;

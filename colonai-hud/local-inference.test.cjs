@@ -1,9 +1,9 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
 const base=process.argv[2]||'http://127.0.0.1:8196/';
 (async()=>{
-const browser=await chromium.launch({channel:'msedge'});
+const browser=await chromium.launchPersistentContext('',{channel:'msedge',viewport:{width:1280,height:820},reducedMotion:'reduce'});
 try{
- const p=await browser.newPage({viewport:{width:1280,height:820},reducedMotion:'reduce'});
+ const p=await browser.newPage();
  const errors=[];
  p.on('pageerror',e=>{console.log(e.stack);errors.push(e.message)});
  p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))});
@@ -29,9 +29,22 @@ try{
  await click('speed');await click('speed');await click('pause');
  await p.waitForFunction(()=>localInference.busy,null,{timeout:45000});await click('pause');await ready();console.log('auto',await txt('modelResult'));assert.match(await txt('modelResult'),/Local LLM/);
  await pick('worldSelect','westeros');await p.waitForURL('**/westeros/');await click('pause');await ready();
+ // Replay fixed draws without changing the live simulation or its random source.
+ const checks=await p.evaluate(()=>{
+  const bench=positions(2,3,2);
+  const vote=(list,priority,roll)=>castVotes(list,priority,()=>roll).map(v=>v.approve);
+  const rolls=[.01,.99,.01];
+  return [
+   vote(bench,'values',.5),vote(positions(0,2,0),'relations',.5),
+   castVotes(bench,null,()=>rolls.shift()).map(v=>v.approve),
+   vote(bench,null,.34),vote(bench,'commitments',.34),
+   castVotes(bench,null,()=>0).map(v=>v.chance)
+  ];
+ });
+ assert.deepEqual(checks,[[false,false,false],[true,true,true],[true,false,true],[false,true,false],[false,false,false],[34,36,6]]);
  await pick('pick','0');await pick('partner','2');await pick('kind','0');await click('decree');await click('send');await ready();console.log(await txt('modelResult'),await txt('message'));assert.match(await txt('modelResult'),/Local LLM/);
  for(let i=0;i<5;i++){await click('step');await p.waitForFunction(()=>!resolving,null,{timeout:150000});console.log(await txt('clock'),await txt('modelResult'))}
- const votes=await p.evaluate(()=>state.events.filter(e=>e.text.includes('votes on')).map(e=>e.text));console.log(votes.length,"court ballots");assert(votes.length>=2&&votes.every(v=>v.includes('Local LLM')));
+ const votes=await p.evaluate(()=>state.events.filter(e=>e.text.includes('votes on')).map(e=>e.text));console.log(votes.length,"court ballots");assert(votes.length>=2&&votes.every(v=>v.includes('Local LLM')&&v.includes('weighted')));
  await pick('worldSelect','star-wars');await p.waitForURL('**/star-wars/');await click('pause');await ready();
  for(let i=0;i<2;i++){await click('step');await ready();console.log(await txt('decisionSources'))}
  assert.match(await txt('decisionSources'),/Kes · Local LLM \/ Eris · Local LLM/);
