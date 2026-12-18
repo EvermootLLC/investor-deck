@@ -83,7 +83,7 @@ function setPendingWatch(world){
 }
 async function advance(){
  const world=state;
- if(pendingWatch===world)return;
+ if(pendingWatch===world||localInference.loading)return;
  const task=charterTask(state.watch+1);
  let decision;
  if(task){
@@ -455,4 +455,4 @@ $('restart').onclick=()=>{if(confirm('Restart Star Wars? This resets its systems
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 if(state.watch===0)seedActivity();else{if(!state.charter){const old=state.flights.find(f=>f.route===charter);if(old)recordCharter(old);else dispatch(7);save();}if(!state.telemetry?.length)sampleWatch();render();}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)watchBegan=performance.now()-subWatch*frameLength});
-setInterval(()=>{if(state.paused||document.hidden)return;const now=performance.now();if(now-watchBegan>=frameLength)advance();else animationFrame(now)},100);
+setInterval(()=>{if(state.paused||document.hidden||localInference.loading)return;const now=performance.now();if(now-watchBegan>=frameLength)advance();else animationFrame(now)},100);

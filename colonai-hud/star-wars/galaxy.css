@@ -47,3 +47,10 @@ header select{appearance:none;-webkit-appearance:none;color:#f0d9a2;background:#
 .galaxyStage #stellarDisk{z-index:0}.galaxyStage #map{z-index:1}.galaxyStage #signalField{z-index:2;mix-blend-mode:screen;pointer-events:none}.galaxyStage .laneGlow{opacity:.45}.galaxyStage .node text{stroke:#050a12;stroke-width:3.5px}
 #systemPicker{max-width:44%;font-size:13px;min-height:34px}
 @media(max-width:420px){.chart .cap:after{display:none}}
+
+.inference{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;padding:9px 12px;background:#10212b;border:1px solid #294859;margin:8px 0;font-size:13px}
+.inference strong{color:#eed397}
+.inference small{flex-basis:100%;color:#acc3ce;font:12px/1.4 system-ui}
+.inference [hidden]{display:none}
+.inference button{font-size:13px;min-height:34px}
+#modelStatus{color:#86dfcd;margin-right:auto;overflow-wrap:anywhere}

@@ -33,7 +33,7 @@ function convoyView(){
  const sources=$('decisionSources');
  const decisions=[['Kes',c?.decision?.kes],['Eris',c?.decision?.eris]];
  const lines=decisions.filter(([,entry])=>entry).map(([name,entry])=>{
-  const source=entry.source==='Local policy'?'Local policy':entry.source?'Model':'Source unavailable';
+  const source=entry.source?.startsWith('Local LLM')?'Local LLM':entry.source==='Local policy'?'Local policy':entry.source?'Previous model':'Source unavailable';
   return name+' · '+source+(entry.issue?' ('+entry.issue+')':'');
  });
  sources.textContent=lines.join(' / ');
